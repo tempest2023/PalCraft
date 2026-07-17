@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-17T21:15:55.679Z",
+  "entries": [
+    {
+      "speciesId": "astegon",
+      "revision": "5fd3032353f2d1be0ff803e2a7ad8e54bab7ece9",
+      "texture": {
+        "url": "/assets/pals/astegon/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:astegon:5fd3032353f2d1be0ff803e2a7ad8e54bab7ece9",
+      "contentHash": "55da55f9b9ccec60e7907ad545b57f48c08af921cbe216db4135b21b9de300c0"
+    },
+    {
+      "speciesId": "azurobe",
+      "revision": "82808fe341833a5203989e194e10fff0953bd5a3",
+      "texture": {
+        "url": "/assets/pals/azurobe/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:azurobe:82808fe341833a5203989e194e10fff0953bd5a3",
+      "contentHash": "603dd4a1d78e067ac240f4f62e857086dd5288be52d771ecea4ab0ec35bfcd9c"
+    },
+    {
+      "speciesId": "beakon",
+      "revision": "5603e1ea277077e7bc8e57a69f00787966fa7239",
+      "texture": {
+        "url": "/assets/pals/beakon/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:beakon:5603e1ea277077e7bc8e57a69f00787966fa7239",
+      "contentHash": "1c6014b49809ac2c5cff2d0219279eeadc9c6f0352cbebfd5cc1088c213d3206"
+    },
+    {
+      "speciesId": "cattiva",
+      "revision": "31e506b83eff165e574bfe3452a47aca90246afa",
+      "texture": {
+        "url": "/assets/pals/cattiva/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:cattiva:31e506b83eff165e574bfe3452a47aca90246afa",
+      "contentHash": "b83e841122ac77b9a0e194e40fcccce33384f5ae7558f8abbc2fdbd1016df6c8"
+    },
+    {
+      "speciesId": "celaray",
+      "revision": "77bfed5f54bbeaaed1b554ca458b99faf3827ff2",
+      "texture": {
+        "url": "/assets/pals/celaray/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:celaray:77bfed5f54bbeaaed1b554ca458b99faf3827ff2",
+      "contentHash": "608d5148bcd237a14efc2978342b91d0e43c0a58ec10b10ae9a2a6f06d3cd164"
+    },
+    {
+      "speciesId": "chikipi",
+      "revision": "59a9dfabd5e6f36a16d33dec944d6fb33074511a",
+      "texture": {
+        "url": "/assets/pals/chikipi/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:chikipi:59a9dfabd5e6f36a16d33dec944d6fb33074511a",
+      "contentHash": "db7166dd1bda211fdd792a39c8910c983239a43f0d8e001e897455bbdbf596ab"
+    },
+    {
+      "speciesId": "chillette",
+      "revision": "d268209dd7cca0f49b95ed3d79345297dc5d3f67",
+      "texture": {
+        "url": "/assets/pals/chillette/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:chillette:d268209dd7cca0f49b95ed3d79345297dc5d3f67",
+      "contentHash": "ffea381ae4fe15ee355f7643a8800c669a6eb27f0659231f7ecc526cbd2dbf27"
+    },
+    {
+      "speciesId": "daedream",
+      "revision": "f054323224271d5af817e5af2fef5cc4e7c8a389",
+      "texture": {
+        "url": "/assets/pals/daedream/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:daedream:f054323224271d5af817e5af2fef5cc4e7c8a389",
+      "contentHash": "083d96403a527219b46f93d1dddddfad8dac23104cf929641e3f1348d7ae9c16"
+    },
+    {
+      "speciesId": "dinossom",
+      "revision": "93e694b2f86a7863207f8eeef9821b7222035a90",
+      "texture": {
+        "url": "/assets/pals/dinossom/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:dinossom:93e694b2f86a7863207f8eeef9821b7222035a90",
+      "contentHash": "0aab87e3e8ed6992c6801e5597637c9368de44b10dfc3bd89419dfc84e1a31cc"
+    },
+    {
+      "speciesId": "frostallion",
+      "revision": "c06bb4cf64fdea370653d1d9ccffaeff68413ff6",
+      "texture": {
+        "url": "/assets/pals/frostallion/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:frostallion:c06bb4cf64fdea370653d1d9ccffaeff68413ff6",
+      "contentHash": "0f7c58c210939fdaa555dac78067fbbc7cf96ca248858ee2f041fe795062bf5b"
+    },
+    {
+      "speciesId": "fuack",
+      "revision": "f3d47731c9e64cf511d087d1e7b75e9b977f6d14",
+      "texture": {
+        "url": "/assets/pals/fuack/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:fuack:f3d47731c9e64cf511d087d1e7b75e9b977f6d14",
+      "contentHash": "8e3319ea1751073a49cb6c1f99a6cbf3b727184f160d4f70d10b2e3aed1bc932"
+    },
+    {
+      "speciesId": "galeclaw",
+      "revision": "6336a0d263287ce128b7a450c7f1380c050a03f2",
+      "texture": {
+        "url": "/assets/pals/galeclaw/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:galeclaw:6336a0d263287ce128b7a450c7f1380c050a03f2",
+      "contentHash": "cf108d8d183e262020c289098d38b4d552c822bf3aad89451a19dfa7556f0fcd"
+    },
+    {
+      "speciesId": "gumoss",
+      "revision": "134d8ab9c112c2773295f3e493811763a70f461f",
+      "texture": {
+        "url": "/assets/pals/gumoss/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:gumoss:134d8ab9c112c2773295f3e493811763a70f461f",
+      "contentHash": "30f9efa9f6624dc4d89923b9fbc8844c45cd00d3e5c230341de6d03f0f338463"
+    },
+    {
+      "speciesId": "jetragon",
+      "revision": "d70d934680e8bba762b35834ebefacc91ff80386",
+      "texture": {
+        "url": "/assets/pals/jetragon/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:jetragon:d70d934680e8bba762b35834ebefacc91ff80386",
+      "contentHash": "ef61ba196eca418b203a05678e12b0865bc7acd7251327495c33b57334a08135"
+    },
+    {
+      "speciesId": "jormuntide",
+      "revision": "dcf6a87feebf70656f461ed03655e5ce7646a6a8",
+      "texture": {
+        "url": "/assets/pals/jormuntide/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:jormuntide:dcf6a87feebf70656f461ed03655e5ce7646a6a8",
+      "contentHash": "36d742fd259d958d22a011b8a293a7d5fed8c907e11309fb0de62f8567a4e8ff"
+    },
+    {
+      "speciesId": "lamball",
+      "revision": "0235903832043cbc367bfa519ff58c711fdc9649",
+      "texture": {
+        "url": "/assets/pals/lamball/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:lamball:0235903832043cbc367bfa519ff58c711fdc9649",
+      "contentHash": "196a86411ae55a808e7f347242d555db7f95ca358e450d0a2b4d8bb223bb8ec4"
+    },
+    {
+      "speciesId": "lifmunk",
+      "revision": "da76ff556c524811b836747bbce8a15e9ddda165",
+      "texture": {
+        "url": "/assets/pals/lifmunk/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:lifmunk:da76ff556c524811b836747bbce8a15e9ddda165",
+      "contentHash": "523f03325bfabd8bd5e7e22b5c7956c052c5e030c83c9b101b104a645667d964"
+    },
+    {
+      "speciesId": "menasting",
+      "revision": "d71849de18b64e2cf0ef519716f527e80699df58",
+      "texture": {
+        "url": "/assets/pals/menasting/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:menasting:d71849de18b64e2cf0ef519716f527e80699df58",
+      "contentHash": "b68b54e683d5b21c35d33540d2a0687f597a5898017d374a4b77540f9b582541"
+    },
+    {
+      "speciesId": "nitewing",
+      "revision": "e132a244e76eeca700ae897e65f76827011466b6",
+      "texture": {
+        "url": "/assets/pals/nitewing/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:nitewing:e132a244e76eeca700ae897e65f76827011466b6",
+      "contentHash": "57991b9d79da6d47b216e2f3c6f9674b5fc72695e055b83b2a9b1ff3cf13761b"
+    },
+    {
+      "speciesId": "pengullet",
+      "revision": "5261309f4c358d442dd932d29a0edf8abfcbb750",
+      "texture": {
+        "url": "/assets/pals/pengullet/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:pengullet:5261309f4c358d442dd932d29a0edf8abfcbb750",
+      "contentHash": "c41394ac2ccc6700e255f824bc5838bb6b1105475560cfada20820883382fe66"
+    },
+    {
+      "speciesId": "ragnahawk",
+      "revision": "3cf39fb558f8ee28c6deeef6474c31070f25f2e3",
+      "texture": {
+        "url": "/assets/pals/ragnahawk/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:ragnahawk:3cf39fb558f8ee28c6deeef6474c31070f25f2e3",
+      "contentHash": "9fabfefcfa9ab6f89bb60855bf1f7c77feb9f5d380ec197e7f196e9caebed63f"
+    },
+    {
+      "speciesId": "surfent",
+      "revision": "5003a5d907077ae8e4cfe2fec23bb022421509bc",
+      "texture": {
+        "url": "/assets/pals/surfent/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:surfent:5003a5d907077ae8e4cfe2fec23bb022421509bc",
+      "contentHash": "aba35cc7af818dd473cb7554327c09b7cc276c2018f6c0ff054b9473c6d50c6a"
+    },
+    {
+      "speciesId": "teafant",
+      "revision": "9da1044ff28b2bd9fc6a72c32c703cdc704998ae",
+      "texture": {
+        "url": "/assets/pals/teafant/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:teafant:9da1044ff28b2bd9fc6a72c32c703cdc704998ae",
+      "contentHash": "c36909b2e6d34de1637a695c5bf21fe2cfc588fb37ebd1bf96dae25a99a0935f"
+    },
+    {
+      "speciesId": "tombat",
+      "revision": "1071497036257e8dee113d67b325ea1b29327fe8",
+      "texture": {
+        "url": "/assets/pals/tombat/portrait.png",
+        "width": 512,
+        "height": 512
+      },
+      "sourceRef": "pal-wiki:tombat:1071497036257e8dee113d67b325ea1b29327fe8",
+      "contentHash": "7d70bb91f6b9af68f9902d6e739f80208c59a06b2d4a8bb5294b9b8062bb1fb6"
+    }
+  ],
+  "sources": [
+    {
+      "id": "pal-wiki:astegon:5fd3032353f2d1be0ff803e2a7ad8e54bab7ece9",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Astegon_icon.png",
+      "upstreamVersion": "5fd3032353f2d1be0ff803e2a7ad8e54bab7ece9",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:azurobe:82808fe341833a5203989e194e10fff0953bd5a3",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Azurobe_icon.png",
+      "upstreamVersion": "82808fe341833a5203989e194e10fff0953bd5a3",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:beakon:5603e1ea277077e7bc8e57a69f00787966fa7239",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Beakon_icon.png",
+      "upstreamVersion": "5603e1ea277077e7bc8e57a69f00787966fa7239",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:cattiva:31e506b83eff165e574bfe3452a47aca90246afa",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Cattiva_icon.png",
+      "upstreamVersion": "31e506b83eff165e574bfe3452a47aca90246afa",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:celaray:77bfed5f54bbeaaed1b554ca458b99faf3827ff2",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Celaray_icon.png",
+      "upstreamVersion": "77bfed5f54bbeaaed1b554ca458b99faf3827ff2",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:chikipi:59a9dfabd5e6f36a16d33dec944d6fb33074511a",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Chikipi_icon.png",
+      "upstreamVersion": "59a9dfabd5e6f36a16d33dec944d6fb33074511a",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:chillette:d268209dd7cca0f49b95ed3d79345297dc5d3f67",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Chillet_icon.png",
+      "upstreamVersion": "d268209dd7cca0f49b95ed3d79345297dc5d3f67",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:daedream:f054323224271d5af817e5af2fef5cc4e7c8a389",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Daedream_icon.png",
+      "upstreamVersion": "f054323224271d5af817e5af2fef5cc4e7c8a389",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:dinossom:93e694b2f86a7863207f8eeef9821b7222035a90",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Dinossom_icon.png",
+      "upstreamVersion": "93e694b2f86a7863207f8eeef9821b7222035a90",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:frostallion:c06bb4cf64fdea370653d1d9ccffaeff68413ff6",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Frostallion_icon.png",
+      "upstreamVersion": "c06bb4cf64fdea370653d1d9ccffaeff68413ff6",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:fuack:f3d47731c9e64cf511d087d1e7b75e9b977f6d14",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Fuack_icon.png",
+      "upstreamVersion": "f3d47731c9e64cf511d087d1e7b75e9b977f6d14",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:galeclaw:6336a0d263287ce128b7a450c7f1380c050a03f2",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Galeclaw_icon.png",
+      "upstreamVersion": "6336a0d263287ce128b7a450c7f1380c050a03f2",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:gumoss:134d8ab9c112c2773295f3e493811763a70f461f",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Gumoss_icon.png",
+      "upstreamVersion": "134d8ab9c112c2773295f3e493811763a70f461f",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:jetragon:d70d934680e8bba762b35834ebefacc91ff80386",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Jetragon_icon.png",
+      "upstreamVersion": "d70d934680e8bba762b35834ebefacc91ff80386",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:jormuntide:dcf6a87feebf70656f461ed03655e5ce7646a6a8",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Jormuntide_icon.png",
+      "upstreamVersion": "dcf6a87feebf70656f461ed03655e5ce7646a6a8",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:lamball:0235903832043cbc367bfa519ff58c711fdc9649",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Lamball_icon.png",
+      "upstreamVersion": "0235903832043cbc367bfa519ff58c711fdc9649",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:lifmunk:da76ff556c524811b836747bbce8a15e9ddda165",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Lifmunk_icon.png",
+      "upstreamVersion": "da76ff556c524811b836747bbce8a15e9ddda165",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:menasting:d71849de18b64e2cf0ef519716f527e80699df58",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Menasting_icon.png",
+      "upstreamVersion": "d71849de18b64e2cf0ef519716f527e80699df58",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:nitewing:e132a244e76eeca700ae897e65f76827011466b6",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Nitewing_icon.png",
+      "upstreamVersion": "e132a244e76eeca700ae897e65f76827011466b6",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:pengullet:5261309f4c358d442dd932d29a0edf8abfcbb750",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Pengullet_icon.png",
+      "upstreamVersion": "5261309f4c358d442dd932d29a0edf8abfcbb750",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:ragnahawk:3cf39fb558f8ee28c6deeef6474c31070f25f2e3",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Ragnahawk_icon.png",
+      "upstreamVersion": "3cf39fb558f8ee28c6deeef6474c31070f25f2e3",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:surfent:5003a5d907077ae8e4cfe2fec23bb022421509bc",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Surfent_icon.png",
+      "upstreamVersion": "5003a5d907077ae8e4cfe2fec23bb022421509bc",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:teafant:9da1044ff28b2bd9fc6a72c32c703cdc704998ae",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Teafant_icon.png",
+      "upstreamVersion": "9da1044ff28b2bd9fc6a72c32c703cdc704998ae",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-wiki:tombat:1071497036257e8dee113d67b325ea1b29327fe8",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Tombat_icon.png",
+      "upstreamVersion": "1071497036257e8dee113d67b325ea1b29327fe8",
+      "importedAt": "2026-07-17T21:15:55.679Z"
+    }
+  ]
+}

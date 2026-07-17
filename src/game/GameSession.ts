@@ -1,0 +1,1463 @@
+import * as THREE from "three";
+import {
+  Bodies,
+  Body,
+  Composite,
+  Engine,
+  Events,
+  Sleeping,
+  Vector,
+  type IEventCollision,
+} from "matter-js";
+import { gameContent } from "../content/gameContent";
+import { loadAssetManifest, loadTextureAtlasManifest } from "../content/assetCatalog";
+import type { TextureAtlasEntry } from "../content/assetSchemas";
+import {
+  magnetCooldownTicks,
+  orderRewardMultiplier,
+  orderSlotCount,
+  rerollCost,
+  shakeCooldownTicks,
+} from "../content/progression";
+import { getLayoutVariant, getSensorZone, selectLayoutVariant } from "../content/sceneCompiler";
+import type { LayoutVariant, MergeRoute, PalTier, SceneDefinition, SensorZone, StaticBody, ZoneGeometry } from "../content/schemas";
+import { applyTextureAtlasUv, indexTextureAtlasEntries, selectTextureAtlasVariant } from "../content/textureAtlas";
+import { recordTutorialEvent, type Profile } from "../persistence/profile";
+import { clearRunSave, loadRunSave, saveRun, type RunSave } from "../persistence/runSave";
+import { emitFeedback } from "../platform/feedback";
+import {
+  FIXED_STEP_MS,
+  MAX_STEPS_PER_FRAME,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+} from "./constants";
+import { formatGameEvent, GameCommandSchema, GameEventJournal, type GameCommand, type GameEvent } from "./domain";
+import { pointerToWorldPoint } from "./input";
+import { stabilizeDynamicBody } from "./physicsStability";
+import { chooseSpawnTier, getNextTier, orderReward, xorshift32 } from "./rules";
+import { RenderRecoveryState } from "./renderRecovery";
+import { disposeSceneGraphResources, disposeTextureResources } from "./renderResources";
+import { SceneSensorTracker } from "./sceneSensors";
+import { buildSceneVisuals } from "./sceneVisuals";
+
+type EntityState = "active" | "merging" | "delivering" | "destroyed";
+
+interface PalEntity {
+  id: string;
+  tier: PalTier;
+  state: EntityState;
+  body: Body;
+  view: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  mergeLockUntilTick: number;
+}
+
+interface BallEntity {
+  body: Body;
+  view: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  tier: PalTier;
+  bornAtTick: number;
+}
+
+interface MergeCandidate {
+  a: string;
+  b: string;
+}
+
+interface BurstFx {
+  mesh: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  age: number;
+  duration: number;
+}
+
+interface ActiveOrder {
+  id: string;
+  pal: PalTier;
+  reward: number;
+}
+
+export interface GameSnapshot {
+  nextPal: PalTier;
+  orders: ActiveOrder[];
+  highestTier: number;
+  entityCount: number;
+  combo: number;
+  overload: number;
+  magnetCooldown: number;
+  shakeCooldown: number;
+  debug: {
+    fps: number;
+    tick: number;
+    physicsMs: number;
+    activeBodies: number;
+    sleepingBodies: number;
+    mergeQueue: number;
+    drawCalls: number;
+    triangles: number;
+    rngState: number;
+    contentVersion: string;
+    routeId: string;
+    layoutId: string;
+    eventCount: number;
+    recentEvent: string;
+    textureSource: string;
+  };
+  toast?: string;
+}
+
+interface GameSessionOptions {
+  onSnapshot: (snapshot: GameSnapshot) => void;
+  onProfile: (profile: Profile) => void;
+  getProfile: () => Profile;
+  onComplete: () => void;
+  seed: number;
+}
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, value));
+
+export class GameSession {
+  private readonly engine = Engine.create({ enableSleeping: true });
+  private readonly scene = new THREE.Scene();
+  private readonly camera = new THREE.OrthographicCamera(
+    -WORLD_WIDTH / 2,
+    WORLD_WIDTH / 2,
+    WORLD_HEIGHT / 2,
+    -WORLD_HEIGHT / 2,
+    0.1,
+    100,
+  );
+  private readonly renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  private readonly clockSeed: number;
+  private rng: ReturnType<typeof xorshift32>;
+  private readonly entities = new Map<string, PalEntity>();
+  private readonly bodyToEntity = new Map<number, string>();
+  private readonly tierTextures = new Map<number, THREE.CanvasTexture>();
+  private readonly externalTextures = new Map<string, THREE.Texture>();
+  private atlasTexture: THREE.Texture | null = null;
+  private atlasEntries = new Map<string, TextureAtlasEntry>();
+  private readonly bursts: BurstFx[] = [];
+  private readonly options: GameSessionOptions;
+  private readonly host: HTMLElement;
+  private readonly sceneDefinition: SceneDefinition;
+  private readonly route: MergeRoute;
+  private readonly layout: LayoutVariant;
+  private readonly deliveryZone: SensorZone;
+  private readonly dangerZone: SensorZone;
+  private readonly modifierZone: SensorZone;
+  private readonly restorableRun: RunSave | null;
+  private readonly sensorTracker = new SceneSensorTracker();
+  private readonly eventJournal = new GameEventJournal();
+  private readonly renderRecovery = new RenderRecoveryState();
+  private readonly commandQueue: GameCommand[] = [];
+  private readonly queuedCommandTypes = new Set<GameCommand["type"]>();
+
+  private ball: BallEntity | null = null;
+  private nextPal: PalTier;
+  private orders: ActiveOrder[] = [];
+  private mergeCandidates: MergeCandidate[] = [];
+  private rafId = 0;
+  private lastTime = 0;
+  private accumulator = 0;
+  private tick = 0;
+  private idCounter = 0;
+  private started = false;
+  private paused = false;
+  private pauseRevision = 0;
+  private disposed = false;
+  private aiming = false;
+  private aimPoint = new THREE.Vector2();
+  private aimLine!: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
+  private launcher!: THREE.Group;
+  private resizeObserver: ResizeObserver;
+  private overloadTicks = 0;
+  private combo = 0;
+  private comboTicks = 0;
+  private highestTier = 1;
+  private magnetTicks = 0;
+  private magnetCooldownTicks = 0;
+  private shakeCooldownTicks = 0;
+  private pendingToast = "拖动场地，瞄准后松手投掷";
+  private ballOpenRequested = false;
+  private smoothedFps = 60;
+  private physicsMs = 0;
+  private drawCalls = 0;
+  private triangles = 0;
+  private lastDomainEvent = "session:created";
+  private textureSource = "loading";
+
+  constructor(
+    host: HTMLElement,
+    sceneDefinition: SceneDefinition,
+    route: MergeRoute,
+    options: GameSessionOptions,
+  ) {
+    this.host = host;
+    this.options = options;
+    this.clockSeed = options.seed >>> 0 || 0x6d2b79f5;
+    this.rng = xorshift32(this.clockSeed);
+    this.sceneDefinition = sceneDefinition;
+    this.route = route;
+    const savedRun = loadRunSave();
+    this.restorableRun = savedRun
+      && savedRun.contentVersion === gameContent.version
+      && savedRun.sceneId === sceneDefinition.id
+      && savedRun.routeId === route.id
+      ? savedRun
+      : null;
+    this.layout = this.restorableRun
+      ? getLayoutVariant(sceneDefinition, this.restorableRun.layoutVariantId)
+      : selectLayoutVariant(sceneDefinition, this.clockSeed);
+    this.deliveryZone = getSensorZone(this.layout, "delivery");
+    this.dangerZone = getSensorZone(this.layout, "danger");
+    this.modifierZone = getSensorZone(this.layout, "modifier");
+    this.aimPoint.set(this.layout.launcher.x, this.layout.launcher.y - 260);
+    this.nextPal = route.tiers[0];
+    this.orders = [{ id: "order-0", pal: route.tiers[0], reward: route.tiers[0].deliveryValue }];
+    this.engine.gravity.x = 0;
+    this.engine.gravity.y = 0;
+    this.engine.gravity.scale = 0;
+
+    this.camera.position.z = 10;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    this.renderer.setClearColor(sceneDefinition.palette.sky, 1);
+    this.renderer.domElement.className = "game-canvas";
+    this.renderer.domElement.setAttribute("aria-label", `${sceneDefinition.displayName}合成场`);
+    this.host.appendChild(this.renderer.domElement);
+
+    this.buildScene();
+    this.buildWorld();
+    this.bindEvents();
+    void this.hydrateAssetTextures();
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(host);
+    this.resize();
+    if (!this.restoreRun()) {
+      this.chooseNextPal();
+      this.generateOrders();
+    } else {
+      this.pendingToast = "已恢复上次远征记录";
+    }
+    this.emitSnapshot();
+    this.rafId = requestAnimationFrame(this.frame);
+  }
+
+  start() {
+    this.started = true;
+    this.paused = false;
+    this.pendingToast = "朝上方投掷，让同级帕鲁相撞";
+    this.recordEvent({ type: "session.started", tick: this.tick, layoutId: this.layout.id, routeId: this.route.id });
+    this.emitSnapshot();
+  }
+
+  setPaused(paused: boolean) {
+    if (!this.started) return;
+    if (this.paused !== paused) this.pauseRevision += 1;
+    this.paused = paused;
+    this.lastTime = performance.now();
+  }
+
+  restart() {
+    for (const entity of [...this.entities.values()]) this.removePal(entity);
+    this.removeBall();
+    this.tick = 0;
+    this.accumulator = 0;
+    this.combo = 0;
+    this.comboTicks = 0;
+    this.overloadTicks = 0;
+    this.highestTier = 1;
+    this.magnetTicks = 0;
+    this.magnetCooldownTicks = 0;
+    this.shakeCooldownTicks = 0;
+    this.commandQueue.length = 0;
+    this.queuedCommandTypes.clear();
+    this.eventJournal.clear();
+    clearRunSave();
+    this.rng = xorshift32((Date.now() ^ 0x85ebca6b) >>> 0);
+    this.started = true;
+    this.paused = false;
+    this.chooseNextPal();
+    this.generateOrders();
+    this.pendingToast = "新一轮远征开始";
+    this.recordEvent({ type: "session.started", tick: this.tick, layoutId: this.layout.id, routeId: this.route.id });
+    this.emitSnapshot();
+  }
+
+  useMagnet() {
+    return this.enqueueCommand({ type: "use-magnet" });
+  }
+
+  useShake() {
+    return this.enqueueCommand({ type: "use-shake" });
+  }
+
+  rerollNext() {
+    return this.enqueueCommand({ type: "reroll-next" });
+  }
+
+  private executeMagnet() {
+    if (this.magnetCooldownTicks > 0) return;
+    this.magnetTicks = 150;
+    const profile = this.options.getProfile();
+    this.magnetCooldownTicks = magnetCooldownTicks(profile);
+    this.options.onProfile(recordTutorialEvent(profile, "usedSkill"));
+    emitFeedback("skill", profile.settings);
+    this.pendingToast = "同类磁吸已启动";
+    this.recordEvent({ type: "skill.used", tick: this.tick, skill: "magnet" });
+    this.emitSnapshot();
+  }
+
+  private executeShake() {
+    if (this.shakeCooldownTicks > 0) return;
+    const center = Vector.create(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
+    for (const entity of this.entities.values()) {
+      const direction = Vector.normalise(Vector.sub(entity.body.position, center));
+      const jitter = (this.rng.next() - 0.5) * 0.012;
+      Body.applyForce(entity.body, entity.body.position, {
+        x: direction.x * 0.018 + jitter,
+        y: direction.y * 0.012 - Math.abs(jitter),
+      });
+      Body.setAngularVelocity(entity.body, (this.rng.next() - 0.5) * 0.22);
+      Sleeping.set(entity.body, false);
+    }
+    const profile = this.options.getProfile();
+    this.shakeCooldownTicks = shakeCooldownTicks(profile);
+    this.options.onProfile(recordTutorialEvent(profile, "usedSkill"));
+    emitFeedback("skill", profile.settings);
+    this.pendingToast = "场地震荡，棋盘重新洗牌";
+    this.recordEvent({ type: "skill.used", tick: this.tick, skill: "shake" });
+    this.emitSnapshot();
+  }
+
+  private executeRerollNext() {
+    const profile = this.options.getProfile();
+    const cost = rerollCost(profile);
+    if (profile.coins < cost) {
+      this.pendingToast = `金币不足，需要 ${cost} 枚`;
+      emitFeedback("error", profile.settings);
+      this.emitSnapshot();
+      return;
+    }
+    this.options.onProfile({ ...profile, coins: profile.coins - cost });
+    this.chooseNextPal();
+    this.pendingToast = `下一只改为 ${this.nextPal.displayName}`;
+    this.recordEvent({ type: "next.rerolled", tick: this.tick, palId: this.nextPal.palId, tier: this.nextPal.tier, cost });
+    this.emitSnapshot();
+  }
+
+  refreshProfileBenefits() {
+    this.fillOrderSlots();
+    this.emitSnapshot();
+    this.persistRun();
+  }
+
+  private enqueueCommand(input: GameCommand) {
+    if (!this.started || this.paused) return false;
+    const command = GameCommandSchema.parse(input);
+    if (command.type === "throw" && (this.ball || this.queuedCommandTypes.has("throw"))) return false;
+    if (command.type !== "throw" && this.queuedCommandTypes.has(command.type)) return false;
+    this.commandQueue.push(command);
+    this.queuedCommandTypes.add(command.type);
+    return true;
+  }
+
+  private processCommands() {
+    while (this.commandQueue.length > 0) {
+      const command = this.commandQueue.shift();
+      if (!command) continue;
+      this.queuedCommandTypes.delete(command.type);
+      switch (command.type) {
+        case "throw":
+          if (!this.ball) this.throwBall({ x: command.velocityX, y: command.velocityY });
+          break;
+        case "use-magnet":
+          this.executeMagnet();
+          break;
+        case "use-shake":
+          this.executeShake();
+          break;
+        case "reroll-next":
+          this.executeRerollNext();
+          break;
+      }
+    }
+  }
+
+  private recordEvent(input: GameEvent) {
+    const event = this.eventJournal.publish(input);
+    this.lastDomainEvent = formatGameEvent(event);
+  }
+
+  dispose() {
+    cancelAnimationFrame(this.rafId);
+    this.resizeObserver.disconnect();
+    if (this.started || this.entities.size > 0) this.persistRun();
+    this.disposed = true;
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    this.renderer.domElement.removeEventListener("webglcontextlost", this.onWebGlContextLost);
+    this.renderer.domElement.removeEventListener("webglcontextrestored", this.onWebGlContextRestored);
+    this.unbindPointerEvents();
+    Events.off(this.engine, "collisionStart", this.onCollisionStart);
+    Events.off(this.engine, "collisionActive", this.onCollisionStart);
+    Events.off(this.engine, "collisionEnd", this.onCollisionEnd);
+    for (const entity of [...this.entities.values()]) this.removePal(entity);
+    this.removeBall();
+    disposeTextureResources([
+      ...this.tierTextures.values(),
+      ...this.externalTextures.values(),
+      this.atlasTexture,
+    ]);
+    disposeSceneGraphResources(this.scene);
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+
+  private buildWorld() {
+    const wallOptions = { isStatic: true, restitution: 0.45, friction: 0.12, label: "wall" };
+    const worldBodies = [
+      Bodies.rectangle(14, WORLD_HEIGHT / 2, 28, WORLD_HEIGHT, wallOptions),
+      Bodies.rectangle(WORLD_WIDTH - 14, WORLD_HEIGHT / 2, 28, WORLD_HEIGHT, wallOptions),
+      Bodies.rectangle(WORLD_WIDTH / 2, 14, WORLD_WIDTH, 28, wallOptions),
+      Bodies.rectangle(WORLD_WIDTH / 2, WORLD_HEIGHT - 14, WORLD_WIDTH, 28, wallOptions),
+      ...this.layout.staticBodies.map((body) => this.createMatterStaticBody(body)),
+      ...this.layout.sensorZones.map((zone) => {
+        const body = this.createMatterSensor(zone);
+        this.sensorTracker.registerSensor(body, zone);
+        return body;
+      }),
+    ];
+    Composite.add(this.engine.world, worldBodies);
+  }
+
+  private buildScene() {
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(WORLD_WIDTH - 28, WORLD_HEIGHT - 28),
+      new THREE.MeshBasicMaterial({ color: this.sceneDefinition.palette.ground }),
+    );
+    ground.position.z = -5;
+    this.scene.add(ground);
+
+    const lane = new THREE.Mesh(
+      new THREE.PlaneGeometry(WORLD_WIDTH - 104, WORLD_HEIGHT - 126),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(this.sceneDefinition.palette.ground).lerp(new THREE.Color(this.sceneDefinition.palette.sky), 0.28),
+        transparent: true,
+        opacity: 0.78,
+      }),
+    );
+    lane.position.set(0, -26, -4);
+    this.scene.add(lane);
+
+    const dangerBoundaryY = this.dangerZone.geometry.shape === "rectangle"
+      ? this.dangerZone.geometry.y + this.dangerZone.geometry.height / 2
+      : this.dangerZone.geometry.y + this.dangerZone.geometry.radius;
+    const dangerGeometry = new THREE.BufferGeometry().setFromPoints([
+      this.toScene(34, dangerBoundaryY),
+      this.toScene(WORLD_WIDTH - 34, dangerBoundaryY),
+    ]);
+    const dangerLine = new THREE.Line(
+      dangerGeometry,
+      new THREE.LineDashedMaterial({ color: 0xc96848, dashSize: 13, gapSize: 9, transparent: true, opacity: 0.72 }),
+    );
+    dangerLine.computeLineDistances();
+    dangerLine.position.z = -1;
+    this.scene.add(dangerLine);
+
+    const terminal = new THREE.Mesh(
+      this.createThreeGeometry(this.deliveryZone.geometry),
+      new THREE.MeshBasicMaterial({ color: this.sceneDefinition.palette.accent, transparent: true, opacity: 0.86 }),
+    );
+    terminal.position.copy(this.toScene(this.deliveryZone.geometry.x, this.deliveryZone.geometry.y));
+    terminal.rotation.z = this.deliveryZone.geometry.shape === "rectangle" ? -this.deliveryZone.geometry.angle : 0;
+    terminal.position.z = -1;
+    this.scene.add(terminal);
+
+    this.buildModifierZone();
+    this.scene.add(buildSceneVisuals(this.sceneDefinition, (x, y) => this.toScene(x, y)));
+    this.buildStaticBodyViews();
+
+    this.launcher = new THREE.Group();
+    const launcherOuter = new THREE.Mesh(
+      new THREE.RingGeometry(34, 46, 32),
+      new THREE.MeshBasicMaterial({ color: this.sceneDefinition.palette.accent, transparent: true, opacity: 0.92 }),
+    );
+    const launcherInner = new THREE.Mesh(
+      new THREE.CircleGeometry(33, 32),
+      new THREE.MeshBasicMaterial({ color: this.sceneDefinition.palette.boundary }),
+    );
+    this.launcher.add(launcherOuter, launcherInner);
+    this.launcher.position.copy(this.toScene(this.layout.launcher.x, this.layout.launcher.y));
+    this.launcher.position.z = 2;
+    this.scene.add(this.launcher);
+
+    const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+      this.toScene(this.layout.launcher.x, this.layout.launcher.y),
+      this.toScene(this.aimPoint.x, this.aimPoint.y),
+    ]);
+    this.aimLine = new THREE.Line(
+      lineGeometry,
+      new THREE.LineDashedMaterial({ color: 0xfbf2d5, dashSize: 16, gapSize: 11, transparent: true, opacity: 0.9 }),
+    );
+    this.aimLine.computeLineDistances();
+    this.aimLine.visible = false;
+    this.aimLine.position.z = 3;
+    this.scene.add(this.aimLine);
+  }
+
+  private buildModifierZone() {
+    const { modifier, palette } = this.sceneDefinition;
+    if (modifier.type === "surface-friction" && modifier.strength === 1) return;
+
+    const material = new THREE.MeshBasicMaterial({
+      color: palette.accent,
+      transparent: true,
+      opacity: modifier.type === "reward-zone" ? 0.2 : 0.14,
+      side: THREE.DoubleSide,
+    });
+    const zoneGeometry = this.modifierZone.geometry;
+    const geometry = modifier.type === "impulse-zone" && zoneGeometry.shape === "circle"
+      ? new THREE.RingGeometry(zoneGeometry.radius * 0.66, zoneGeometry.radius, 48)
+      : this.createThreeGeometry(zoneGeometry);
+
+    const zone = new THREE.Mesh(geometry, material);
+    zone.position.copy(this.toScene(zoneGeometry.x, zoneGeometry.y));
+    zone.rotation.z = zoneGeometry.shape === "rectangle" ? -zoneGeometry.angle : 0;
+    zone.position.z = -2.5;
+    this.scene.add(zone);
+
+    if (modifier.type === "flow-zone") {
+      const width = zoneGeometry.shape === "rectangle" ? zoneGeometry.width : zoneGeometry.radius * 2;
+      for (let index = -2; index <= 2; index += 1) {
+        const flowLine = new THREE.Mesh(
+          new THREE.PlaneGeometry(Math.max(42, width * 0.13), 4),
+          new THREE.MeshBasicMaterial({ color: palette.accent, transparent: true, opacity: 0.42 }),
+        );
+        flowLine.position.copy(this.toScene(
+          zoneGeometry.x + index * width * 0.14,
+          zoneGeometry.y + index * 23,
+        ));
+        flowLine.position.z = -2;
+        this.scene.add(flowLine);
+      }
+    }
+  }
+
+  private buildStaticBodyViews() {
+    for (const body of this.layout.staticBodies) {
+      const geometry = this.createThreeGeometry(body.geometry);
+      const material = new THREE.MeshBasicMaterial({
+        color: this.sceneDefinition.palette[body.colorRole],
+        transparent: true,
+        opacity: 0.82,
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.copy(this.toScene(body.geometry.x, body.geometry.y));
+      mesh.position.z = -0.8;
+      mesh.rotation.z = body.geometry.shape === "rectangle" ? -body.geometry.angle : 0;
+      this.scene.add(mesh);
+    }
+  }
+
+  private createThreeGeometry(geometry: ZoneGeometry): THREE.PlaneGeometry | THREE.CircleGeometry {
+    return geometry.shape === "circle"
+      ? new THREE.CircleGeometry(geometry.radius, 32)
+      : new THREE.PlaneGeometry(geometry.width, geometry.height);
+  }
+
+  private createMatterStaticBody(definition: StaticBody) {
+    const options = {
+      isStatic: true,
+      label: `obstacle:${definition.id}`,
+      friction: definition.friction,
+      restitution: definition.restitution,
+    };
+    const geometry = definition.geometry;
+    return geometry.shape === "circle"
+      ? Bodies.circle(geometry.x, geometry.y, geometry.radius, options)
+      : Bodies.rectangle(geometry.x, geometry.y, geometry.width, geometry.height, { ...options, angle: geometry.angle });
+  }
+
+  private createMatterSensor(zone: SensorZone) {
+    const options = { isStatic: true, isSensor: true, label: `sensor:${zone.id}` };
+    const geometry = zone.geometry;
+    return geometry.shape === "circle"
+      ? Bodies.circle(geometry.x, geometry.y, geometry.radius, options)
+      : Bodies.rectangle(geometry.x, geometry.y, geometry.width, geometry.height, { ...options, angle: geometry.angle });
+  }
+
+  private bindEvents() {
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener("pointerdown", this.onPointerDown);
+    canvas.addEventListener("pointermove", this.onPointerMove);
+    canvas.addEventListener("pointerup", this.onPointerUp);
+    canvas.addEventListener("pointercancel", this.onPointerCancel);
+    canvas.addEventListener("webglcontextlost", this.onWebGlContextLost);
+    canvas.addEventListener("webglcontextrestored", this.onWebGlContextRestored);
+    Events.on(this.engine, "collisionStart", this.onCollisionStart);
+    Events.on(this.engine, "collisionActive", this.onCollisionStart);
+    Events.on(this.engine, "collisionEnd", this.onCollisionEnd);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
+  }
+
+  private unbindPointerEvents() {
+    const canvas = this.renderer.domElement;
+    canvas.removeEventListener("pointerdown", this.onPointerDown);
+    canvas.removeEventListener("pointermove", this.onPointerMove);
+    canvas.removeEventListener("pointerup", this.onPointerUp);
+    canvas.removeEventListener("pointercancel", this.onPointerCancel);
+  }
+
+  private onPointerDown = (event: PointerEvent) => {
+    if (!this.started || this.paused || this.ball) return;
+    this.aiming = true;
+    this.renderer.domElement.setPointerCapture(event.pointerId);
+    this.aimPoint.copy(this.pointerToWorld(event));
+    this.updateAimLine();
+  };
+
+  private onPointerMove = (event: PointerEvent) => {
+    if (!this.aiming) return;
+    this.aimPoint.copy(this.pointerToWorld(event));
+    this.updateAimLine();
+  };
+
+  private onPointerUp = (event: PointerEvent) => {
+    if (!this.aiming) return;
+    this.aiming = false;
+    this.renderer.domElement.releasePointerCapture(event.pointerId);
+    this.aimLine.visible = false;
+    const target = this.pointerToWorld(event);
+    const direction = Vector.sub(target, this.layout.launcher);
+    if (direction.y > -70) {
+      this.pendingToast = "请朝场地上方瞄准";
+      emitFeedback("error", this.options.getProfile().settings);
+      this.emitSnapshot();
+      return;
+    }
+    const distance = Vector.magnitude(direction);
+    const speed = 18 + clamp(distance / 500, 0, 1) * 16;
+    const unit = Vector.normalise(direction);
+    this.enqueueCommand({ type: "throw", velocityX: unit.x * speed, velocityY: unit.y * speed });
+  };
+
+  private onPointerCancel = () => {
+    this.aiming = false;
+    this.aimLine.visible = false;
+  };
+
+  private onVisibilityChange = () => {
+    if (document.visibilityState === "hidden" && (this.started || this.entities.size > 0)) {
+      this.persistRun();
+    }
+  };
+
+  private onWebGlContextLost = (event: Event) => {
+    event.preventDefault();
+    const transition = this.renderRecovery.lose(this.paused, this.pauseRevision);
+    if (!transition.changed) return;
+    if (transition.shouldPause) this.paused = true;
+    this.aiming = false;
+    this.aimLine.visible = false;
+    this.pendingToast = "渲染设备暂时中断，远征已安全暂停";
+    this.lastDomainEvent = "renderer:context-lost";
+    if (this.started || this.entities.size > 0) this.persistRun();
+    this.emitSnapshot();
+  };
+
+  private onWebGlContextRestored = () => {
+    const transition = this.renderRecovery.restore(this.pauseRevision);
+    if (!transition.changed) return;
+    this.renderer.resetState();
+    this.resize();
+    if (transition.shouldResume && this.started) this.paused = false;
+    this.lastTime = performance.now();
+    this.pendingToast = transition.shouldResume ? "渲染设备已恢复，远征继续" : "渲染设备已恢复";
+    this.lastDomainEvent = "renderer:context-restored";
+    this.emitSnapshot();
+  };
+
+  private onCollisionStart = (event: IEventCollision<Engine>) => {
+    for (const pair of event.pairs) {
+      if (this.ball && (pair.bodyA === this.ball.body || pair.bodyB === this.ball.body)) {
+        const otherBody = pair.bodyA === this.ball.body ? pair.bodyB : pair.bodyA;
+        if (!otherBody.isSensor && this.tick - this.ball.bornAtTick > 10) this.ballOpenRequested = true;
+      }
+      this.updateSensorOccupancy(pair.bodyA, pair.bodyB, true);
+      const a = this.bodyToEntity.get(pair.bodyA.id);
+      const b = this.bodyToEntity.get(pair.bodyB.id);
+      if (a && b) this.mergeCandidates.push({ a, b });
+    }
+  };
+
+  private onCollisionEnd = (event: IEventCollision<Engine>) => {
+    for (const pair of event.pairs) this.updateSensorOccupancy(pair.bodyA, pair.bodyB, false);
+  };
+
+  private updateSensorOccupancy(bodyA: Body, bodyB: Body, entering: boolean) {
+    this.sensorTracker.updatePair(bodyA, bodyB, entering);
+  }
+
+  private frame = (now: number) => {
+    if (this.disposed) return;
+    if (!this.lastTime) this.lastTime = now;
+    const delta = Math.min(100, now - this.lastTime);
+    this.lastTime = now;
+    if (delta > 0) this.smoothedFps = this.smoothedFps * 0.92 + (1000 / delta) * 0.08;
+
+    if (this.started && !this.paused) {
+      this.accumulator += delta;
+      let steps = 0;
+      while (this.accumulator >= FIXED_STEP_MS && steps < MAX_STEPS_PER_FRAME) {
+        this.fixedUpdate();
+        this.accumulator -= FIXED_STEP_MS;
+        steps += 1;
+      }
+      if (steps === MAX_STEPS_PER_FRAME) this.accumulator = 0;
+    }
+
+    this.syncViews();
+    this.updateBursts(delta);
+    this.renderer.render(this.scene, this.camera);
+    this.drawCalls = this.renderer.info.render.calls;
+    this.triangles = this.renderer.info.render.triangles;
+    this.rafId = requestAnimationFrame(this.frame);
+  };
+
+  private fixedUpdate() {
+    const updateStartedAt = performance.now();
+    this.tick += 1;
+    this.mergeCandidates = [];
+    this.processCommands();
+    this.applyMagnet();
+    this.applySceneModifier();
+    Engine.update(this.engine, FIXED_STEP_MS);
+    this.stabilizeBodies();
+
+    if (this.ball && (this.ballOpenRequested || this.tick - this.ball.bornAtTick >= 52)) {
+      this.ballOpenRequested = false;
+      this.openBall();
+    }
+    this.processMerges();
+    this.processDelivery();
+    this.processOverload();
+
+    this.comboTicks = Math.max(0, this.comboTicks - 1);
+    if (this.comboTicks === 0) this.combo = 0;
+    this.magnetTicks = Math.max(0, this.magnetTicks - 1);
+    this.magnetCooldownTicks = Math.max(0, this.magnetCooldownTicks - 1);
+    this.shakeCooldownTicks = Math.max(0, this.shakeCooldownTicks - 1);
+
+    if (this.tick % 6 === 0) this.emitSnapshot();
+    if (this.tick % 300 === 0) this.persistRun();
+    this.physicsMs = performance.now() - updateStartedAt;
+  }
+
+  private stabilizeBodies() {
+    let recovered = 0;
+    for (const entity of this.entities.values()) {
+      const result = stabilizeDynamicBody(entity.body, entity.tier.collisionRadius, this.layout.launcher);
+      if (result === "boundary-recovered" || result === "non-finite-reset") recovered += 1;
+    }
+    if (this.ball) {
+      const result = stabilizeDynamicBody(this.ball.body, this.ball.body.circleRadius || 32, this.layout.launcher);
+      if (result === "boundary-recovered" || result === "non-finite-reset") recovered += 1;
+    }
+    if (recovered > 0) this.lastDomainEvent = `physics:recovered:${recovered}`;
+  }
+
+  private throwBall(velocity: Vector) {
+    const radius = 28;
+    const body = Bodies.circle(this.layout.launcher.x, this.layout.launcher.y, radius, {
+      label: "pal-ball",
+      restitution: 0.65,
+      friction: 0.05,
+      frictionAir: 0.016,
+      density: 0.0015,
+    });
+    Body.setVelocity(body, velocity);
+    const texture = this.createBallTexture();
+    const view = new THREE.Mesh(
+      new THREE.PlaneGeometry(radius * 2.4, radius * 2.4),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
+    );
+    view.position.z = 4;
+    this.scene.add(view);
+    Composite.add(this.engine.world, body);
+    this.ball = { body, view, tier: this.nextPal, bornAtTick: this.tick };
+    this.recordEvent({ type: "ball.thrown", tick: this.tick, palId: this.nextPal.palId, tier: this.nextPal.tier });
+    const profile = this.options.getProfile();
+    this.options.onProfile(recordTutorialEvent(profile, "thrown"));
+    emitFeedback("throw", profile.settings);
+    this.pendingToast = `${this.nextPal.displayName}正在抵达`;
+    this.emitSnapshot();
+  }
+
+  private openBall() {
+    if (!this.ball) return;
+    const { body, tier } = this.ball;
+    const position = { ...body.position };
+    const velocity = { x: body.velocity.x * 0.55, y: body.velocity.y * 0.55 };
+    this.removeBall();
+    const spawnedEntity = this.spawnPal(tier, position, velocity);
+    this.chooseNextPal();
+    this.createBurst(position.x, position.y, tier.color);
+    this.recordEvent({ type: "pal.spawned", tick: this.tick, entityId: spawnedEntity.id, palId: tier.palId, tier: tier.tier });
+    const profile = this.options.getProfile();
+    if (!profile.discoveredPalIds.includes(tier.palId)) {
+      this.options.onProfile({ ...profile, discoveredPalIds: [...profile.discoveredPalIds, tier.palId] });
+    }
+    emitFeedback("open", profile.settings);
+    this.emitSnapshot();
+  }
+
+  private removeBall() {
+    if (!this.ball) return;
+    Composite.remove(this.engine.world, this.ball.body);
+    this.scene.remove(this.ball.view);
+    this.ball.view.geometry.dispose();
+    this.ball.view.material.map?.dispose();
+    this.ball.view.material.dispose();
+    this.ball = null;
+    this.ballOpenRequested = false;
+  }
+
+  private spawnPal(tier: PalTier, position: Vector, velocity: Vector) {
+    const id = `pal-${++this.idCounter}`;
+    const body = Bodies.circle(position.x, position.y, tier.collisionRadius, {
+      label: `pal:${tier.tier}`,
+      restitution: tier.restitution,
+      friction: 0.085,
+      frictionStatic: 0.17,
+      frictionAir: tier.frictionAir,
+      density: tier.density,
+      sleepThreshold: 55,
+    });
+    Body.setVelocity(body, velocity);
+    Body.setAngularVelocity(body, (this.rng.next() - 0.5) * 0.16);
+    const geometry = new THREE.PlaneGeometry(tier.renderDiameter, tier.renderDiameter);
+    const atlasEntry = this.atlasEntries.get(tier.palId);
+    if (atlasEntry) applyTextureAtlasUv(geometry, atlasEntry);
+    const view = new THREE.Mesh(
+      geometry,
+      new THREE.MeshBasicMaterial({ map: this.getTierTexture(tier), transparent: true, depthWrite: false }),
+    );
+    view.position.z = tier.tier;
+    const entity: PalEntity = {
+      id,
+      tier,
+      state: "active",
+      body,
+      view,
+      mergeLockUntilTick: this.tick + 12,
+    };
+    this.entities.set(id, entity);
+    this.bodyToEntity.set(body.id, id);
+    this.sensorTracker.registerEntity(body, id);
+    Composite.add(this.engine.world, body);
+    this.scene.add(view);
+    this.highestTier = Math.max(this.highestTier, tier.tier);
+    return entity;
+  }
+
+  private removePal(entity: PalEntity) {
+    entity.state = "destroyed";
+    this.entities.delete(entity.id);
+    this.bodyToEntity.delete(entity.body.id);
+    this.sensorTracker.unregisterEntity(entity.body, entity.id);
+    Composite.remove(this.engine.world, entity.body);
+    this.scene.remove(entity.view);
+    entity.view.geometry.dispose();
+    entity.view.material.dispose();
+  }
+
+  private processMerges() {
+    if (!this.mergeCandidates.length) return;
+    const candidates = [...this.mergeCandidates].sort((left, right) => {
+      const leftTier = this.entities.get(left.a)?.tier.tier ?? 0;
+      const rightTier = this.entities.get(right.a)?.tier.tier ?? 0;
+      return rightTier - leftTier;
+    });
+    const used = new Set<string>();
+
+    for (const candidate of candidates) {
+      const a = this.entities.get(candidate.a);
+      const b = this.entities.get(candidate.b);
+      if (!a || !b || used.has(a.id) || used.has(b.id)) continue;
+      if (a.state !== "active" || b.state !== "active" || a.tier.tier !== b.tier.tier) continue;
+      if (a.mergeLockUntilTick > this.tick || b.mergeLockUntilTick > this.tick) continue;
+      const next = getNextTier(this.route.tiers, a.tier.tier);
+      if (!next) continue;
+
+      used.add(a.id);
+      used.add(b.id);
+      a.state = "merging";
+      b.state = "merging";
+      const totalMass = a.body.mass + b.body.mass;
+      const position = {
+        x: (a.body.position.x * a.body.mass + b.body.position.x * b.body.mass) / totalMass,
+        y: (a.body.position.y * a.body.mass + b.body.position.y * b.body.mass) / totalMass,
+      };
+      const velocity = {
+        x: ((a.body.velocity.x * a.body.mass + b.body.velocity.x * b.body.mass) / totalMass) * 0.65,
+        y: ((a.body.velocity.y * a.body.mass + b.body.velocity.y * b.body.mass) / totalMass) * 0.65,
+      };
+      this.removePal(a);
+      this.removePal(b);
+      this.spawnPal(next, position, velocity);
+      this.createBurst(position.x, position.y, next.accent);
+      this.combo = this.comboTicks > 0 ? this.combo + 1 : 1;
+      this.comboTicks = 72;
+      this.highestTier = Math.max(this.highestTier, next.tier);
+
+      const profile = this.options.getProfile();
+      const completed = next.tier === this.route.tiers.length;
+      const firstCompletion = completed && !profile.routesCompleted.includes(this.route.id);
+      const routesCompleted = completed && !profile.routesCompleted.includes(this.route.id)
+        ? [...profile.routesCompleted, this.route.id]
+        : profile.routesCompleted;
+      const mergeReward = next.tier * Math.max(1, this.combo);
+      const completionReward = completed ? (firstCompletion ? 180 : 60) : 0;
+      const nextProfile = recordTutorialEvent({
+        ...profile,
+        coins: profile.coins + mergeReward + completionReward,
+        bestTier: Math.max(profile.bestTier, next.tier),
+        totalMerges: profile.totalMerges + 1,
+        routesCompleted,
+        discoveredPalIds: profile.discoveredPalIds.includes(next.palId)
+          ? profile.discoveredPalIds
+          : [...profile.discoveredPalIds, next.palId],
+        routeBestTiers: {
+          ...(profile.routeBestTiers ?? {}),
+          [this.route.id]: Math.max(profile.routeBestTiers?.[this.route.id] ?? 1, next.tier),
+        },
+      }, "merged");
+      this.options.onProfile(nextProfile);
+      this.recordEvent({ type: "pal.merged", tick: this.tick, fromTier: a.tier.tier, toTier: next.tier, combo: this.combo });
+      if (completed) this.recordEvent({ type: "run.completed", tick: this.tick, routeId: this.route.id, elapsedTicks: this.tick });
+      emitFeedback(completed ? "complete" : "merge", nextProfile.settings);
+      this.pendingToast = completed
+        ? `空涡龙诞生！路线奖励 +${completionReward}`
+        : `${a.tier.displayName}合成为${next.displayName} · ${this.combo}连锁`;
+      if (completed) {
+        clearRunSave();
+        this.paused = true;
+        this.options.onComplete();
+      } else {
+        this.persistRun();
+      }
+    }
+  }
+
+  private processDelivery() {
+    const deliveryOccupants = this.sensorTracker.occupants(this.deliveryZone.id);
+    for (const entityId of [...deliveryOccupants]) {
+      const entity = this.entities.get(entityId);
+      if (!entity) {
+        continue;
+      }
+      if (entity.state !== "active") continue;
+      const orderIndex = this.orders.findIndex((order) => order.pal.tier === entity.tier.tier);
+      if (orderIndex < 0) continue;
+      const { x, y } = entity.body.position;
+      entity.state = "delivering";
+      const profile = this.options.getProfile();
+      const fulfilled = this.orders[orderIndex];
+      const updatedProfile = recordTutorialEvent({
+        ...profile,
+        coins: profile.coins + fulfilled.reward,
+        ordersCompleted: profile.ordersCompleted + 1,
+      }, "delivered");
+      this.options.onProfile(updatedProfile);
+      this.createBurst(x, y, this.sceneDefinition.palette.accent);
+      this.removePal(entity);
+      this.pendingToast = `订单完成 · +${fulfilled.reward} 金币`;
+      this.recordEvent({ type: "order.completed", tick: this.tick, orderId: fulfilled.id, tier: fulfilled.pal.tier, reward: fulfilled.reward });
+      emitFeedback("order", updatedProfile.settings);
+      this.orders.splice(orderIndex, 1);
+      this.fillOrderSlots();
+      this.persistRun();
+      break;
+    }
+  }
+
+  private processOverload() {
+    const dangerOccupants = this.sensorTracker.occupants(this.dangerZone.id);
+    const deliveryOccupants = this.sensorTracker.occupants(this.deliveryZone.id);
+    const dangerCount = [...dangerOccupants].filter((entityId) => this.entities.has(entityId) && !deliveryOccupants.has(entityId)).length;
+    this.overloadTicks = dangerCount > 0 ? this.overloadTicks + 1 : Math.max(0, this.overloadTicks - 3);
+    if (this.overloadTicks < 240) return;
+
+    const victims = [...this.entities.values()]
+      .sort((a, b) => a.tier.tier - b.tier.tier)
+      .slice(0, 2);
+    for (const victim of victims) this.removePal(victim);
+    for (const entity of this.entities.values()) {
+      Body.applyForce(entity.body, entity.body.position, { x: 0, y: 0.018 });
+      Sleeping.set(entity.body, false);
+    }
+    this.overloadTicks = 0;
+    this.pendingToast = "终端过载：已回收两个低阶帕鲁";
+    this.recordEvent({ type: "board.overloaded", tick: this.tick, removedEntityIds: victims.map((victim) => victim.id) });
+  }
+
+  private applyMagnet() {
+    if (this.magnetTicks <= 0) return;
+    const entities = [...this.entities.values()].filter((entity) => entity.state === "active");
+    for (let i = 0; i < entities.length; i += 1) {
+      for (let j = i + 1; j < entities.length; j += 1) {
+        const a = entities[i];
+        const b = entities[j];
+        if (a.tier.tier !== b.tier.tier) continue;
+        const delta = Vector.sub(b.body.position, a.body.position);
+        const distance = Vector.magnitude(delta);
+        if (distance < 20 || distance > 320) continue;
+        const unit = Vector.normalise(delta);
+        const force = 0.00055 * (1 - distance / 360);
+        Body.applyForce(a.body, a.body.position, Vector.mult(unit, force * a.body.mass));
+        Body.applyForce(b.body, b.body.position, Vector.mult(unit, -force * b.body.mass));
+        Sleeping.set(a.body, false);
+        Sleeping.set(b.body, false);
+      }
+    }
+  }
+
+  private applySceneModifier() {
+    const modifier = this.sceneDefinition.modifier;
+    const modifierOccupants = this.sensorTracker.occupants(this.modifierZone.id);
+    const activeEntities = [...modifierOccupants]
+      .map((entityId) => this.entities.get(entityId))
+      .filter((entity): entity is PalEntity => entity !== undefined && entity.state === "active");
+
+    if (modifier.type === "surface-friction") {
+      for (const entity of this.entities.values()) entity.body.frictionAir = entity.tier.frictionAir;
+      for (const entity of activeEntities) entity.body.frictionAir = clamp(entity.tier.frictionAir * modifier.strength, 0.008, 0.08);
+      return;
+    }
+
+    if (modifier.type === "flow-zone") {
+      const [directionX, directionY] = modifier.direction ?? [1, 0];
+      const tide = Math.sin(this.tick / 95) * 0.35 + 0.65;
+      for (const entity of activeEntities) {
+        Body.applyForce(entity.body, entity.body.position, {
+          x: directionX * modifier.strength * tide * 0.000035 * entity.body.mass,
+          y: directionY * modifier.strength * tide * 0.000035 * entity.body.mass,
+        });
+        Sleeping.set(entity.body, false);
+      }
+      return;
+    }
+
+    if (modifier.type === "impulse-zone") {
+      const interval = modifier.intervalTicks ?? 240;
+      if (this.tick === 0 || this.tick % interval !== 0) return;
+      let [directionX, directionY] = modifier.direction ?? [0, -1];
+      if (modifier.alternateDirection && Math.floor(this.tick / interval) % 2 === 0) {
+        directionX *= -1;
+        directionY *= -1;
+      }
+      for (const entity of activeEntities) {
+        Body.applyForce(entity.body, entity.body.position, {
+          x: directionX * modifier.strength * 0.012,
+          y: directionY * modifier.strength * 0.012,
+        });
+        Sleeping.set(entity.body, false);
+      }
+      this.pendingToast = modifier.activationMessage ?? modifier.label;
+    }
+  }
+
+  private chooseNextPal() {
+    this.nextPal = chooseSpawnTier(this.route.tiers, this.rng.next());
+  }
+
+  private generateOrders() {
+    this.orders = [];
+    this.fillOrderSlots();
+  }
+
+  private fillOrderSlots() {
+    const profile = this.options.getProfile();
+    const desiredSlots = orderSlotCount(profile);
+    while (this.orders.length < desiredSlots) this.orders.push(this.generateOrder(this.orders.map((order) => order.pal.tier)));
+    if (this.orders.length > desiredSlots) this.orders.length = desiredSlots;
+  }
+
+  private generateOrder(excludedTiers: number[] = []): ActiveOrder {
+    const maxOrderTier = Math.min(3, Math.max(1, this.highestTier));
+    const allChoices = this.route.tiers.filter((tier) => tier.tier <= maxOrderTier);
+    const uniqueChoices = allChoices.filter((tier) => !excludedTiers.includes(tier.tier));
+    const choices = uniqueChoices.length > 0 ? uniqueChoices : allChoices;
+    const pal = choices[Math.floor(this.rng.next() * choices.length)] ?? choices[0];
+    return { id: `order-${this.tick}-${++this.idCounter}`, pal, reward: this.rewardForOrder(pal) };
+  }
+
+  private rewardForOrder(pal: PalTier) {
+    const sceneMultiplier = this.sceneDefinition.modifier.type === "reward-zone"
+      ? this.sceneDefinition.modifier.strength
+      : 1;
+    return orderReward(pal, sceneMultiplier * orderRewardMultiplier(this.options.getProfile()));
+  }
+
+  private persistRun() {
+    if (this.disposed || this.paused && this.highestTier === this.route.tiers.length) return;
+    saveRun({
+      schemaVersion: 4,
+      contentVersion: gameContent.version,
+      sceneId: this.sceneDefinition.id,
+      layoutVariantId: this.layout.id,
+      routeId: this.route.id,
+      rngState: this.rng.getState(),
+      tick: this.tick,
+      nextTier: this.nextPal.tier,
+      orders: this.orders.map((order) => ({ tier: order.pal.tier, reward: order.reward })),
+      highestTier: this.highestTier,
+      magnetCooldownTicks: this.magnetCooldownTicks,
+      shakeCooldownTicks: this.shakeCooldownTicks,
+      entities: [...this.entities.values()].map((entity) => ({
+        tier: entity.tier.tier,
+        x: entity.body.position.x,
+        y: entity.body.position.y,
+        velocityX: entity.body.velocity.x,
+        velocityY: entity.body.velocity.y,
+        angle: entity.body.angle,
+        angularVelocity: entity.body.angularVelocity,
+      })),
+      updatedAt: Date.now(),
+    });
+  }
+
+  private restoreRun() {
+    const run = this.restorableRun;
+    if (!run) return false;
+    const nextPal = this.route.tiers.find((tier) => tier.tier === run.nextTier);
+    const savedOrders = run.orders
+      .map((order) => ({ saved: order, pal: this.route.tiers.find((tier) => tier.tier === order.tier) }))
+      .filter((entry): entry is { saved: RunSave["orders"][number]; pal: PalTier } => Boolean(entry.pal));
+    if (!nextPal || savedOrders.length === 0) return false;
+
+    this.rng = xorshift32(run.rngState);
+    this.tick = run.tick;
+    this.highestTier = run.highestTier;
+    this.nextPal = nextPal;
+    this.magnetCooldownTicks = run.magnetCooldownTicks;
+    this.shakeCooldownTicks = run.shakeCooldownTicks;
+    this.orders = savedOrders.map(({ pal, saved }, index) => ({
+      id: `order-restored-${index}`,
+      pal,
+      reward: saved.reward > 0 ? saved.reward : this.rewardForOrder(pal),
+    }));
+    this.fillOrderSlots();
+    for (const saved of run.entities) {
+      const tier = this.route.tiers.find((candidate) => candidate.tier === saved.tier);
+      if (!tier) continue;
+      const entity = this.spawnPal(
+        tier,
+        { x: saved.x, y: saved.y },
+        { x: saved.velocityX, y: saved.velocityY },
+      );
+      Body.setAngle(entity.body, saved.angle);
+      Body.setAngularVelocity(entity.body, saved.angularVelocity);
+      entity.mergeLockUntilTick = this.tick + 6;
+    }
+    return true;
+  }
+
+  private emitSnapshot() {
+    const sleepingBodies = [...this.entities.values()].filter((entity) => entity.body.isSleeping).length;
+    this.options.onSnapshot({
+      nextPal: this.nextPal,
+      orders: this.orders,
+      highestTier: this.highestTier,
+      entityCount: this.entities.size,
+      combo: this.combo,
+      overload: clamp(this.overloadTicks / 240, 0, 1),
+      magnetCooldown: Math.ceil(this.magnetCooldownTicks / 60),
+      shakeCooldown: Math.ceil(this.shakeCooldownTicks / 60),
+      debug: {
+        fps: Math.round(this.smoothedFps),
+        tick: this.tick,
+        physicsMs: Number(this.physicsMs.toFixed(2)),
+        activeBodies: this.entities.size + (this.ball ? 1 : 0),
+        sleepingBodies,
+        mergeQueue: this.mergeCandidates.length,
+        drawCalls: this.drawCalls,
+        triangles: this.triangles,
+        rngState: this.rng.getState(),
+        contentVersion: gameContent.version,
+        routeId: this.route.id,
+        layoutId: this.layout.id,
+        eventCount: this.eventJournal.size,
+        recentEvent: this.lastDomainEvent,
+        textureSource: this.textureSource,
+      },
+      toast: this.pendingToast,
+    });
+    this.pendingToast = "";
+  }
+
+  private syncViews() {
+    for (const entity of this.entities.values()) {
+      const point = this.toScene(entity.body.position.x, entity.body.position.y);
+      entity.view.position.x = point.x;
+      entity.view.position.y = point.y;
+      entity.view.rotation.z = -entity.body.angle;
+    }
+    if (this.ball) {
+      const point = this.toScene(this.ball.body.position.x, this.ball.body.position.y);
+      this.ball.view.position.x = point.x;
+      this.ball.view.position.y = point.y;
+      this.ball.view.rotation.z = -this.ball.body.angle;
+    }
+    this.launcher.rotation.z += 0.0018;
+  }
+
+  private updateAimLine() {
+    const targetY = Math.min(this.aimPoint.y, this.layout.launcher.y - 60);
+    const positions = this.aimLine.geometry.attributes.position;
+    const target = this.toScene(this.aimPoint.x, targetY);
+    const launcher = this.toScene(this.layout.launcher.x, this.layout.launcher.y);
+    positions.setXYZ(0, launcher.x, launcher.y, 0);
+    positions.setXYZ(1, target.x, target.y, 0);
+    positions.needsUpdate = true;
+    this.aimLine.computeLineDistances();
+    this.aimLine.visible = true;
+  }
+
+  private createBurst(x: number, y: number, color: string) {
+    const mesh = new THREE.Mesh(
+      new THREE.RingGeometry(18, 25, 32),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
+    );
+    mesh.position.copy(this.toScene(x, y));
+    mesh.position.z = 8;
+    this.scene.add(mesh);
+    this.bursts.push({ mesh, age: 0, duration: 460 });
+  }
+
+  private updateBursts(delta: number) {
+    for (let i = this.bursts.length - 1; i >= 0; i -= 1) {
+      const burst = this.bursts[i];
+      burst.age += delta;
+      const progress = clamp(burst.age / burst.duration, 0, 1);
+      const scale = 1 + progress * 3.2;
+      burst.mesh.scale.setScalar(scale);
+      burst.mesh.material.opacity = 0.9 * (1 - progress);
+      if (progress < 1) continue;
+      this.scene.remove(burst.mesh);
+      burst.mesh.geometry.dispose();
+      burst.mesh.material.dispose();
+      this.bursts.splice(i, 1);
+    }
+  }
+
+  private getTierTexture(tier: PalTier) {
+    if (this.atlasTexture && this.atlasEntries.has(tier.palId)) return this.atlasTexture;
+    const external = this.externalTextures.get(tier.palId);
+    if (external) return external;
+    const cached = this.tierTextures.get(tier.tier);
+    if (cached) return cached;
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas 2D context unavailable");
+    context.translate(128, 128);
+
+    context.fillStyle = "rgba(24, 53, 40, 0.2)";
+    context.beginPath();
+    context.ellipse(3, 89, 78, 20, 0, 0, Math.PI * 2);
+    context.fill();
+
+    context.fillStyle = tier.accent;
+    if (tier.tier >= 4) {
+      context.beginPath();
+      context.moveTo(-62, -60);
+      context.lineTo(-112, -102);
+      context.lineTo(-82, -8);
+      context.closePath();
+      context.fill();
+      context.beginPath();
+      context.moveTo(62, -60);
+      context.lineTo(112, -102);
+      context.lineTo(82, -8);
+      context.closePath();
+      context.fill();
+    } else {
+      context.beginPath();
+      context.moveTo(-58, -64);
+      context.lineTo(-76, -118);
+      context.lineTo(-28, -78);
+      context.closePath();
+      context.fill();
+      context.beginPath();
+      context.moveTo(58, -64);
+      context.lineTo(76, -118);
+      context.lineTo(28, -78);
+      context.closePath();
+      context.fill();
+    }
+
+    const gradient = context.createRadialGradient(-30, -38, 8, 0, 0, 106);
+    gradient.addColorStop(0, "#fff7df");
+    gradient.addColorStop(0.22, tier.color);
+    gradient.addColorStop(1, tier.accent);
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(0, 0, 96, 0, Math.PI * 2);
+    context.fill();
+
+    context.lineWidth = 8;
+    context.strokeStyle = "rgba(28, 48, 37, 0.78)";
+    context.stroke();
+    context.fillStyle = "#1f3d35";
+    context.beginPath();
+    context.ellipse(-31, -15, 9, 15, 0, 0, Math.PI * 2);
+    context.ellipse(31, -15, 9, 15, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "#1f3d35";
+    context.lineWidth = 6;
+    context.beginPath();
+    context.arc(0, 13, 24, 0.18 * Math.PI, 0.82 * Math.PI);
+    context.stroke();
+
+    context.fillStyle = "rgba(248, 241, 217, 0.94)";
+    context.beginPath();
+    context.roundRect(-78, 48, 156, 45, 19);
+    context.fill();
+    context.fillStyle = "#244536";
+    context.font = "700 25px serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(tier.displayName, 0, 70);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    this.tierTextures.set(tier.tier, texture);
+    return texture;
+  }
+
+  private async hydrateAssetTextures() {
+    const loader = new THREE.TextureLoader();
+    const [manifest, atlasManifest] = await Promise.all([
+      loadAssetManifest(),
+      loadTextureAtlasManifest(),
+    ]);
+    if (this.disposed) return;
+
+    if (atlasManifest) {
+      try {
+        const variant = selectTextureAtlasVariant(atlasManifest, window.devicePixelRatio);
+        const texture = await loader.loadAsync(variant.url);
+        if (this.disposed) {
+          texture.dispose();
+          return;
+        }
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.generateMipmaps = false;
+        texture.wrapS = THREE.ClampToEdgeWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        this.atlasTexture = texture;
+        this.atlasEntries = indexTextureAtlasEntries(atlasManifest.entries);
+        this.textureSource = `atlas:${variant.id}`;
+        for (const entity of this.entities.values()) {
+          const atlasEntry = this.atlasEntries.get(entity.tier.palId);
+          if (!atlasEntry) continue;
+          applyTextureAtlasUv(entity.view.geometry, atlasEntry);
+          entity.view.material.map = texture;
+          entity.view.material.needsUpdate = true;
+        }
+      } catch {
+        // The per-species Manifest and generated textures remain fallback layers.
+      }
+    }
+
+    if (!manifest || this.disposed) {
+      if (!this.disposed) {
+        if (!this.atlasTexture) this.textureSource = "generated";
+        this.emitSnapshot();
+      }
+      return;
+    }
+    const entries = new Map(manifest.entries.map((entry) => [entry.speciesId, entry]));
+    let individualLoads = 0;
+
+    await Promise.all(this.route.tiers.map(async (tier) => {
+      const textureUrl = entries.get(tier.palId)?.texture?.url;
+      if (!textureUrl || this.atlasEntries.has(tier.palId) || this.externalTextures.has(tier.palId)) return;
+      try {
+        const texture = await loader.loadAsync(textureUrl);
+        if (this.disposed) {
+          texture.dispose();
+          return;
+        }
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        this.externalTextures.set(tier.palId, texture);
+        individualLoads += 1;
+        for (const entity of this.entities.values()) {
+          if (entity.tier.palId !== tier.palId) continue;
+          entity.view.material.map = texture;
+          entity.view.material.needsUpdate = true;
+        }
+      } catch {
+        // Program-generated textures remain the safe runtime fallback.
+      }
+    }));
+    if (individualLoads > 0) {
+      this.textureSource = this.atlasTexture ? `${this.textureSource}+fallback` : "individual";
+    } else if (!this.atlasTexture) {
+      this.textureSource = "generated";
+    }
+    this.emitSnapshot();
+  }
+
+  private createBallTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas 2D context unavailable");
+    const gradient = context.createRadialGradient(45, 36, 5, 64, 64, 58);
+    gradient.addColorStop(0, "#58796b");
+    gradient.addColorStop(0.5, "#263f37");
+    gradient.addColorStop(1, "#13241f");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(64, 64, 56, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "#efc75f";
+    context.lineWidth = 7;
+    context.stroke();
+    context.beginPath();
+    context.moveTo(10, 64);
+    context.lineTo(118, 64);
+    context.stroke();
+    context.fillStyle = "#f6e4a5";
+    context.beginPath();
+    context.arc(64, 64, 14, 0, Math.PI * 2);
+    context.fill();
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  private pointerToWorld(event: PointerEvent) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const point = pointerToWorldPoint(event.clientX, event.clientY, rect);
+    return new THREE.Vector2(point.x, point.y);
+  }
+
+  private toScene(x: number, y: number) {
+    return new THREE.Vector3(x - WORLD_WIDTH / 2, WORLD_HEIGHT / 2 - y, 0);
+  }
+
+  private resize() {
+    const rect = this.host.getBoundingClientRect();
+    this.renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height), false);
+  }
+}
