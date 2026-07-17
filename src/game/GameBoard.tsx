@@ -1,16 +1,19 @@
 import { useEffect, useRef } from "react";
 import type { MergeRoute, SceneDefinition } from "../content/schemas";
+import { clearRunSave, loadRunSave, saveRun } from "../persistence/runSave";
+import { emitFeedback, feedbackCueForEvent } from "../platform/feedback";
 import { useGameStore } from "../state/gameStore";
 import { GameSession, type GameSnapshot } from "./GameSession";
 
 interface GameBoardProps {
   scene: SceneDefinition;
   route: MergeRoute;
+  contentVersion: string;
   seed: number;
   onSessionReady: (session: GameSession) => void;
 }
 
-export function GameBoard({ scene, route, seed, onSessionReady }: GameBoardProps) {
+export function GameBoard({ scene, route, contentVersion, seed, onSessionReady }: GameBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,11 +37,20 @@ export function GameBoard({ scene, route, seed, onSessionReady }: GameBoardProps
       getProfile: () => useGameStore.getState().profile,
       onProfile: (profile) => useGameStore.getState().applyProfile(profile),
       onComplete: () => useGameStore.getState().setPhase("completed"),
+      runRepository: { load: loadRunSave, save: saveRun, clear: clearRunSave },
+      feedback: { emit: emitFeedback },
+      eventSink: {
+        publish: (event) => {
+          const cue = feedbackCueForEvent(event);
+          if (cue) emitFeedback(cue, useGameStore.getState().profile.settings);
+        },
+      },
+      contentVersion,
       seed,
     });
     onSessionReady(session);
     return () => session.dispose();
-  }, [onSessionReady, route, scene, seed]);
+  }, [contentVersion, onSessionReady, route, scene, seed]);
 
   return <div className="game-host" ref={hostRef} />;
 }

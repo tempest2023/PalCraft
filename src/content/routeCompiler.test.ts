@@ -17,6 +17,8 @@ describe("route authoring compiler", () => {
     ]);
     expect(dragonRoute.tiers.map((tier) => tier.renderDiameter)).toEqual([64, 76, 90, 108, 130, 156, 188]);
     expect(dragonRoute.tiers.map((tier) => tier.deliveryValue)).toEqual([8, 18, 38, 78, 160, 340, 888]);
+    expect(dragonRoute.difficultyScore).toBe(1);
+    expect(dragonRoute.rewardMultiplier).toBe(1);
   });
 
   it("generates deterministic candidates from the same template and seed", () => {

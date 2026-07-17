@@ -1,9 +1,8 @@
 import { RouteAuthoringSchema, type PalAuthoring, type RouteAuthoring } from "./authoringSchemas";
+import { balanceConfig } from "./balanceConfig";
 import { RouteSchema, type MergeRoute } from "./schemas";
 
-const sevenTierDiameters = [64, 76, 90, 108, 130, 156, 188];
-const sevenTierValues = [8, 18, 38, 78, 160, 340, 888];
-const sevenTierSpawnWeights = [62, 28, 10, 0, 0, 0, 0];
+const routeCurves = balanceConfig.routeCurves;
 
 export interface GeneratedRouteCandidate {
   rank: number;
@@ -24,7 +23,7 @@ function curveValue(values: readonly number[], index: number, tierCount: number)
 }
 
 function spawnWeight(index: number, tierCount: number) {
-  if (tierCount === sevenTierSpawnWeights.length) return sevenTierSpawnWeights[index];
+  if (tierCount === routeCurves.spawnWeights.length) return routeCurves.spawnWeights[index];
   if (index === 0) return 62;
   if (index === 1) return 28;
   if (index === 2 && tierCount >= 5) return 10;
@@ -65,9 +64,11 @@ export function compileRouteAuthoring(
     description: authoring.description,
     sceneTags: authoring.sceneTags,
     difficulty: authoring.difficulty,
+    difficultyScore: balanceConfig.routeDifficulty[authoring.difficulty].score,
+    rewardMultiplier: balanceConfig.routeDifficulty[authoring.difficulty].rewardMultiplier,
     tiers: pals.map((pal, index) => {
       const tier = index + 1;
-      const renderDiameter = Math.round(curveValue(sevenTierDiameters, index, authoring.tierCount));
+      const renderDiameter = Math.round(curveValue(routeCurves.renderDiameters, index, authoring.tierCount));
       return {
         tier,
         palId: pal.id,
@@ -81,7 +82,8 @@ export function compileRouteAuthoring(
         frictionAir: Math.max(0.018, 0.034 - index * 0.002),
         restitution: Math.max(0.16, 0.47 - index * 0.045 + authoring.bounceOffset),
         spawnWeight: spawnWeight(index, authoring.tierCount),
-        deliveryValue: Math.round(curveValue(sevenTierValues, index, authoring.tierCount)),
+        deliveryValue: Math.round(curveValue(routeCurves.deliveryValues, index, authoring.tierCount)),
+        rarity: pal.gameplay.rarity,
       };
     }),
   });
@@ -114,6 +116,7 @@ export function generateRouteCandidates(
   const count = Math.max(1, options.count ?? 5);
   const beamWidth = Math.max(count, options.beamWidth ?? 48);
   const seed = options.seed ?? 0x50414c;
+  const weights = balanceConfig.routeGenerationWeights;
   const byId = catalogIndex(catalog);
   const terminal = byId.get(authoring.terminalPalId);
   if (!terminal) throw new Error(`Missing terminal pal ${authoring.terminalPalId}`);
@@ -150,7 +153,11 @@ export function generateRouteCandidates(
         const rarityScore = 1 - Math.min(1, Math.abs(candidate.gameplay.rarity - targetRarity) / 4);
         const silhouetteScore = state.lastShape && state.lastShape !== candidate.gameplay.shapeClass ? 1 : 0.45;
         const jitter = stableJitter(seed, `${tierIndex}:${state.ids.join(",")}:${candidate.id}`) * 0.001;
-        const stepScore = sizeScore * 0.4 + themeScore * 0.3 + silhouetteScore * 0.18 + rarityScore * 0.12 + jitter;
+        const stepScore = sizeScore * weights.sizeProgression
+          + themeScore * weights.themeCoherence
+          + silhouetteScore * weights.silhouetteVariety
+          + rarityScore * weights.rarityCurve
+          + jitter;
         expanded.push({
           ids: [...state.ids, candidate.id],
           score: state.score + stepScore,

@@ -9,6 +9,7 @@ const SavedPalSchema = z.object({
   velocityY: z.number().finite(),
   angle: z.number().finite(),
   angularVelocity: z.number().finite(),
+  rewardMultiplier: z.number().min(1).max(3).default(1),
 });
 
 const SavedOrderSchema = z.object({
@@ -17,7 +18,7 @@ const SavedOrderSchema = z.object({
 });
 
 export const RunSaveSchema = z.object({
-  schemaVersion: z.literal(4),
+  schemaVersion: z.literal(5),
   contentVersion: z.string(),
   sceneId: z.string(),
   layoutVariantId: z.string().min(1),
@@ -31,6 +32,10 @@ export const RunSaveSchema = z.object({
   shakeCooldownTicks: z.number().int().nonnegative(),
   entities: z.array(SavedPalSchema).max(100),
   updatedAt: z.number().int().positive(),
+});
+
+const LegacyRunSaveV4Schema = RunSaveSchema.omit({ schemaVersion: true }).extend({
+  schemaVersion: z.literal(4),
 });
 
 const LegacyRunSaveV3Schema = z.object({
@@ -85,12 +90,14 @@ export type RunSave = z.infer<typeof RunSaveSchema>;
 export function migrateRunSave(input: unknown): RunSave | null {
   const current = RunSaveSchema.safeParse(input);
   if (current.success) return current.data;
+  const legacyV4 = LegacyRunSaveV4Schema.safeParse(input);
+  if (legacyV4.success) return { ...legacyV4.data, schemaVersion: 5 };
   const legacyV3 = LegacyRunSaveV3Schema.safeParse(input);
   if (legacyV3.success) {
     const { orderTiers, ...rest } = legacyV3.data;
     return {
       ...rest,
-      schemaVersion: 4,
+      schemaVersion: 5,
       orders: orderTiers.map((tier) => ({ tier, reward: 0 })),
     };
   }
@@ -99,7 +106,7 @@ export function migrateRunSave(input: unknown): RunSave | null {
     const { orderTiers, ...rest } = legacyV2.data;
     return {
       ...rest,
-      schemaVersion: 4,
+      schemaVersion: 5,
       layoutVariantId: "legacy-default",
       orders: orderTiers.map((tier) => ({ tier, reward: 0 })),
     };
@@ -107,7 +114,7 @@ export function migrateRunSave(input: unknown): RunSave | null {
   const legacy = LegacyRunSaveSchema.safeParse(input);
   if (!legacy.success) return null;
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     contentVersion: legacy.data.contentVersion,
     sceneId: legacy.data.sceneId,
     layoutVariantId: "legacy-default",

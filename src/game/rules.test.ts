@@ -14,8 +14,10 @@ import {
   rerollCost,
   upgradeCost,
   upgrades,
+  skillDefinitions,
 } from "../content/progression";
-import { chooseSpawnTier, getNextTier, orderReward, xorshift32 } from "./rules";
+import { chooseSpawnTier, getNextTier, isMergeContactEligible, orderReward, xorshift32 } from "./rules";
+import { balanceConfig } from "../content/balanceConfig";
 import { defaultProfile, migrateProfile, recordTutorialEvent, tutorialComplete } from "../persistence/profile";
 import { migrateRunSave, RunSaveSchema } from "../persistence/runSave";
 
@@ -81,6 +83,13 @@ describe("game rules", () => {
     expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(48);
   });
 
+  it("requires a gentle collision or sustained contact before merging", () => {
+    const rules = balanceConfig.mergeRules;
+    expect(isMergeContactEligible(4, 0, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(true);
+    expect(isMergeContactEligible(18, rules.sustainedContactTicks - 1, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(false);
+    expect(isMergeContactEligible(18, rules.sustainedContactTicks, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(true);
+  });
+
   it("replays the same random sequence from the same seed", () => {
     const first = xorshift32(42);
     const second = xorshift32(42);
@@ -93,7 +102,7 @@ describe("game rules", () => {
 
   it("validates the minimal run state needed to rebuild Matter bodies", () => {
     const parsed = RunSaveSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       contentVersion: gameContent.version,
       sceneId: "verdant-basin",
       layoutVariantId: "meadow-open",
@@ -142,7 +151,7 @@ describe("game rules", () => {
       }],
       updatedAt: 1,
     });
-    expect(migrated?.schemaVersion).toBe(4);
+    expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.layoutVariantId).toBe("legacy-default");
     expect(migrated?.orders).toEqual([{ tier: 2, reward: 0 }]);
     expect(migrated?.entities[0].velocityY).toBe(-2);
@@ -162,10 +171,20 @@ describe("game rules", () => {
       highestTier: 2,
       magnetCooldownTicks: 0,
       shakeCooldownTicks: 0,
-      entities: [],
+      entities: [{
+        tier: 1,
+        x: 360,
+        y: 480,
+        velocityX: 0,
+        velocityY: 0,
+        angle: 0,
+        angularVelocity: 0,
+      }],
       updatedAt: 1,
     });
     expect(migrated?.orders[0].reward).toBe(37);
+    expect(migrated?.schemaVersion).toBe(5);
+    expect(migrated?.entities[0].rewardMultiplier).toBe(1);
   });
 
   it("migrates v1 profiles into the permanent research model", () => {
@@ -214,6 +233,7 @@ describe("game rules", () => {
     expect(rerollCost(upgraded)).toBe(9);
     expect(magnetCooldownTicks(upgraded)).toBe(540);
     expect(upgradeCost(upgrades[0], 0)).toBe(80);
+    expect(skillDefinitions.map((skill) => skill.id)).toEqual(["magnet", "shake", "reroll"]);
   });
 
   it("tracks tutorial objectives independently of completion order", () => {

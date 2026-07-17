@@ -8,6 +8,11 @@ export function orderReward(tier: PalTier, routeMultiplier = 1) {
   return Math.round(tier.deliveryValue * routeMultiplier);
 }
 
+export function isMergeContactEligible(relativeSpeed: number, contactTicks: number, maxImmediateRelativeSpeed: number, sustainedContactTicks: number) {
+  return (Number.isFinite(relativeSpeed) && relativeSpeed <= maxImmediateRelativeSpeed)
+    || contactTicks >= sustainedContactTicks;
+}
+
 export function chooseSpawnTier(tiers: readonly PalTier[], roll: number) {
   const spawnable = tiers.filter((tier) => tier.spawnWeight > 0);
   const total = spawnable.reduce((sum, tier) => sum + tier.spawnWeight, 0);
@@ -33,4 +38,3 @@ export function xorshift32(seed: number) {
     },
   };
 }
-

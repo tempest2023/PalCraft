@@ -1,25 +1,15 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
-import {
-  compatibleRoutes,
-  gameContent,
-  getRoute,
-  getScene,
-  grasslandScene,
-  routes,
-  scenes,
-} from "./content/gameContent";
 import { indexRouteNamesByPalId, isTierDiscovered, resolveRouteBestTier } from "./content/archive";
-import { palCatalog } from "./content/palCatalog";
+import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
 import { researchRank, rerollCost, sceneUnlockLabel, sceneUnlockProgress, upgradeCost, upgrades } from "./content/progression";
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
 import { GameBoard } from "./game/GameBoard";
 import type { GameSession } from "./game/GameSession";
 import { tutorialComplete, type PlayerSettings } from "./persistence/profile";
-import { loadRunSave } from "./persistence/runSave";
+import { reconcileRunSave } from "./persistence/runCompatibility";
+import { loadRunSave, saveRun } from "./persistence/runSave";
 import { useGameStore } from "./state/gameStore";
-
-const runtimeRouteIds = new Set(routes.map((route) => route.id));
 
 function freshSelectionSeed() {
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
@@ -30,15 +20,27 @@ function freshSelectionSeed() {
   return (Date.now() ^ 0x9e3779b9) >>> 0;
 }
 
-function initialSelection(profile: ReturnType<typeof useGameStore.getState>["profile"]) {
+function compatibleRoutes(scene: SceneDefinition, routes: readonly MergeRoute[]) {
+  return scene.approvedRouteIds
+    .map((routeId) => routes.find((route) => route.id === routeId))
+    .filter((route): route is MergeRoute => Boolean(route));
+}
+
+function initialSelection(profile: ReturnType<typeof useGameStore.getState>["profile"], content: RuntimeContent) {
   const run = loadRunSave();
-  const compatibleRun = run?.contentVersion === gameContent.version ? run : null;
-  const selectedScene = getScene(compatibleRun?.sceneId ?? "") ?? grasslandScene;
-  const selectedRoute = getRoute(compatibleRun?.routeId ?? "");
+  const compatibleRun = reconcileRunSave(run, content);
+  if (compatibleRun && (
+    compatibleRun.contentVersion !== run?.contentVersion
+    || compatibleRun.layoutVariantId !== run?.layoutVariantId
+  )) saveRun(compatibleRun);
+  const fallbackScene = content.scenes.find((scene) => scene.unlock.minCompletedRoutes === 0 && scene.unlock.minBestTier === 1)
+    ?? content.scenes[0];
+  const selectedScene = content.scenes.find((scene) => scene.id === compatibleRun?.sceneId) ?? fallbackScene;
+  const selectedRoute = content.routes.find((route) => route.id === compatibleRun?.routeId);
   const seed = compatibleRun?.rngState ?? freshSelectionSeed();
   const route = selectedRoute && selectedScene.approvedRouteIds.includes(selectedRoute.id)
     ? selectedRoute
-    : selectRuntimeRoute(selectedScene, routes, profile, seed);
+    : selectRuntimeRoute(selectedScene, content.routes, profile, seed);
   return { sceneId: selectedScene.id, routeId: route.id, seed };
 }
 
@@ -58,10 +60,19 @@ function PalMark({ tier, compact = false }: { tier: PalTier; compact?: boolean }
   );
 }
 
-function App() {
+function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
+  const routes = runtimeContent.routes;
+  const scenes = runtimeContent.scenes;
+  const grasslandScene = scenes.find((scene) => scene.unlock.minCompletedRoutes === 0 && scene.unlock.minBestTier === 1) ?? scenes[0];
+  const runtimeRouteIds = useMemo(() => new Set(routes.map((route) => route.id)), [routes]);
+  const palCatalog = useMemo(() => {
+    const byId = new Map<string, PalTier>();
+    for (const route of routes) for (const tier of route.tiers) if (!byId.has(tier.palId)) byId.set(tier.palId, tier);
+    return [...byId.values()].map((pal) => ({ ...pal, id: pal.palId, gameplay: { rarity: pal.rarity } }));
+  }, [routes]);
   const sessionRef = useRef<GameSession | null>(null);
   const unlockedScenesAtStart = useRef<Set<string>>(new Set());
-  const [selection, setSelection] = useState(() => initialSelection(useGameStore.getState().profile));
+  const [selection, setSelection] = useState(() => initialSelection(useGameStore.getState().profile, runtimeContent));
   const [sessionEpoch, setSessionEpoch] = useState(0);
   const [drawer, setDrawer] = useState<"research" | "archive" | "settings" | null>(null);
   const resumeAfterDrawer = useRef(false);
@@ -80,9 +91,9 @@ function App() {
   const debug = useGameStore((state) => state.debug);
   const toast = useGameStore((state) => state.toast);
 
-  const currentScene = getScene(selection.sceneId) ?? grasslandScene;
-  const availableRoutes = useMemo(() => compatibleRoutes(currentScene), [currentScene]);
-  const currentRoute = getRoute(selection.routeId) ?? availableRoutes[0] ?? routes[0];
+  const currentScene = scenes.find((scene) => scene.id === selection.sceneId) ?? grasslandScene;
+  const availableRoutes = useMemo(() => compatibleRoutes(currentScene, routes), [currentScene, routes]);
+  const currentRoute = routes.find((route) => route.id === selection.routeId) ?? availableRoutes[0] ?? routes[0];
   const discoveredPalIds = useMemo(() => new Set(profile.discoveredPalIds), [profile.discoveredPalIds]);
   const archiveRoutesByPalId = useMemo(() => indexRouteNamesByPalId(routes), []);
   const sceneUnlocks = useMemo(
@@ -266,6 +277,7 @@ function App() {
               key={`${currentScene.id}:${currentRoute.id}:${sessionEpoch}`}
               scene={currentScene}
               route={currentRoute}
+              contentVersion={runtimeContent.contentVersion}
               seed={selection.seed}
               onSessionReady={handleSessionReady}
             />

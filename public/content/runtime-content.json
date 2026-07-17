@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "content-0.5.0",
+  "contentVersion": "content-0.6.0",
   "routes": [
     {
       "id": "dragon-ascent",
@@ -14,6 +14,8 @@
         "endgame"
       ],
       "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
       "tiers": [
         {
           "tier": 1,
@@ -28,7 +30,8 @@
           "frictionAir": 0.034,
           "restitution": 0.47,
           "spawnWeight": 62,
-          "deliveryValue": 8
+          "deliveryValue": 8,
+          "rarity": 1
         },
         {
           "tier": 2,
@@ -43,7 +46,8 @@
           "frictionAir": 0.032,
           "restitution": 0.425,
           "spawnWeight": 28,
-          "deliveryValue": 18
+          "deliveryValue": 18,
+          "rarity": 1
         },
         {
           "tier": 3,
@@ -58,7 +62,8 @@
           "frictionAir": 0.030000000000000002,
           "restitution": 0.38,
           "spawnWeight": 10,
-          "deliveryValue": 38
+          "deliveryValue": 38,
+          "rarity": 1
         },
         {
           "tier": 4,
@@ -73,7 +78,8 @@
           "frictionAir": 0.028000000000000004,
           "restitution": 0.33499999999999996,
           "spawnWeight": 0,
-          "deliveryValue": 78
+          "deliveryValue": 78,
+          "rarity": 2
         },
         {
           "tier": 5,
@@ -88,7 +94,8 @@
           "frictionAir": 0.026000000000000002,
           "restitution": 0.29,
           "spawnWeight": 0,
-          "deliveryValue": 160
+          "deliveryValue": 160,
+          "rarity": 3
         },
         {
           "tier": 6,
@@ -103,7 +110,8 @@
           "frictionAir": 0.024,
           "restitution": 0.245,
           "spawnWeight": 0,
-          "deliveryValue": 340
+          "deliveryValue": 340,
+          "rarity": 5
         },
         {
           "tier": 7,
@@ -118,7 +126,8 @@
           "frictionAir": 0.022000000000000002,
           "restitution": 0.19999999999999996,
           "spawnWeight": 0,
-          "deliveryValue": 888
+          "deliveryValue": 888,
+          "rarity": 5
         }
       ]
     },
@@ -134,6 +143,8 @@
         "endgame"
       ],
       "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
       "tiers": [
         {
           "tier": 1,
@@ -148,7 +159,8 @@
           "frictionAir": 0.034,
           "restitution": 0.5499999999999999,
           "spawnWeight": 62,
-          "deliveryValue": 8
+          "deliveryValue": 8,
+          "rarity": 1
         },
         {
           "tier": 2,
@@ -163,7 +175,8 @@
           "frictionAir": 0.032,
           "restitution": 0.505,
           "spawnWeight": 28,
-          "deliveryValue": 18
+          "deliveryValue": 18,
+          "rarity": 2
         },
         {
           "tier": 3,
@@ -178,7 +191,8 @@
           "frictionAir": 0.030000000000000002,
           "restitution": 0.46,
           "spawnWeight": 10,
-          "deliveryValue": 38
+          "deliveryValue": 38,
+          "rarity": 2
         },
         {
           "tier": 4,
@@ -193,7 +207,8 @@
           "frictionAir": 0.028000000000000004,
           "restitution": 0.415,
           "spawnWeight": 0,
-          "deliveryValue": 78
+          "deliveryValue": 78,
+          "rarity": 3
         },
         {
           "tier": 5,
@@ -208,7 +223,8 @@
           "frictionAir": 0.026000000000000002,
           "restitution": 0.37,
           "spawnWeight": 0,
-          "deliveryValue": 160
+          "deliveryValue": 160,
+          "rarity": 4
         },
         {
           "tier": 6,
@@ -223,7 +239,8 @@
           "frictionAir": 0.024,
           "restitution": 0.325,
           "spawnWeight": 0,
-          "deliveryValue": 340
+          "deliveryValue": 340,
+          "rarity": 5
         },
         {
           "tier": 7,
@@ -238,7 +255,8 @@
           "frictionAir": 0.022000000000000002,
           "restitution": 0.27999999999999997,
           "spawnWeight": 0,
-          "deliveryValue": 888
+          "deliveryValue": 888,
+          "rarity": 5
         }
       ]
     },
@@ -253,6 +271,8 @@
         "endgame"
       ],
       "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
       "tiers": [
         {
           "tier": 1,
@@ -267,7 +287,8 @@
           "frictionAir": 0.034,
           "restitution": 0.43999999999999995,
           "spawnWeight": 62,
-          "deliveryValue": 8
+          "deliveryValue": 8,
+          "rarity": 1
         },
         {
           "tier": 2,
@@ -282,7 +303,8 @@
           "frictionAir": 0.032,
           "restitution": 0.395,
           "spawnWeight": 28,
-          "deliveryValue": 18
+          "deliveryValue": 18,
+          "rarity": 1
         },
         {
           "tier": 3,
@@ -297,7 +319,8 @@
           "frictionAir": 0.030000000000000002,
           "restitution": 0.35,
           "spawnWeight": 10,
-          "deliveryValue": 38
+          "deliveryValue": 38,
+          "rarity": 2
         },
         {
           "tier": 4,
@@ -312,7 +335,8 @@
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
           "spawnWeight": 0,
-          "deliveryValue": 78
+          "deliveryValue": 78,
+          "rarity": 3
         },
         {
           "tier": 5,
@@ -327,7 +351,8 @@
           "frictionAir": 0.026000000000000002,
           "restitution": 0.26,
           "spawnWeight": 0,
-          "deliveryValue": 160
+          "deliveryValue": 160,
+          "rarity": 4
         },
         {
           "tier": 6,
@@ -342,7 +367,8 @@
           "frictionAir": 0.024,
           "restitution": 0.215,
           "spawnWeight": 0,
-          "deliveryValue": 340
+          "deliveryValue": 340,
+          "rarity": 5
         },
         {
           "tier": 7,
@@ -357,7 +383,8 @@
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16999999999999996,
           "spawnWeight": 0,
-          "deliveryValue": 888
+          "deliveryValue": 888,
+          "rarity": 5
         }
       ]
     },
@@ -375,6 +402,8 @@
         "endgame"
       ],
       "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
       "tiers": [
         {
           "tier": 1,
@@ -389,7 +418,8 @@
           "frictionAir": 0.034,
           "restitution": 0.38999999999999996,
           "spawnWeight": 62,
-          "deliveryValue": 8
+          "deliveryValue": 8,
+          "rarity": 1
         },
         {
           "tier": 2,
@@ -404,7 +434,8 @@
           "frictionAir": 0.032,
           "restitution": 0.345,
           "spawnWeight": 28,
-          "deliveryValue": 18
+          "deliveryValue": 18,
+          "rarity": 1
         },
         {
           "tier": 3,
@@ -419,7 +450,8 @@
           "frictionAir": 0.030000000000000002,
           "restitution": 0.3,
           "spawnWeight": 10,
-          "deliveryValue": 38
+          "deliveryValue": 38,
+          "rarity": 2
         },
         {
           "tier": 4,
@@ -434,7 +466,8 @@
           "frictionAir": 0.028000000000000004,
           "restitution": 0.25499999999999995,
           "spawnWeight": 0,
-          "deliveryValue": 78
+          "deliveryValue": 78,
+          "rarity": 3
         },
         {
           "tier": 5,
@@ -449,7 +482,8 @@
           "frictionAir": 0.026000000000000002,
           "restitution": 0.20999999999999996,
           "spawnWeight": 0,
-          "deliveryValue": 160
+          "deliveryValue": 160,
+          "rarity": 4
         },
         {
           "tier": 6,
@@ -464,7 +498,8 @@
           "frictionAir": 0.024,
           "restitution": 0.16499999999999998,
           "spawnWeight": 0,
-          "deliveryValue": 340
+          "deliveryValue": 340,
+          "rarity": 5
         },
         {
           "tier": 7,
@@ -479,7 +514,8 @@
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16,
           "spawnWeight": 0,
-          "deliveryValue": 888
+          "deliveryValue": 888,
+          "rarity": 5
         }
       ]
     },
@@ -496,6 +532,8 @@
         "endgame"
       ],
       "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
       "tiers": [
         {
           "tier": 1,
@@ -510,7 +548,8 @@
           "frictionAir": 0.034,
           "restitution": 0.5,
           "spawnWeight": 62,
-          "deliveryValue": 8
+          "deliveryValue": 8,
+          "rarity": 1
         },
         {
           "tier": 2,
@@ -525,7 +564,8 @@
           "frictionAir": 0.032,
           "restitution": 0.45499999999999996,
           "spawnWeight": 28,
-          "deliveryValue": 18
+          "deliveryValue": 18,
+          "rarity": 2
         },
         {
           "tier": 3,
@@ -540,7 +580,8 @@
           "frictionAir": 0.030000000000000002,
           "restitution": 0.41000000000000003,
           "spawnWeight": 10,
-          "deliveryValue": 38
+          "deliveryValue": 38,
+          "rarity": 2
         },
         {
           "tier": 4,
@@ -555,7 +596,8 @@
           "frictionAir": 0.028000000000000004,
           "restitution": 0.365,
           "spawnWeight": 0,
-          "deliveryValue": 78
+          "deliveryValue": 78,
+          "rarity": 3
         },
         {
           "tier": 5,
@@ -570,7 +612,8 @@
           "frictionAir": 0.026000000000000002,
           "restitution": 0.31999999999999995,
           "spawnWeight": 0,
-          "deliveryValue": 160
+          "deliveryValue": 160,
+          "rarity": 3
         },
         {
           "tier": 6,
@@ -585,7 +628,8 @@
           "frictionAir": 0.024,
           "restitution": 0.275,
           "spawnWeight": 0,
-          "deliveryValue": 340
+          "deliveryValue": 340,
+          "rarity": 4
         },
         {
           "tier": 7,
@@ -600,7 +644,8 @@
           "frictionAir": 0.022000000000000002,
           "restitution": 0.22999999999999995,
           "spawnWeight": 0,
-          "deliveryValue": 888
+          "deliveryValue": 888,
+          "rarity": 5
         }
       ]
     },
@@ -617,6 +662,8 @@
         "endgame"
       ],
       "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
       "tiers": [
         {
           "tier": 1,
@@ -631,7 +678,8 @@
           "frictionAir": 0.034,
           "restitution": 0.49,
           "spawnWeight": 62,
-          "deliveryValue": 8
+          "deliveryValue": 8,
+          "rarity": 1
         },
         {
           "tier": 2,
@@ -646,7 +694,8 @@
           "frictionAir": 0.032,
           "restitution": 0.445,
           "spawnWeight": 28,
-          "deliveryValue": 18
+          "deliveryValue": 18,
+          "rarity": 2
         },
         {
           "tier": 3,
@@ -661,7 +710,8 @@
           "frictionAir": 0.030000000000000002,
           "restitution": 0.4,
           "spawnWeight": 10,
-          "deliveryValue": 38
+          "deliveryValue": 38,
+          "rarity": 1
         },
         {
           "tier": 4,
@@ -676,7 +726,8 @@
           "frictionAir": 0.028000000000000004,
           "restitution": 0.355,
           "spawnWeight": 0,
-          "deliveryValue": 78
+          "deliveryValue": 78,
+          "rarity": 3
         },
         {
           "tier": 5,
@@ -691,7 +742,8 @@
           "frictionAir": 0.026000000000000002,
           "restitution": 0.31,
           "spawnWeight": 0,
-          "deliveryValue": 160
+          "deliveryValue": 160,
+          "rarity": 4
         },
         {
           "tier": 6,
@@ -706,7 +758,8 @@
           "frictionAir": 0.024,
           "restitution": 0.265,
           "spawnWeight": 0,
-          "deliveryValue": 340
+          "deliveryValue": 340,
+          "rarity": 5
         },
         {
           "tier": 7,
@@ -721,7 +774,8 @@
           "frictionAir": 0.022000000000000002,
           "restitution": 0.21999999999999995,
           "spawnWeight": 0,
-          "deliveryValue": 888
+          "deliveryValue": 888,
+          "rarity": 5
         }
       ]
     }
@@ -2358,5 +2412,5 @@
       }
     }
   ],
-  "contentHash": "6c91491a39b5db139db4d3f62c089227dc565a26450f05645c949a29af7f6bad"
+  "contentHash": "3dd52a8f67b6bdbdb742e3a6f53054c04e2ef6dc060c973fc84809905ef4e7ea"
 }

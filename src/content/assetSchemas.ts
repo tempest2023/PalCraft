@@ -44,8 +44,28 @@ export const AssetManifestEntrySchema = z.object({
 export const AssetManifestSchema = z.object({
   schemaVersion: z.literal(1),
   generatedAt: z.string().datetime(),
-  entries: z.array(AssetManifestEntrySchema),
-  sources: z.array(AssetSourceSchema),
+  entries: z.array(AssetManifestEntrySchema).min(1),
+  sources: z.array(AssetSourceSchema).min(1),
+}).superRefine((manifest, context) => {
+  const entryIds = new Set<string>();
+  for (const [index, entry] of manifest.entries.entries()) {
+    if (entryIds.has(entry.speciesId)) {
+      context.addIssue({ code: "custom", path: ["entries", index, "speciesId"], message: `Duplicate asset species ID: ${entry.speciesId}` });
+    }
+    entryIds.add(entry.speciesId);
+  }
+  const sourceIds = new Set<string>();
+  for (const [index, source] of manifest.sources.entries()) {
+    if (sourceIds.has(source.id)) {
+      context.addIssue({ code: "custom", path: ["sources", index, "id"], message: `Duplicate asset source ID: ${source.id}` });
+    }
+    sourceIds.add(source.id);
+  }
+  for (const [index, entry] of manifest.entries.entries()) {
+    if (!sourceIds.has(entry.sourceRef)) {
+      context.addIssue({ code: "custom", path: ["entries", index, "sourceRef"], message: `Missing asset source: ${entry.sourceRef}` });
+    }
+  }
 });
 
 export type AssetManifest = z.infer<typeof AssetManifestSchema>;

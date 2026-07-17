@@ -105,7 +105,7 @@ function deliverOrder(
   if (inventory[inventoryIndex] <= 0) return 0;
   inventory[inventoryIndex] -= 1;
   const sceneMultiplier = scene.modifier.type === "reward-zone" ? scene.modifier.strength : 1;
-  return orderReward(target, sceneMultiplier);
+  return orderReward(target, route.rewardMultiplier * sceneMultiplier);
 }
 
 function resolveMergePass(

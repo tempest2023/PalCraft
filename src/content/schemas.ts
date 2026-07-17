@@ -14,6 +14,7 @@ export const PalTierSchema = z.object({
   restitution: z.number().min(0).max(1),
   spawnWeight: z.number().min(0),
   deliveryValue: z.number().int().min(0),
+  rarity: z.number().int().min(1).max(5),
 });
 
 export const RouteSchema = z.object({
@@ -22,6 +23,8 @@ export const RouteSchema = z.object({
   description: z.string().min(1),
   sceneTags: z.array(z.string()).min(1),
   difficulty: z.enum(["easy", "normal", "hard"]),
+  difficultyScore: z.number().nonnegative(),
+  rewardMultiplier: z.number().positive(),
   tiers: z.array(PalTierSchema).min(3),
 });
 

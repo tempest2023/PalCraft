@@ -247,7 +247,7 @@ export function runPhysicsSoak(
     if ((tick + 1) % 300 === 0) {
       saveCheckpoints += 1;
       const checkpoint = {
-        schemaVersion: 4 as const,
+        schemaVersion: 5 as const,
         contentVersion: gameContent.version,
         sceneId: scene.id,
         layoutVariantId: layout.id,

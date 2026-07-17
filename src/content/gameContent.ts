@@ -260,7 +260,7 @@ export const scenes: SceneDefinition[] = [
 ];
 
 export const gameContent = {
-  version: "content-0.5.0",
+  version: "content-0.6.0",
   routes,
   scenes,
 } as const;

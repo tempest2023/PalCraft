@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "content-0.6.0",
+  "generatedAt": "2026-07-17T23:39:10.139Z",
+  "routes": [
+    {
+      "id": "dragon-ascent",
+      "displayName": "龙脉远征",
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "sceneTags": [
+        "nature",
+        "starter",
+        "dragon",
+        "fire",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jetragon",
+      "palIds": [
+        "lamball",
+        "cattiva",
+        "pengullet",
+        "chillette",
+        "dinossom",
+        "astegon",
+        "jetragon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "skyward-flight",
+      "displayName": "长空巡游",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "flying",
+        "ice",
+        "water",
+        "ancient",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jetragon",
+      "palIds": [
+        "chikipi",
+        "galeclaw",
+        "nitewing",
+        "beakon",
+        "ragnahawk",
+        "frostallion",
+        "jetragon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "ocean-current",
+      "displayName": "潮汐谱系",
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "sceneTags": [
+        "water",
+        "summer",
+        "nature",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jetragon",
+      "palIds": [
+        "fuack",
+        "teafant",
+        "celaray",
+        "surfent",
+        "azurobe",
+        "jormuntide",
+        "jetragon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "ancient-echo",
+      "displayName": "遗迹回响",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "ground",
+        "dark",
+        "electric",
+        "ancient",
+        "legendary",
+        "fire",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jetragon",
+      "palIds": [
+        "lifmunk",
+        "gumoss",
+        "daedream",
+        "tombat",
+        "menasting",
+        "astegon",
+        "jetragon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "stormborne-evolution",
+      "displayName": "雷云进化",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "electric",
+        "dark",
+        "ancient",
+        "flying",
+        "ground",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jetragon",
+      "palIds": [
+        "chikipi",
+        "galeclaw",
+        "daedream",
+        "tombat",
+        "beakon",
+        "menasting",
+        "jetragon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "wild-tide-symbiosis",
+      "displayName": "森潮共生",
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "sceneTags": [
+        "water",
+        "nature",
+        "summer",
+        "flying",
+        "dragon",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jetragon",
+      "palIds": [
+        "fuack",
+        "galeclaw",
+        "teafant",
+        "surfent",
+        "azurobe",
+        "jormuntide",
+        "jetragon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "verdant-basin",
+      "displayName": "风起草原",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "dragon-ascent",
+        "skyward-flight",
+        "wild-tide-symbiosis"
+      ],
+      "modifierType": "surface-friction"
+    },
+    {
+      "id": "azure-current",
+      "displayName": "远洋潮庭",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "ocean-current",
+        "skyward-flight",
+        "wild-tide-symbiosis"
+      ],
+      "modifierType": "flow-zone"
+    },
+    {
+      "id": "sunscorched-ruins",
+      "displayName": "赤沙遗迹",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "ancient-echo",
+        "dragon-ascent",
+        "stormborne-evolution"
+      ],
+      "modifierType": "surface-friction"
+    },
+    {
+      "id": "frostbound-slope",
+      "displayName": "霜封雪山",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "skyward-flight",
+        "dragon-ascent",
+        "stormborne-evolution"
+      ],
+      "modifierType": "surface-friction"
+    },
+    {
+      "id": "ember-crater",
+      "displayName": "灼热火山",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "dragon-ascent",
+        "ancient-echo",
+        "stormborne-evolution"
+      ],
+      "modifierType": "impulse-zone"
+    },
+    {
+      "id": "fallen-realm",
+      "displayName": "天坠之地",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "ancient-echo",
+        "skyward-flight",
+        "stormborne-evolution"
+      ],
+      "modifierType": "impulse-zone"
+    },
+    {
+      "id": "sunlit-island",
+      "displayName": "天阳岛",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "ocean-current",
+        "dragon-ascent",
+        "wild-tide-symbiosis"
+      ],
+      "modifierType": "reward-zone"
+    },
+    {
+      "id": "world-tree-crown",
+      "displayName": "世界树",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "dragon-ascent",
+        "skyward-flight",
+        "ocean-current",
+        "ancient-echo",
+        "stormborne-evolution",
+        "wild-tide-symbiosis"
+      ],
+      "modifierType": "reward-zone"
+    }
+  ]
+}

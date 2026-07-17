@@ -1,5 +1,7 @@
 import type { Profile, UpgradeId } from "../persistence/profile";
 import type { SceneDefinition } from "./schemas";
+import { z } from "zod";
+import { balanceConfig } from "./balanceConfig";
 
 export interface UpgradeDefinition {
   id: UpgradeId;
@@ -45,8 +47,61 @@ export const upgrades: readonly UpgradeDefinition[] = [
   },
 ] as const;
 
+const SkillDefinitionSchema = z.object({
+  id: z.enum(["magnet", "shake", "reroll"]),
+  displayName: z.string().min(1),
+  upgradeId: z.enum(["field-capacitor", "signal-lens"]),
+  maxUpgradeLevel: z.number().int().nonnegative(),
+  cooldown: z.object({
+    baseTicks: z.number().int().positive(),
+    minimumTicks: z.number().int().nonnegative(),
+    reductionPerLevel: z.number().int().nonnegative(),
+  }).optional(),
+  cost: z.object({
+    baseCoins: z.number().int().nonnegative(),
+    minimumCoins: z.number().int().nonnegative(),
+    reductionPerLevel: z.number().int().nonnegative(),
+  }).optional(),
+}).refine((skill) => skill.cooldown || skill.cost, { message: "A skill needs a cooldown, a cost, or both" });
+
+const SkillCatalogSchema = z.array(SkillDefinitionSchema).length(3).superRefine((skills, context) => {
+  if (new Set(skills.map((skill) => skill.id)).size !== skills.length) {
+    context.addIssue({ code: "custom", message: "Skill IDs must be unique" });
+  }
+});
+
+export const skillDefinitions = SkillCatalogSchema.parse([
+  {
+    id: "magnet",
+    displayName: "同类磁吸",
+    upgradeId: "field-capacitor",
+    maxUpgradeLevel: 3,
+    cooldown: { baseTicks: 720, minimumTicks: 360, reductionPerLevel: 90 },
+  },
+  {
+    id: "shake",
+    displayName: "场地震荡",
+    upgradeId: "field-capacitor",
+    maxUpgradeLevel: 3,
+    cooldown: { baseTicks: 900, minimumTicks: 540, reductionPerLevel: 90 },
+  },
+  {
+    id: "reroll",
+    displayName: "讯号重抽",
+    upgradeId: "signal-lens",
+    maxUpgradeLevel: 3,
+    cost: { baseCoins: 15, minimumCoins: 5, reductionPerLevel: 3 },
+  },
+]);
+
+function skillDefinition(id: (typeof skillDefinitions)[number]["id"]) {
+  const definition = skillDefinitions.find((skill) => skill.id === id);
+  if (!definition) throw new Error(`Missing skill definition: ${id}`);
+  return definition;
+}
+
 export function upgradeCost(definition: UpgradeDefinition, currentLevel: number) {
-  return Math.round(definition.baseCost * (1 + currentLevel * 0.85));
+  return Math.round(definition.baseCost * (1 + currentLevel * balanceConfig.economy.upgradeCostGrowthPerLevel));
 }
 
 export function orderSlotCount(profile: Profile) {
@@ -54,19 +109,25 @@ export function orderSlotCount(profile: Profile) {
 }
 
 export function orderRewardMultiplier(profile: Profile) {
-  return 1 + profile.upgrades["trade-ledger"] * 0.1;
+  return 1 + profile.upgrades["trade-ledger"] * balanceConfig.economy.orderRewardPerLedgerLevel;
 }
 
 export function rerollCost(profile: Profile) {
-  return Math.max(5, 15 - profile.upgrades["signal-lens"] * 3);
+  const definition = skillDefinition("reroll");
+  const cost = definition.cost!;
+  return Math.max(cost.minimumCoins, cost.baseCoins - profile.upgrades[definition.upgradeId] * cost.reductionPerLevel);
 }
 
 export function magnetCooldownTicks(profile: Profile) {
-  return Math.max(360, 720 - profile.upgrades["field-capacitor"] * 90);
+  const definition = skillDefinition("magnet");
+  const cooldown = definition.cooldown!;
+  return Math.max(cooldown.minimumTicks, cooldown.baseTicks - profile.upgrades[definition.upgradeId] * cooldown.reductionPerLevel);
 }
 
 export function shakeCooldownTicks(profile: Profile) {
-  return Math.max(540, 900 - profile.upgrades["field-capacitor"] * 90);
+  const definition = skillDefinition("shake");
+  const cooldown = definition.cooldown!;
+  return Math.max(cooldown.minimumTicks, cooldown.baseTicks - profile.upgrades[definition.upgradeId] * cooldown.reductionPerLevel);
 }
 
 export function researchRank(profile: Profile) {

@@ -4,6 +4,7 @@ import { basename, extname, join, relative, resolve } from "node:path";
 import { imageSize } from "image-size";
 import { AssetManifestSchema, type AssetManifest } from "../src/content/assetSchemas";
 import { inspectGlb, inspectGltfJson, modelBudgetErrors } from "../src/content/modelInspector";
+import { SourcePalSnapshotSchema } from "../src/content/sourceSchemas";
 
 type SourceType = "official-game-open" | "pal-db" | "pal-wiki";
 
@@ -149,6 +150,15 @@ for (const directory of speciesDirectories) {
 const manifest = AssetManifestSchema.parse({ schemaVersion: 1, generatedAt: importedAt, entries, sources });
 await mkdir(outputDirectory, { recursive: true });
 await writeFile(join(outputDirectory, "asset-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+const sourceSnapshotFile = Bun.file(join(inputDirectory, "source-snapshot.json"));
+if (await sourceSnapshotFile.exists()) {
+  const snapshot = SourcePalSnapshotSchema.parse(await sourceSnapshotFile.json());
+  if (snapshot.provider !== sourceType) throw new Error(`Source snapshot provider ${snapshot.provider} does not match --source ${sourceType}`);
+  const snapshotDirectory = join(outputDirectory, "source-snapshots");
+  const safeRevision = revision.replace(/[^a-zA-Z0-9._-]+/g, "-");
+  await mkdir(snapshotDirectory, { recursive: true });
+  await writeFile(join(snapshotDirectory, `${sourceType}-${safeRevision}.json`), `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
+}
 const atlasBuilder = Bun.spawn([
   "python3",
   "scripts/build-texture-atlas.py",
