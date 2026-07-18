@@ -80,6 +80,7 @@ const palDexNumbers: Readonly<Record<string, string>> = {
   galeclaw: "049", nitewing: "051", tombat: "052", surfent: "121", dinossom: "084",
   beakon: "096", menasting: "099", chillette: "103", ragnahawk: "104", jormuntide: "108B",
   astegon: "158", frostallion: "200", jetragon: "202", azurobe: "041", moonqueen: "190",
+  xenolord: "204",
 };
 
 function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
@@ -121,6 +122,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const throwCooldown = useGameStore((state) => state.throwCooldown);
   const throwCooldownTotal = useGameStore((state) => state.throwCooldownTotal);
   const orderTransition = useGameStore((state) => state.orderTransition);
+  const deliveryFlight = useGameStore((state) => state.deliveryFlight);
   const ordersCompletedThisRun = useGameStore((state) => state.ordersCompletedThisRun);
   const targetOrders = useGameStore((state) => state.targetOrders);
   const completionSummary = useGameStore((state) => state.completionSummary);
@@ -165,7 +167,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   useEffect(() => {
     if (screen !== "game") return;
     setRoutePanelOpen(true);
-    const timer = window.setTimeout(() => setRoutePanelOpen(false), 5000);
+    const timer = window.setTimeout(() => setRoutePanelOpen(false), 1500);
     return () => window.clearTimeout(timer);
   }, [screen, sessionEpoch, currentRoute.id]);
 
@@ -319,7 +321,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           <header className="home-status">
             <div className="brand-lockup"><img className="game-icon" src="/assets/branding/game-icon.png" alt="Paw Craft 空涡龙" /><b>PAW CRAFT</b></div>
             <button className="currency-pill" onClick={() => setScreen("research")} aria-label="打开功能台">
-              <UiIcon name="coin" /><strong>{profile.coins}</strong>
+              <UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong>
             </button>
             <button className="round-button" onClick={() => setScreen("settings")} aria-label="设置"><UiIcon name="settings" /></button>
           </header>
@@ -327,11 +329,11 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           <div className="home-hero" aria-labelledby="game-title">
             <div className="hero-sun" />
             <div className="hero-copy">
-              <span>PALWORLD CREATIVE WORKSHOP</span>
               <h1 id="game-title">合成<br /><em>空涡龙</em></h1>
+              <span>PALWORLD CREATIVE WORKSHOP</span>
               <p>与捣蛋猫并肩远征，探索十片帕鲁生态。</p>
             </div>
-            <img className="hero-pal" src="/assets/pals/mammorest/home-hero-v2.png" alt="森猛犸" />
+            <img className="hero-pal" src={`/assets/pals/${heroPal.palId}/portrait.png`} alt={heroPal.displayName} />
             <div className="hero-island" />
             {profile.homeStorySeen && (
               <aside className="home-story-card" aria-label="当前冒险日志">
@@ -366,7 +368,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page page-surface map-screen">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
-            <div><span>EXPEDITION MAP</span><h1>选择地图</h1></div>
+            <div><h1>选择地图</h1><span>EXPEDITION MAP</span></div>
             <div className="page-counter">{mainlineScenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).length}<small> / {mainlineScenes.length}</small></div>
           </header>
 
@@ -408,7 +410,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
-            <div><span>PAL WORKBENCH</span><h1>功能台</h1></div>
+            <div><h1>功能台</h1><span>PAL WORKBENCH</span></div>
             <div className="page-counter page-counter--icon"><UiIcon name="feature-station" /></div>
           </header>
           <div className="research-ledger">
@@ -453,7 +455,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
-            <div><span>PAL ARCHIVE</span><h1>帕鲁图鉴</h1></div>
+            <div><h1>帕鲁图鉴</h1><span>PAL ARCHIVE</span></div>
             <div className="page-counter">{profile.discoveredPalIds.length}<small> / {palCatalog.length}</small></div>
           </header>
           <div className="archive-progress" aria-label={`已收录 ${profile.discoveredPalIds.length} / ${palCatalog.length}`}>
@@ -483,7 +485,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
-            <div><span>MERGE ARCHIVE</span><h1>合成路径</h1></div>
+            <div><h1>合成路径</h1><span>MERGE ARCHIVE</span></div>
             <div className="page-counter">{routes.filter((route) => route.tiers.some((tier) => discoveredPalIds.has(tier.palId))).length}<small> / {routes.length}</small></div>
           </header>
           <p className="page-intro">每条路线只显示你已经发现的帕鲁，继续合成可逐步点亮完整路径。</p>
@@ -513,7 +515,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
-            <div><span>HOW TO PLAY</span><h1>玩法说明</h1></div>
+            <div><h1>玩法说明</h1><span>HOW TO PLAY</span></div>
             <div className="page-counter">?</div>
           </header>
           <div className="guide-hero"><PalPortrait tier={currentRoute.tiers[0]} size="large" /><div><span>一分钟上手</span><h2>投掷相同帕鲁<br />合成更高阶伙伴</h2></div></div>
@@ -524,7 +526,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <article><b>04</b><div><h3>善用技能</h3><p>发射台两侧技能可整理场地；阴影完全消退时即可再次使用。</p></div></article>
             <article><b>05</b><div><h3>获得金币并升级</h3><p>完成订单和合成会获得金币。前往功能台升级技能、收益与发射冷却，让后续远征更轻松。</p></div></article>
           </div>
-          <section className="guide-note"><span>地图机制</span><p>海流、摩擦、脉冲与祝福会改变每局节奏。进入地图前可查看当前环境效果。</p></section>
         </section>
       )}
 
@@ -532,7 +533,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
-            <div><span>PREFERENCES</span><h1>设置</h1></div>
+            <div><h1>设置</h1><span>PREFERENCES</span></div>
             <div className="page-counter page-counter--icon"><UiIcon name="settings" /></div>
           </header>
           <p className="page-intro">反馈与辅助设置会立即生效，并保存在本机。</p>
@@ -559,7 +560,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
-            <div><span>DEVELOPMENT</span><h1>DEV 工具</h1></div>
+            <div><h1>DEV 工具</h1><span>DEVELOPMENT</span></div>
             <div className="page-counter">DEV</div>
           </header>
           <p className="page-intro">这些操作只在 Vite DEV 环境中显示，并会立即写入本机玩家数据。</p>
@@ -598,8 +599,16 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               </div>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
             </header>
-
-            <div className="delivery-zone-label">订单交付区</div>
+            {deliveryFlight && (
+              <span
+                className="delivery-flight"
+                key={deliveryFlight.id}
+                style={{ "--delivery-start-x": `${deliveryFlight.startXPercent}%` } as CSSProperties}
+                aria-hidden="true"
+              >
+                <img src={`/assets/pals/${deliveryFlight.pal.palId}/portrait.png`} alt="" />
+              </span>
+            )}
 
             {combo > 1 && <div className="combo-badge">{combo} COMBO</div>}
 

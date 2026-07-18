@@ -102,7 +102,7 @@ describe("game rules", () => {
     expect(formatCompactCoins(999)).toBe("999");
     expect(formatCompactCoins(1_250)).toBe("1.25 K");
     expect(formatCompactCoins(1_500_000)).toBe("1.5 M");
-    expect(formatCompactCoins(99_999_999)).toBe("100 M");
+    expect(formatCompactCoins(99_999_999)).toBe("99.99 M");
   });
 
   it("calculates a stable order reward", () => {
@@ -261,7 +261,7 @@ describe("game rules", () => {
     expect(rerollCost(upgraded)).toBe(16);
     expect(magnetCooldownTicks(upgraded)).toBe(552);
     expect(launcherCooldownTicks(upgraded)).toBe(38);
-    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(balanceConfig.routeCurves.renderDiameters[0]);
+    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(96);
     expect(shakeForceRange(upgraded)).toEqual({ min: 0.065, max: 0.1 });
     expect(upgradeEffectDescription("magnet-coil", 5)).toBe("全场覆盖");
     expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("中幅度震荡");

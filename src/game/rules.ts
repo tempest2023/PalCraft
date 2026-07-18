@@ -37,7 +37,7 @@ export function launchSpeedForDistance(distance: number) {
 export function formatCompactCoins(value: number) {
   const safeValue = Math.max(0, Math.floor(value));
   const compact = (divisor: number, suffix: string) => {
-    const scaled = safeValue / divisor;
+    const scaled = Math.floor((safeValue / divisor) * 100) / 100;
     const text = scaled.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
     return `${text} ${suffix}`;
   };

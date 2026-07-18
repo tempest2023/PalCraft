@@ -99,6 +99,7 @@ export interface GameSnapshot {
   throwCooldown: number;
   throwCooldownTotal: number;
   orderTransition: "idle" | "completing" | "refreshing";
+  deliveryFlight: { id: string; pal: PalTier; startXPercent: number } | null;
   ordersCompletedThisRun: number;
   targetOrders: number;
   completionSummary: {
@@ -210,6 +211,8 @@ export class GameSession {
   private readonly deliveryRemovalTicks = new Map<string, number>();
   private orderCompletionUntilTick = 0;
   private orderRefreshAnimationUntilTick = 0;
+  private pendingRunCompletionAtTick = 0;
+  private deliveryFlight: GameSnapshot["deliveryFlight"] = null;
   private pendingToast = "拖动场地，瞄准后松手投掷";
   private smoothedFps = 60;
   private physicsMs = 0;
@@ -310,6 +313,8 @@ export class GameSession {
     this.deliveryRemovalTicks.clear();
     this.orderCompletionUntilTick = 0;
     this.orderRefreshAnimationUntilTick = 0;
+    this.pendingRunCompletionAtTick = 0;
+    this.deliveryFlight = null;
     this.commandQueue.length = 0;
     this.queuedCommandTypes.clear();
     this.mergeContactStartedAt.clear();
@@ -518,6 +523,30 @@ export class GameSession {
     terminal.rotation.z = this.deliveryZone.geometry.shape === "rectangle" ? -this.deliveryZone.geometry.angle : 0;
     terminal.position.z = -1;
     this.scene.add(terminal);
+
+    const labelCanvas = document.createElement("canvas");
+    labelCanvas.width = 512;
+    labelCanvas.height = 96;
+    const labelContext = labelCanvas.getContext("2d");
+    if (labelContext) {
+      labelContext.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
+      labelContext.fillStyle = this.sceneDefinition.palette.boundary;
+      labelContext.globalAlpha = 0.86;
+      labelContext.font = "900 42px sans-serif";
+      labelContext.textAlign = "center";
+      labelContext.textBaseline = "middle";
+      labelContext.fillText("订单交付区", labelCanvas.width / 2, labelCanvas.height / 2);
+      const labelTexture = new THREE.CanvasTexture(labelCanvas);
+      labelTexture.colorSpace = THREE.SRGBColorSpace;
+      this.externalTextures.set("__delivery-zone-label", labelTexture);
+      const label = new THREE.Mesh(
+        new THREE.PlaneGeometry(210, 40),
+        new THREE.MeshBasicMaterial({ map: labelTexture, transparent: true, depthWrite: false }),
+      );
+      label.position.copy(this.toScene(this.deliveryZone.geometry.x, this.deliveryZone.geometry.y));
+      label.position.z = 0;
+      this.scene.add(label);
+    }
 
     this.buildModifierZone();
     this.scene.add(buildSceneVisuals(this.sceneDefinition, (x, y) => this.toScene(x, y)));
@@ -820,6 +849,10 @@ export class GameSession {
       this.fillOrderSlots();
       this.persistRun();
     }
+    if (this.pendingRunCompletionAtTick > 0 && this.tick >= this.pendingRunCompletionAtTick) {
+      this.pendingRunCompletionAtTick = 0;
+      this.completeRun();
+    }
 
     this.comboTicks = Math.max(0, this.comboTicks - 1);
     if (this.comboTicks === 0) this.combo = 0;
@@ -1084,11 +1117,12 @@ export class GameSession {
         : `订单完成 · +${deliveredReward} 金币`;
       this.recordEvent({ type: "order.completed", tick: this.tick, orderId: fulfilled.id, tier: fulfilled.pal.tier, reward: deliveredReward });
       this.orders.splice(orderIndex, 1);
-      if (this.ordersCompletedThisRun >= this.sceneDefinition.campaign.targetOrders) this.completeRun();
-      else {
-        this.orderCompletionUntilTick = this.tick + 18;
-        this.orderRefreshAnimationUntilTick = this.tick + 36;
+      this.orderCompletionUntilTick = this.tick + 18;
+      this.orderRefreshAnimationUntilTick = this.tick + 36;
+      if (this.ordersCompletedThisRun >= this.sceneDefinition.campaign.targetOrders) {
+        this.pendingRunCompletionAtTick = this.orderRefreshAnimationUntilTick;
       }
+      this.emitSnapshot();
       break;
     }
   }
@@ -1099,6 +1133,19 @@ export class GameSession {
     this.bodyToEntity.delete(entity.body.id);
     this.sensorTracker.unregisterEntity(entity.body, entity.id);
     Composite.remove(this.engine.world, entity.body);
+    entity.view.visible = false;
+    const hostRect = this.host.getBoundingClientRect();
+    const canvasScale = Math.min(hostRect.width / WORLD_WIDTH, hostRect.height / WORLD_HEIGHT);
+    const canvasWidth = WORLD_WIDTH * canvasScale;
+    const canvasLeft = (hostRect.width - canvasWidth) / 2;
+    const startXPercent = hostRect.width > 0
+      ? ((canvasLeft + (entity.body.position.x / WORLD_WIDTH) * canvasWidth) / hostRect.width) * 100
+      : 50;
+    this.deliveryFlight = {
+      id: entity.id,
+      pal: entity.tier,
+      startXPercent: clamp(startXPercent, 5, 95),
+    };
     this.deliveryRemovalTicks.set(entity.id, this.tick + 24);
   }
 
@@ -1108,6 +1155,7 @@ export class GameSession {
       const entity = this.entities.get(entityId);
       if (entity) this.removePal(entity);
       this.deliveryRemovalTicks.delete(entityId);
+      if (this.deliveryFlight?.id === entityId) this.deliveryFlight = null;
     }
   }
 
@@ -1329,6 +1377,7 @@ export class GameSession {
       orderTransition: this.orderCompletionUntilTick > this.tick
         ? "completing"
         : this.orderRefreshAnimationUntilTick > this.tick ? "refreshing" : "idle",
+      deliveryFlight: this.deliveryFlight,
       ordersCompletedThisRun: this.ordersCompletedThisRun,
       targetOrders: this.sceneDefinition.campaign.targetOrders,
       completionSummary: {

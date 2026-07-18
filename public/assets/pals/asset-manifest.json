@@ -508,11 +508,11 @@
     },
     {
       "speciesId": "teafant",
-      "revision": "8c1ad3009e84bed89c402539ecd9201c0774539c",
+      "revision": "edb23120f0f2288939b8c2146335f9348d9e2a2af8377cfc5f57f21a19d59730",
       "texture": {
         "url": "/assets/pals/teafant/portrait.png",
-        "width": 309,
-        "height": 253,
+        "width": 1254,
+        "height": 1254,
         "anchor": [
           0.5,
           0.5
@@ -524,8 +524,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:teafant:8c1ad3009e84bed89c402539ecd9201c0774539c",
-      "contentHash": "a5d5ecdadd6388dda800973c278972f4e481c3b2f56503bd07b87ea49b5fecc9"
+      "sourceRef": "derived:teafant:edb23120f0f2288939b8c2146335f9348d9e2a2af8377cfc5f57f21a19d59730",
+      "contentHash": "edb23120f0f2288939b8c2146335f9348d9e2a2af8377cfc5f57f21a19d59730"
     },
     {
       "speciesId": "tombat",
@@ -550,11 +550,11 @@
     },
     {
       "speciesId": "xenolord",
-      "revision": "b6c4779d51c57149ed449a4ef50b9684a4c0fc66",
+      "revision": "c39d246b1960b21a041a5fb3abfe009acc767163",
       "texture": {
         "url": "/assets/pals/xenolord/portrait.png",
-        "width": 130,
-        "height": 130,
+        "width": 128,
+        "height": 128,
         "anchor": [
           0.5,
           0.5
@@ -566,8 +566,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:xenolord:b6c4779d51c57149ed449a4ef50b9684a4c0fc66",
-      "contentHash": "a31c031a3c0ccb69b8369829a8eb1ed268033f0b3e0ad354c0ec0a5f36ae79b2"
+      "sourceRef": "pal-wiki:xenolord:c39d246b1960b21a041a5fb3abfe009acc767163",
+      "contentHash": "62fd95f555be124d75ea02f233190575ec6a32d20f6c735cafbadaa749a69046"
     }
   ],
   "sources": [
@@ -740,10 +740,10 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:teafant:8c1ad3009e84bed89c402539ecd9201c0774539c",
-      "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Teafant.png",
-      "upstreamVersion": "8c1ad3009e84bed89c402539ecd9201c0774539c",
+      "id": "derived:teafant:edb23120f0f2288939b8c2146335f9348d9e2a2af8377cfc5f57f21a19d59730",
+      "type": "derived",
+      "upstreamPath": "imagegen://teafant-background-extraction",
+      "upstreamVersion": "edb23120f0f2288939b8c2146335f9348d9e2a2af8377cfc5f57f21a19d59730",
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
@@ -754,10 +754,10 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:xenolord:b6c4779d51c57149ed449a4ef50b9684a4c0fc66",
+      "id": "pal-wiki:xenolord:c39d246b1960b21a041a5fb3abfe009acc767163",
       "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Xenolord_icon.png",
-      "upstreamVersion": "b6c4779d51c57149ed449a4ef50b9684a4c0fc66",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Astralym_icon.png",
+      "upstreamVersion": "c39d246b1960b21a041a5fb3abfe009acc767163",
       "importedAt": "2026-07-18T07:07:31.288Z"
     }
   ]

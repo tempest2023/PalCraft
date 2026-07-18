@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { routes, scenes, worldTreeScene } from "./gameContent";
-import { sceneUnlockLabel, sceneUnlockProgress } from "./progression";
+import { magnetDetectionRange, sceneUnlockLabel, sceneUnlockProgress } from "./progression";
 import { defaultProfile } from "../persistence/profile";
 
 function unlockedSceneNames(profile = structuredClone(defaultProfile)) {
@@ -11,6 +11,12 @@ function unlockedSceneNames(profile = structuredClone(defaultProfile)) {
 }
 
 describe("scene progression", () => {
+  it("gives the base magnet a useful range wider than a Cattiva sprite", () => {
+    const cattiva = routes.flatMap((route) => route.tiers).find((tier) => tier.palId === "cattiva");
+    expect(cattiva).toBeDefined();
+    expect(magnetDetectionRange(defaultProfile)).toBeGreaterThan(cattiva!.renderDiameter);
+  });
+
   it("starts on Wind Island and opens one mainline map per completion", () => {
     const profile = structuredClone(defaultProfile);
     expect(unlockedSceneNames(profile)).toEqual(["风起之岛"]);

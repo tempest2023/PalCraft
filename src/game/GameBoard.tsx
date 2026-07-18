@@ -34,6 +34,7 @@ export function GameBoard({ scene, route, contentVersion, seed, onSessionReady }
           throwCooldown: snapshot.throwCooldown,
           throwCooldownTotal: snapshot.throwCooldownTotal,
           orderTransition: snapshot.orderTransition,
+          deliveryFlight: snapshot.deliveryFlight,
           ordersCompletedThisRun: snapshot.ordersCompletedThisRun,
           targetOrders: snapshot.targetOrders,
           completionSummary: snapshot.completionSummary,

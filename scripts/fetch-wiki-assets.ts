@@ -31,7 +31,7 @@ const wikiFilesBySpeciesId: Record<string, [icon: string, fallback: string]> = {
   menasting: ["Menasting.png", "Menasting icon.png"],
   mammorest: ["Mammorest.png", "Mammorest icon.png"],
   moonqueen: ["Selyne.png", "Selyne icon.png"],
-  xenolord: ["Xenolord.png", "Xenolord icon.png"],
+  xenolord: ["Astralym icon.png", "Astralym.png"],
 };
 
 interface WikiImageInfo {
