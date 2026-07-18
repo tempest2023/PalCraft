@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
+import { versionedAssetUrl } from "./content/assetCatalog";
 import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
 import {
@@ -61,13 +62,13 @@ function modifierLabel(scene: SceneDefinition) {
   return scene.modifier.label;
 }
 
-function PalPortrait({ tier, size = "medium", unknown = false }: { tier: PalTier; size?: "small" | "medium" | "large"; unknown?: boolean }) {
+function PalPortrait({ tier, revision, size = "medium", unknown = false }: { tier: PalTier; revision: string; size?: "small" | "medium" | "large"; unknown?: boolean }) {
   return (
     <span
       className={`pal-portrait pal-portrait--${size}`}
       style={{ "--pal-color": tier.color, "--pal-accent": tier.accent } as CSSProperties}
     >
-      <img src={unknown ? "/assets/ui/unknown-pal.svg" : `/assets/pals/${tier.palId}/portrait.png`} alt={unknown ? "未知帕鲁" : tier.displayName} />
+      <img src={unknown ? "/assets/ui/unknown-pal.svg" : versionedAssetUrl(`/assets/pals/${tier.palId}/portrait.png`, revision)} alt={unknown ? "未知帕鲁" : tier.displayName} />
     </span>
   );
 }
@@ -76,7 +77,7 @@ const UI_ASSET_ROOT = "/assets/ui/generated";
 
 const palDexNumbers: Readonly<Record<string, string>> = {
   lamball: "001", cattiva: "002", chikipi: "003", lifmunk: "004", fuack: "005",
-  celaray: "075", teafant: "011", gumoss: "006", pengullet: "017", daedream: "022",
+  celaray: "075", teafant: "011", vixy: "006", gumoss: "012", pengullet: "017", daedream: "022",
   galeclaw: "049", nitewing: "051", tombat: "052", surfent: "121", dinossom: "084",
   beakon: "096", menasting: "099", chillette: "103", ragnahawk: "104", jormuntide: "108B",
   astegon: "158", frostallion: "200", jetragon: "202", azurobe: "041", moonqueen: "190",
@@ -90,6 +91,7 @@ function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
 type AppScreen = "home" | "map" | "research" | "archive" | "routes" | "guide" | "settings" | "dev" | "game";
 
 function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
+  const assetRevision = runtimeContent.contentHash;
   const routes = runtimeContent.routes;
   const scenes = runtimeContent.scenes;
   const mainlineScenes = useMemo(() => scenes.filter((scene) => scene.campaign.kind === "mainline"), [scenes]);
@@ -470,7 +472,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <li className={discovered ? "is-discovered" : "is-unknown"} key={pal.id}>
                   <span>NO.{palDexNumbers[pal.id] ?? "---"}</span>
                   <div className="archive-portrait" style={{ "--pal-color": pal.color, "--pal-accent": pal.accent } as CSSProperties}>
-                    <img src={discovered ? `/assets/pals/${pal.id}/portrait.png` : "/assets/ui/unknown-pal.svg"} alt={discovered ? pal.displayName : "未知帕鲁"} loading="lazy" />
+                    <img src={discovered ? versionedAssetUrl(`/assets/pals/${pal.id}/portrait.png`, assetRevision) : "/assets/ui/unknown-pal.svg"} alt={discovered ? pal.displayName : "未知帕鲁"} loading="lazy" />
                   </div>
                   <h3>{discovered ? pal.displayName : "未知帕鲁"}</h3>
                   <p>{discovered ? routeNames[0] ?? pal.epithet : "继续探索"}</p>
@@ -498,7 +500,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   <ol>
                     {route.tiers.map((tier, index) => (
                       <li className={discoveredPalIds.has(tier.palId) ? "is-found" : ""} key={`${route.id}:${tier.palId}`}>
-                        <PalPortrait tier={tier} size="small" unknown={!discoveredPalIds.has(tier.palId)} />
+                        <PalPortrait tier={tier} revision={assetRevision} size="small" unknown={!discoveredPalIds.has(tier.palId)} />
                         <small>{discoveredPalIds.has(tier.palId) ? tier.displayName : "???"}</small>
                         {index < route.tiers.length - 1 && <i>›</i>}
                       </li>
@@ -518,7 +520,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div><h1>玩法说明</h1><span>HOW TO PLAY</span></div>
             <div className="page-counter">?</div>
           </header>
-          <div className="guide-hero"><PalPortrait tier={currentRoute.tiers[0]} size="large" /><div><span>一分钟上手</span><h2>投掷相同帕鲁<br />合成更高阶伙伴</h2></div></div>
+          <div className="guide-hero"><PalPortrait tier={currentRoute.tiers[0]} revision={assetRevision} size="large" /><div><span>一分钟上手</span><h2>投掷相同帕鲁<br />合成更高阶伙伴</h2></div></div>
           <div className="guide-steps">
             <article><b>01</b><div><h3>瞄准投掷</h3><p>按住棋盘拖动方向，松手后帕鲁球会从发射台进入场地。</p></div></article>
             <article><b>02</b><div><h3>碰撞合成</h3><p>两只同路线、同等级帕鲁稳定接触后，会合成下一阶帕鲁。</p></div></article>
@@ -593,7 +595,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <header className="game-top-hud">
               <div className="game-coin" title={`${profile.coins} 金币`}><UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong></div>
               <div className={`game-order game-order--${orderTransition}`} key={orders[0]?.id ?? orderTransition}>
-                <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} size="small" /> : <i />}</span>
+                <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} revision={assetRevision} size="small" /> : <i />}</span>
                 <span>
                   <small>订单 {ordersCompletedThisRun}/{targetOrders}</small>
                   <strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
@@ -609,7 +611,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 style={{ "--delivery-start-x": `${deliveryFlight.startXPercent}%` } as CSSProperties}
                 aria-hidden="true"
               >
-                <img src={`/assets/pals/${deliveryFlight.pal.palId}/portrait.png`} alt="" />
+                <img src={versionedAssetUrl(`/assets/pals/${deliveryFlight.pal.palId}/portrait.png`, assetRevision)} alt="" />
               </span>
             )}
 
@@ -625,7 +627,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <ol>
                   {currentRoute.tiers.map((tier, index) => (
                     <li className={isTierDiscovered(tier, discoveredPalIds) ? "is-found" : ""} key={tier.palId}>
-                      <PalPortrait tier={tier} size="small" unknown={!isTierDiscovered(tier, discoveredPalIds)} />
+                      <PalPortrait tier={tier} revision={assetRevision} size="small" unknown={!isTierDiscovered(tier, discoveredPalIds)} />
                       <small>T{tier.tier}</small>
                       {index < currentRoute.tiers.length - 1 && <i>›</i>}
                     </li>
@@ -647,7 +649,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
               <div className="launcher-core">
                 <UiIcon name="launcher" />
-                {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} size="medium" /><i className="cooldown-shade launcher-cooldown-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} /></span>}
+                {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} revision={assetRevision} size="medium" /><i className="cooldown-shade launcher-cooldown-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} /></span>}
                 <span className="launcher-cooldown" style={{ opacity: throwCooldown > 0 ? 1 : 0 }}>冷却 {throwCooldown.toFixed(1)}s</span>
                 <button className="launcher-reroll" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"} aria-label={`切换下一个弹射目标，消耗 ${rerollCost(profile)} 金币`}>
                   <UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small>
@@ -682,7 +684,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <aside className="spawn-pool-panel" aria-label="本局可生成帕鲁及概率">
                 <strong>本局生成池</strong>
                 <ol>{spawnPool.map(({ tier, probability }) => (
-                  <li key={tier.palId}><PalPortrait tier={tier} size="small" /><span>T{tier.tier} {tier.displayName}</span><b>{probability.toFixed(probability % 1 === 0 ? 0 : 1)}%</b></li>
+                  <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span>T{tier.tier} {tier.displayName}</span><b>{probability.toFixed(probability % 1 === 0 ? 0 : 1)}%</b></li>
                 ))}</ol>
               </aside>
             )}
@@ -711,7 +713,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             {phase === "completed" && (
               <div className="game-overlay complete-overlay">
-                <PalPortrait tier={heroPal} size="large" />
+                <PalPortrait tier={heroPal} revision={assetRevision} size="large" />
                 <span className="eyebrow">远征完成</span><h2>{currentScene.displayName}</h2>
                 <p>{currentScene.campaign.victoryStory}</p>
                 {newlyUnlockedScenes.length > 0 && <div className="field-access-unlocked"><span>新地图开放</span><strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong></div>}
@@ -719,7 +721,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   <div><UiIcon name="order-complete" /><span>完成订单</span><strong>{completionSummary.ordersCompleted}</strong></div><div><UiIcon name="coin" /><span>获得金币</span><strong>{completionSummary.coinsEarned}</strong></div>
                   <ul>{currentRoute.tiers.map((tier) => {
                     const count = completionSummary.mergeCounts[tier.palId] ?? 0;
-                    return count > 0 ? <li key={tier.palId}><PalPortrait tier={tier} size="small" /><span>{tier.displayName}</span><b>×{count}</b></li> : null;
+                    return count > 0 ? <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span>{tier.displayName}</span><b>×{count}</b></li> : null;
                   })}</ul>
                 </section>
                 <div className="completion-actions"><button className="primary-action" onClick={advanceToNextMap}>{currentScene.id === mainlineScenes[mainlineScenes.length - 1]?.id ? "返回主界面" : "进行下一个地图"}</button><button className="secondary-action" onClick={restart}>再玩一次</button><button className="secondary-action" onClick={returnToAtlas}>选择地图</button></div>

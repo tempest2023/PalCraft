@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "contentVersion": "content-0.7.0",
-  "generatedAt": "2026-07-18T07:47:21.726Z",
+  "generatedAt": "2026-07-18T10:08:53.110Z",
   "routes": [
     {
       "id": "wind-island-route",
@@ -209,7 +209,7 @@
       "terminalPalId": "astegon",
       "palIds": [
         "lifmunk",
-        "gumoss",
+        "vixy",
         "daedream",
         "tombat",
         "menasting",
@@ -275,7 +275,7 @@
         "chikipi",
         "cattiva",
         "lifmunk",
-        "gumoss",
+        "vixy",
         "tombat",
         "beakon",
         "menasting"

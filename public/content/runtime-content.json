@@ -176,10 +176,10 @@
         {
           "tier": 3,
           "palId": "gumoss",
-          "displayName": "玉藻狐",
-          "epithet": "苔原幻影",
-          "color": "#8fba73",
-          "accent": "#536642",
+          "displayName": "叶泥泥",
+          "epithet": "新芽泥团",
+          "color": "#b99a68",
+          "accent": "#617b31",
           "renderDiameter": 90,
           "collisionRadius": 39,
           "density": 0.0023688,
@@ -413,11 +413,11 @@
         },
         {
           "tier": 2,
-          "palId": "gumoss",
+          "palId": "vixy",
           "displayName": "玉藻狐",
-          "epithet": "苔原幻影",
-          "color": "#8fba73",
-          "accent": "#536642",
+          "epithet": "草原寻宝狐",
+          "color": "#d8b789",
+          "accent": "#7b674b",
           "renderDiameter": 76,
           "collisionRadius": 33,
           "density": 0.00216,
@@ -572,11 +572,11 @@
         },
         {
           "tier": 4,
-          "palId": "gumoss",
+          "palId": "vixy",
           "displayName": "玉藻狐",
-          "epithet": "苔原幻影",
-          "color": "#8fba73",
-          "accent": "#536642",
+          "epithet": "草原寻宝狐",
+          "color": "#d8b789",
+          "accent": "#7b674b",
           "renderDiameter": 108,
           "collisionRadius": 46,
           "density": 0.0028799999999999997,
@@ -4521,5 +4521,5 @@
       }
     }
   ],
-  "contentHash": "e4402a56d8570b9d423f9791455c12a08c89e86100aaa2c9ef70e604d3c7082f"
+  "contentHash": "2c434b51deca6cca2a6e2bc9b8e29886e8b55855d63046e268c2852b0552d20d"
 }

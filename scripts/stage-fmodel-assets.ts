@@ -22,6 +22,7 @@ const palModelNames = [
   ["azurobe", "BlueDragon"],
   ["jormuntide", "Umihebi"],
   ["lifmunk", "Hedgehog"],
+  ["vixy", "CuteFox"],
   ["gumoss", "PlantSlime"],
   ["daedream", "DreamDemon"],
   ["tombat", "CatBat"],

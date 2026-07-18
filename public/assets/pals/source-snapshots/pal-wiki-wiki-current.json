@@ -288,13 +288,26 @@
       "sourceId": "File:Gumoss.png",
       "mappedSpeciesId": "gumoss",
       "snapshotVersion": "d3d4bfb2c897e38339a2e8019299790acf0e9042",
-      "displayName": "玉藻狐",
+      "displayName": "叶泥泥",
       "sourceUrl": "https://palworld.wiki.gg/wiki/File:Gumoss.png",
       "assetUrl": "https://palworld.wiki.gg/images/Gumoss.png?d3d4bf",
       "tags": [],
       "raw": {
         "timestamp": "2024-06-16T16:54:56Z",
         "title": "File:Gumoss.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Vixy.png",
+      "mappedSpeciesId": "vixy",
+      "snapshotVersion": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "displayName": "玉藻狐",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Vixy.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Vixy.png?1f4a67",
+      "tags": [],
+      "raw": {
+        "title": "File:Vixy.png"
       }
     },
     {

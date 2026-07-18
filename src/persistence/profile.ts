@@ -40,7 +40,7 @@ const TutorialProgressSchema = z.object({
 });
 
 export const ProfileSchema = z.object({
-  schemaVersion: z.literal(3),
+  schemaVersion: z.literal(4),
   coins: z.number().int().min(0),
   bestTier: z.number().int().min(1),
   totalMerges: z.number().int().min(0),
@@ -54,6 +54,10 @@ export const ProfileSchema = z.object({
   upgrades: UpgradeLevelsSchema,
   tutorial: TutorialProgressSchema,
   settings: PlayerSettingsSchema,
+});
+
+const LegacyProfileV3Schema = ProfileSchema.omit({ schemaVersion: true }).extend({
+  schemaVersion: z.literal(3),
 });
 
 const LegacyProfileV2Schema = ProfileSchema.omit({ schemaVersion: true, recentRouteIds: true }).extend({
@@ -74,7 +78,7 @@ export type PlayerSettings = z.infer<typeof PlayerSettingsSchema>;
 export type TutorialEvent = "thrown" | "merged" | "delivered" | "usedSkill";
 
 export const defaultProfile: Profile = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   coins: 40,
   bestTier: 1,
   totalMerges: 0,
@@ -115,8 +119,26 @@ export function tryMigrateProfile(input: unknown): Profile | null {
   const current = ProfileSchema.safeParse(input);
   if (current.success) return current.data;
 
+  const migrateLegacyPalIds = (ids: string[]) => [...new Set(ids.map((id) => id === "gumoss" ? "vixy" : id))];
+
+  const legacyV3 = LegacyProfileV3Schema.safeParse(input);
+  if (legacyV3.success) {
+    return {
+      ...legacyV3.data,
+      schemaVersion: 4,
+      discoveredPalIds: migrateLegacyPalIds(legacyV3.data.discoveredPalIds),
+    };
+  }
+
   const legacyV2 = LegacyProfileV2Schema.safeParse(input);
-  if (legacyV2.success) return { ...legacyV2.data, schemaVersion: 3, recentRouteIds: [] };
+  if (legacyV2.success) {
+    return {
+      ...legacyV2.data,
+      schemaVersion: 4,
+      recentRouteIds: [],
+      discoveredPalIds: migrateLegacyPalIds(legacyV2.data.discoveredPalIds),
+    };
+  }
 
   const legacy = LegacyProfileSchema.safeParse(input);
   if (!legacy.success) return null;

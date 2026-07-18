@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-18T09:45:40.541Z",
-  "sourceHash": "4bfe3d7e3d406ae48b0930c9667ebc705f70b5d235b2130ec68bd5e14d9d5300",
+  "generatedAt": "2026-07-18T10:07:35.328Z",
+  "sourceHash": "0a570d88695e93c1bf14f071748f843b4b39d7e2d5db2e67ed215061cb573334",
   "columns": 7,
   "rows": 4,
   "paddingRatio": 0.015625,
@@ -13,7 +13,7 @@
       "url": "/assets/pals/texture-atlas-128.webp",
       "width": 896,
       "height": 512,
-      "contentHash": "6719a809d294eff8fe7c409d86fcaa2a4f25e23ff019fa84dc46ba84298d796b"
+      "contentHash": "1b76eb66dd94cb9ca9bcfe82eabd046979516b732b859bcc220811c662f86488"
     },
     {
       "id": "scale-2",
@@ -22,7 +22,7 @@
       "url": "/assets/pals/texture-atlas-256.webp",
       "width": 1792,
       "height": 1024,
-      "contentHash": "c086f15da1dfcd52adfbba0bb0a7eb3a521b150c165698e82c7cec22ce2399e0"
+      "contentHash": "4fe16236b1da9daebe90fdd868fe5b29f19603aab60bfca465c11edf4a06048f"
     }
   ],
   "entries": [
@@ -261,11 +261,20 @@
       ]
     },
     {
-      "speciesId": "xenolord",
+      "speciesId": "vixy",
       "uv": [
         0.7165178571,
         0.00390625,
         0.8549107143,
+        0.24609375
+      ]
+    },
+    {
+      "speciesId": "xenolord",
+      "uv": [
+        0.859375,
+        0.00390625,
+        0.9977678571,
         0.24609375
       ]
     }

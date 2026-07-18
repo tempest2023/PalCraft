@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-18T09:45:00.000Z",
+  "generatedAt": "2026-07-18T10:06:36.000Z",
   "entries": [
     {
       "speciesId": "astegon",
@@ -256,11 +256,11 @@
     },
     {
       "speciesId": "gumoss",
-      "revision": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "revision": "d3d4bfb2c897e38339a2e8019299790acf0e9042",
       "texture": {
         "url": "/assets/pals/gumoss/portrait.png",
-        "width": 221,
-        "height": 235,
+        "width": 190,
+        "height": 190,
         "anchor": [
           0.5,
           0.5
@@ -272,8 +272,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:gumoss:1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
-      "contentHash": "388c49d66250771cd6311f70546e16ce808cf69aedbb3d376530a9f3662a0fbd"
+      "sourceRef": "pal-wiki:gumoss:d3d4bfb2c897e38339a2e8019299790acf0e9042",
+      "contentHash": "3a9f238f22abefaa7b1ac259c410fcb84f3f5e0afc2c87c75e3f8448410354a7"
     },
     {
       "speciesId": "jetragon",
@@ -549,6 +549,27 @@
       "contentHash": "0483ad8fad6a2bbee89283f7e64779bfbc058c9705f6b0b56e6783354dc0a588"
     },
     {
+      "speciesId": "vixy",
+      "revision": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "texture": {
+        "url": "/assets/pals/vixy/portrait.png",
+        "width": 221,
+        "height": 235,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "visualBounds": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "sourceRef": "pal-wiki:vixy:1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "contentHash": "3fc12f5dd2a82c20edfa3ca29baead01aea6bd03c839b35282a1fbd1f20f5192"
+    },
+    {
       "speciesId": "xenolord",
       "revision": "7658744efe0aa6a0b2b49f67db2a542c2e56f0e7306c4e1342ff84e72e144572",
       "texture": {
@@ -656,11 +677,11 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:gumoss:1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "id": "pal-wiki:gumoss:d3d4bfb2c897e38339a2e8019299790acf0e9042",
       "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Vixy.png",
-      "upstreamVersion": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
-      "importedAt": "2026-07-18T09:45:00.000Z"
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Gumoss.png",
+      "upstreamVersion": "d3d4bfb2c897e38339a2e8019299790acf0e9042",
+      "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
       "id": "pal-wiki:jetragon:4a1f7e7431210b8a8e66d457f8c73d5968f8fa2e",
@@ -752,6 +773,13 @@
       "upstreamPath": "https://palworld.wiki.gg/wiki/File:Tombat.png",
       "upstreamVersion": "316209b4095edf68eb282ca1ee962e219d0127d6",
       "importedAt": "2026-07-18T07:07:31.288Z"
+    },
+    {
+      "id": "pal-wiki:vixy:1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "type": "pal-wiki",
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Vixy.png",
+      "upstreamVersion": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "importedAt": "2026-07-18T09:45:00.000Z"
     },
     {
       "id": "derived:xenolord:7658744efe0aa6a0b2b49f67db2a542c2e56f0e7306c4e1342ff84e72e144572",

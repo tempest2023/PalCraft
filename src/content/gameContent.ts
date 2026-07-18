@@ -49,12 +49,12 @@ export const tideIslandsRoute = fixedRoute(
 export const obsidianRoute = fixedRoute(
   "obsidian-route", "黑曜龙脉", "穿过灼热裂隙与黑曜矿脉，追寻沉睡在地心的魔渊龙。",
   ["fire", "dark", "ancient"], "normal",
-  ["lifmunk", "gumoss", "daedream", "tombat", "menasting", "ragnahawk", "astegon"],
+  ["lifmunk", "vixy", "daedream", "tombat", "menasting", "ragnahawk", "astegon"],
 );
 export const sandstoneRoute = fixedRoute(
   "sandstone-route", "砂海遗民", "在风蚀台地收集失落讯号，找到守卫古代遗迹的冥铠蝎。",
   ["ground", "electric", "ancient"], "normal",
-  ["chikipi", "cattiva", "lifmunk", "gumoss", "tombat", "beakon", "menasting"],
+  ["chikipi", "cattiva", "lifmunk", "vixy", "tombat", "beakon", "menasting"],
 );
 export const silverSnowRoute = fixedRoute(
   "silver-snow-route", "极霜天路", "攀上白银雪线，在疾风与冰脊之间迎接唤冬兽。",

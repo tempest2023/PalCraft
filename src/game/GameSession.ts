@@ -9,7 +9,7 @@ import {
   Vector,
   type IEventCollision,
 } from "matter-js";
-import { loadAssetManifest, loadTextureAtlasManifest } from "../content/assetCatalog";
+import { loadAssetManifest, loadTextureAtlasManifest, versionedAssetUrl } from "../content/assetCatalog";
 import type { TextureAtlasEntry } from "../content/assetSchemas";
 import { balanceConfig } from "../content/balanceConfig";
 import {
@@ -1572,7 +1572,7 @@ export class GameSession {
     if (atlasManifest) {
       try {
         const variant = selectTextureAtlasVariant(atlasManifest, window.devicePixelRatio);
-        const texture = await loader.loadAsync(variant.url);
+        const texture = await loader.loadAsync(versionedAssetUrl(variant.url, variant.contentHash));
         if (this.disposed) {
           texture.dispose();
           return;
@@ -1606,7 +1606,10 @@ export class GameSession {
     let individualLoads = 0;
 
     await Promise.all(this.route.tiers.map(async (tier) => {
-      const textureUrl = entries.get(tier.palId)?.texture?.url;
+      const entry = entries.get(tier.palId);
+      const textureUrl = entry?.texture
+        ? versionedAssetUrl(entry.texture.url, entry.contentHash)
+        : undefined;
       if (!textureUrl || this.atlasEntries.has(tier.palId) || this.externalTextures.has(tier.palId)) return;
       try {
         const texture = await loader.loadAsync(textureUrl);
