@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gameContent } from "../content/gameContent";
-import { RunSaveSchema } from "./runSave";
+import { hasPersistableOrders, RunSaveSchema } from "./runSave";
 import { reconcileRunSave } from "./runCompatibility";
 
 const savedRun = RunSaveSchema.parse({
@@ -21,6 +21,11 @@ const savedRun = RunSaveSchema.parse({
 });
 
 describe("run/content compatibility", () => {
+  it("does not persist the transient empty-order animation state", () => {
+    expect(hasPersistableOrders([])).toBe(false);
+    expect(hasPersistableOrders([{ tier: 3, reward: 38 }])).toBe(true);
+  });
+
   it("updates compatible content IDs and falls back from a removed layout", () => {
     const reconciled = reconcileRunSave(savedRun, {
       contentVersion: gameContent.version,

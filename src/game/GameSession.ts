@@ -26,7 +26,7 @@ import { compileRouteIndex, type CompiledRouteIndex } from "../content/routeInde
 import type { LayoutVariant, MergeRoute, PalTier, SceneDefinition, SensorZone, StaticBody, ZoneGeometry } from "../content/schemas";
 import { indexTextureAtlasEntries, selectTextureAtlasVariant } from "../content/textureAtlas";
 import { recordTutorialEvent, type Profile } from "../persistence/profile";
-import type { RunSave } from "../persistence/runSave";
+import { hasPersistableOrders, type RunSave } from "../persistence/runSave";
 import {
   FIXED_STEP_MS,
   MAX_STEPS_PER_FRAME,
@@ -816,7 +816,10 @@ export class GameSession {
       && this.ordersCompletedThisRun < this.sceneDefinition.campaign.targetOrders
       && this.orderCompletionUntilTick > 0
       && this.tick >= this.orderCompletionUntilTick
-    ) this.fillOrderSlots();
+    ) {
+      this.fillOrderSlots();
+      this.persistRun();
+    }
 
     this.comboTicks = Math.max(0, this.comboTicks - 1);
     if (this.comboTicks === 0) this.combo = 0;
@@ -1085,7 +1088,6 @@ export class GameSession {
       else {
         this.orderCompletionUntilTick = this.tick + 18;
         this.orderRefreshAnimationUntilTick = this.tick + 36;
-        this.persistRun();
       }
       break;
     }
@@ -1235,7 +1237,10 @@ export class GameSession {
   }
 
   private persistRun() {
-    if (this.disposed || this.runPhase.phase === "completed") return;
+    // Order completion intentionally leaves the list empty for a few frames
+    // while the fly-to-order animation plays. That transient UI state is not
+    // a valid resumable save; persist as soon as the replacement order exists.
+    if (this.disposed || this.runPhase.phase === "completed" || !hasPersistableOrders(this.orders)) return;
     this.options.runRepository.save({
       schemaVersion: 5,
       contentVersion: this.options.contentVersion,
@@ -1253,7 +1258,7 @@ export class GameSession {
       throwCooldownTicks: this.throwCooldownTicks,
       magnetCooldownTicks: this.magnetCooldownTicks,
       shakeCooldownTicks: this.shakeCooldownTicks,
-      entities: [...this.entities.values()].map((entity) => ({
+      entities: [...this.entities.values()].filter((entity) => entity.state === "active").map((entity) => ({
         tier: entity.tier.tier,
         x: entity.body.position.x,
         y: entity.body.position.y,

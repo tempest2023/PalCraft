@@ -91,6 +91,10 @@ const LegacyRunSaveSchema = z.object({
 
 export type RunSave = z.infer<typeof RunSaveSchema>;
 
+export function hasPersistableOrders(orders: readonly unknown[]) {
+  return orders.length > 0;
+}
+
 export function migrateRunSave(input: unknown): RunSave | null {
   const current = RunSaveSchema.safeParse(input);
   if (current.success) return current.data;
