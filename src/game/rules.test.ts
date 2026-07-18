@@ -9,15 +9,17 @@ import {
 } from "../content/gameContent";
 import {
   magnetCooldownTicks,
+  magnetDetectionRange,
   launcherCooldownTicks,
   orderRewardMultiplier,
   rerollCost,
   shakeForceRange,
+  upgradeEffectDescription,
   upgradeCost,
   upgrades,
   skillDefinitions,
 } from "../content/progression";
-import { chooseSpawnTier, getNextTier, isMergeContactEligible, orderReward, orderTierForIndex, spawnWeightsForHighestTier, xorshift32 } from "./rules";
+import { chooseSpawnTier, formatCompactCoins, getNextTier, isMergeContactEligible, launchSpeedForDistance, orderReward, orderTierForIndex, spawnWeightsForHighestTier, xorshift32 } from "./rules";
 import { balanceConfig } from "../content/balanceConfig";
 import { defaultProfile, migrateProfile, recordTutorialEvent, tutorialComplete } from "../persistence/profile";
 import { migrateRunSave, RunSaveSchema } from "../persistence/runSave";
@@ -88,6 +90,19 @@ describe("game rules", () => {
     expect(chooseSpawnTier(dragonRoute.tiers, 0).tier).toBe(1);
     expect(chooseSpawnTier(dragonRoute.tiers, 0.8).tier).toBe(2);
     expect(chooseSpawnTier(dragonRoute.tiers, 0.999, 4).tier).toBe(3);
+  });
+
+  it("launches strongly enough to traverse an unobstructed board", () => {
+    expect(launchSpeedForDistance(0)).toBe(32);
+    expect(launchSpeedForDistance(500)).toBe(60);
+    expect(launchSpeedForDistance(900)).toBe(60);
+  });
+
+  it("formats large coin balances without overflowing the HUD", () => {
+    expect(formatCompactCoins(999)).toBe("999");
+    expect(formatCompactCoins(1_250)).toBe("1.25 K");
+    expect(formatCompactCoins(1_500_000)).toBe("1.5 M");
+    expect(formatCompactCoins(99_999_999)).toBe("100 M");
   });
 
   it("calculates a stable order reward", () => {
@@ -226,6 +241,7 @@ describe("game rules", () => {
     expect(migrated.schemaVersion).toBe(3);
     expect(migrated.coins).toBe(222);
     expect(migrated.settings.developerHud).toBe(false);
+    expect(migrated.settings.showSpawnPool).toBe(false);
     expect(migrated.recentRouteIds).toEqual([]);
   });
 
@@ -245,7 +261,10 @@ describe("game rules", () => {
     expect(rerollCost(upgraded)).toBe(16);
     expect(magnetCooldownTicks(upgraded)).toBe(552);
     expect(launcherCooldownTicks(upgraded)).toBe(38);
-    expect(shakeForceRange(upgraded)).toEqual({ min: 0.036, max: 0.06 });
+    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(balanceConfig.routeCurves.renderDiameters[0]);
+    expect(shakeForceRange(upgraded)).toEqual({ min: 0.065, max: 0.1 });
+    expect(upgradeEffectDescription("magnet-coil", 5)).toBe("全场覆盖");
+    expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("中幅度震荡");
     expect(upgradeCost(upgrades[0], 0)).toBe(320);
     expect(skillDefinitions.map((skill) => skill.id)).toEqual(["magnet", "shake", "reroll"]);
   });

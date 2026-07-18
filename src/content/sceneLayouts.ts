@@ -22,7 +22,10 @@ function layout(
     launcher: { x: launcherX, y: 1036 },
     staticBodies,
     sensorZones: [
-      { id: `${id}-delivery`, kind: "delivery", geometry: rectangle(360, 80, 692, 132) },
+      // The delivery sensor begins at the top wall and ends exactly on the
+      // dashed danger boundary (y=158), so touching any part of the yellow
+      // region is a valid delivery with no dead strip between visuals.
+      { id: `${id}-delivery`, kind: "delivery", geometry: rectangle(360, 86, 692, 144) },
       { id: `${id}-danger`, kind: "danger", geometry: rectangle(360, 96, 652, 124) },
       { id: modifierZoneId, kind: "modifier", geometry: modifierGeometry },
     ],

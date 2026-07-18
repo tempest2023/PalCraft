@@ -27,6 +27,7 @@ const PlayerSettingsSchema = z.object({
   reducedMotion: z.boolean(),
   highContrast: z.boolean(),
   developerHud: z.boolean().default(false),
+  showSpawnPool: z.boolean().default(false),
   hardMode: z.boolean().default(false),
 });
 
@@ -105,6 +106,7 @@ export const defaultProfile: Profile = {
     reducedMotion: false,
     highContrast: false,
     developerHud: false,
+    showSpawnPool: false,
     hardMode: false,
   },
 };

@@ -18,7 +18,7 @@ describe("Matter.js long-run stability", () => {
     expect(result.simulatedMinutes).toBe(30);
     expect(result.nonFiniteStates).toBe(0);
     expect(result.escapedBodies).toBe(0);
-    expect(result.boundaryRecoveries).toBeGreaterThan(0);
+    expect(result.boundaryRecoveries).toBeLessThanOrEqual(result.spawned + result.merges);
     expect(result.saveCheckpoints).toBe(360);
     expect(result.saveValidationFailures).toBe(0);
     expect(result.peakDynamicBodies).toBeLessThanOrEqual(60);

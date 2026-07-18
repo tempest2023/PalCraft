@@ -269,7 +269,7 @@
   box-shadow: 0 3px 0 rgb(23 54 40 / 9%);
 }
 .archive-grid li > span { color: rgb(23 54 40 / 40%); font-size: 7px; font-weight: 800; }
-.archive-grid .archive-portrait { width: 100%; height: 116px; margin: 5px 0 4px; }
+.archive-grid .archive-portrait { width: 100%; height: 232px; margin: 5px 0 4px; }
 .archive-grid .archive-portrait img { width: 96%; height: 96%; }
 .archive-grid h3 { margin: 0; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .archive-grid p { margin: 2px 0 0; overflow: hidden; color: rgb(23 54 40 / 48%); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
@@ -295,8 +295,8 @@
   border-radius: 25px;
   box-shadow: 0 5px 0 #0c3928;
 }
-.guide-hero span { color: var(--sun); font-size: 18px; font-weight: 800; }
-.guide-hero h2 { margin: 5px 0 0; font-size: 40px; line-height: 1.2; }
+.guide-hero span { color: var(--sun); font-size: 13.5px; font-weight: 800; }
+.guide-hero h2 { margin: 5px 0 0; font-size: 30px; line-height: 1.2; }
 .guide-steps { padding: 2px 16px; display: grid; gap: 10px; }
 .guide-steps article { padding: 14px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: rgb(255 255 255 / 55%); border-radius: 18px; }
 .guide-steps article > b {
@@ -309,11 +309,11 @@
   border-radius: 13px;
   font-family: "Lilita One", sans-serif;
 }
-.guide-steps h3 { margin: 0 0 4px; font-size: 28px; }
-.guide-steps p { margin: 0; color: rgb(23 54 40 / 68%); font-size: 20px; line-height: 1.5; }
+.guide-steps h3 { margin: 0 0 4px; font-size: 21px; }
+.guide-steps p { margin: 0; color: rgb(23 54 40 / 68%); font-size: 15px; line-height: 1.5; }
 .guide-note { margin: 14px 16px; padding: 17px; color: var(--cream); background: var(--deep); border-radius: 20px; }
-.guide-note span { color: var(--sun); font-size: 18px; font-weight: 800; }
-.guide-note p { margin: 6px 0 0; font-size: 20px; line-height: 1.55; }
+.guide-note span { color: var(--sun); font-size: 13.5px; font-weight: 800; }
+.guide-note p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
 
 .settings-content { margin: 0 16px; background: rgb(255 255 255 / 54%); border-radius: 21px; }
 .setting-row, .tutorial-reset {
@@ -355,6 +355,7 @@
 .route-archive-list li > i { position: absolute; top: 8px; right: -4px; font-size: 22px; font-style: normal; opacity: .4; }
 .dev-actions { padding: 0 16px 24px; display: grid; gap: 10px; }
 .dev-actions button { min-height: 54px; color: var(--cream); background: var(--deep); border: 2px solid rgb(255 255 255 / 62%); border-radius: 17px; box-shadow: 0 4px 0 #0e3c2b; font-weight: 800; }
+.dev-actions button[aria-pressed="true"] { color: var(--deep); background: var(--sun); }
 
 /* App.css is loaded after this file; the compound selector keeps page scrolling enabled. */
 .mobile-page.page-surface { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }

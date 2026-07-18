@@ -14,6 +14,7 @@ import {
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
 import { GameBoard } from "./game/GameBoard";
 import type { GameSession } from "./game/GameSession";
+import { formatCompactCoins, spawnWeightsForHighestTier } from "./game/rules";
 import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
 import { reconcileRunSave } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
@@ -113,6 +114,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const applyProfile = useGameStore((state) => state.applyProfile);
   const nextPal = useGameStore((state) => state.nextPal);
   const orders = useGameStore((state) => state.orders);
+  const highestTier = useGameStore((state) => state.highestTier);
   const combo = useGameStore((state) => state.combo);
   const magnetCooldown = useGameStore((state) => state.magnetCooldown);
   const shakeCooldown = useGameStore((state) => state.shakeCooldown);
@@ -128,6 +130,14 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const currentScene = scenes.find((scene) => scene.id === selection.sceneId) ?? grasslandScene;
   const availableRoutes = useMemo(() => compatibleRoutes(currentScene, routes), [currentScene, routes]);
   const currentRoute = routes.find((route) => route.id === selection.routeId) ?? availableRoutes[0] ?? routes[0];
+  const spawnPool = useMemo(() => {
+    const weights = spawnWeightsForHighestTier(highestTier);
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    return currentRoute.tiers.slice(0, weights.length).map((tier, index) => ({
+      tier,
+      probability: total > 0 ? ((weights[index] ?? 0) / total) * 100 : 0,
+    }));
+  }, [currentRoute, highestTier]);
   const discoveredPalIds = useMemo(() => new Set(profile.discoveredPalIds), [profile.discoveredPalIds]);
   const archiveRoutesByPalId = useMemo(() => indexRouteNamesByPalId(routes), []);
   const sceneUnlocks = useMemo(
@@ -321,7 +331,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <h1 id="game-title">合成<br /><em>空涡龙</em></h1>
               <p>与捣蛋猫并肩远征，探索十片帕鲁生态。</p>
             </div>
-            <img className="hero-pal" src="/assets/pals/mammorest/home-hero.png" alt="森猛犸" />
+            <img className="hero-pal" src="/assets/pals/mammorest/home-hero-v2.png" alt="森猛犸" />
             <div className="hero-island" />
             {profile.homeStorySeen && (
               <aside className="home-story-card" aria-label="当前冒险日志">
@@ -557,8 +567,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <button onClick={resetPlayerData}>一键清空玩家数据</button>
             <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
             <button onClick={() => applyDevProfile({ completedSceneIds: scenes.map((scene) => scene.id) })}>一键解锁全地图</button>
-            <button onClick={() => applyDevProfile({ coins: 9999 })}>获得 9999 金币</button>
+            <button onClick={() => applyDevProfile({ coins: 99_999_999 })}>金币设为 99999999</button>
             <button onClick={() => applyDevProfile({ upgrades: Object.fromEntries(upgrades.map((upgrade) => [upgrade.id, upgrade.maxLevel])) as typeof profile.upgrades })}>一键解锁全技能</button>
+            <button
+              aria-pressed={profile.settings.showSpawnPool}
+              onClick={() => updateSetting("showSpawnPool", !profile.settings.showSpawnPool)}
+            >{profile.settings.showSpawnPool ? "隐藏" : "显示"}本局帕鲁生成概率</button>
           </div>
         </section>
       )}
@@ -576,14 +590,16 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             />
 
             <header className="game-top-hud">
-              <div className="game-coin"><UiIcon name="coin" /><strong>{profile.coins}</strong></div>
+              <div className="game-coin" title={`${profile.coins} 金币`}><UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong></div>
               <div className={`game-order game-order--${orderTransition}`} key={orders[0]?.id ?? orderTransition}>
                 <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} size="small" /> : <i />}</span>
-                <span><small>订单交付区 · {ordersCompletedThisRun}/{targetOrders}</small><strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : "刷新中")}</strong></span>
+                <span><small>订单 {ordersCompletedThisRun}/{targetOrders}</small><strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : "刷新中")}</strong></span>
                 {orders[0] && <b><UiIcon name="order-complete" />+{orders[0].reward}</b>}
               </div>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
             </header>
+
+            <div className="delivery-zone-label">订单交付区</div>
 
             {combo > 1 && <div className="combo-badge">{combo} COMBO</div>}
 
@@ -619,8 +635,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
               <div className="launcher-core">
                 <UiIcon name="launcher" />
-                {nextPal && <PalPortrait tier={nextPal} size="medium" />}
-                <i className="launcher-recovery-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} />
+                {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} size="medium" /><i className="launcher-recovery-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} /></span>}
                 <span className="launcher-cooldown" style={{ opacity: throwCooldown > 0 ? 1 : 0 }}>冷却 {throwCooldown.toFixed(1)}s</span>
                 <button className="launcher-reroll" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"} aria-label={`切换下一个弹射目标，消耗 ${rerollCost(profile)} 金币`}>
                   <UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small>
@@ -648,6 +663,15 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <div className="debug-heading"><span>DIAGNOSTICS</span><b>{debug.fps} FPS</b></div>
                 <p>{debug.activeBodies} BODIES · {debug.drawCalls} DRAWS · {debug.physicsMs}ms</p>
                 <p>{debug.layoutId} · {debug.routeId}</p>
+              </aside>
+            )}
+
+            {import.meta.env.DEV && profile.settings.showSpawnPool && (
+              <aside className="spawn-pool-panel" aria-label="本局可生成帕鲁及概率">
+                <strong>本局生成池</strong>
+                <ol>{spawnPool.map(({ tier, probability }) => (
+                  <li key={tier.palId}><PalPortrait tier={tier} size="small" /><span>T{tier.tier} {tier.displayName}</span><b>{probability.toFixed(probability % 1 === 0 ? 0 : 1)}%</b></li>
+                ))}</ol>
               </aside>
             )}
 

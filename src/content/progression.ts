@@ -143,12 +143,13 @@ export function shakeCooldownTicks(profile: Profile) {
 }
 
 export function magnetDetectionRange(profile: Profile) {
-  return [240, 360, 520, 720, 960, 1400][profile.upgrades["magnet-coil"]] ?? 240;
+  return [balanceConfig.routeCurves.renderDiameters[0], 96, 180, 360, 720, 1400][profile.upgrades["magnet-coil"]]
+    ?? balanceConfig.routeCurves.renderDiameters[0];
 }
 
 export function shakeForceRange(profile: Profile) {
-  const max = [0.03, 0.045, 0.06, 0.075, 0.09, 0.12][profile.upgrades["shake-amplifier"]] ?? 0.03;
-  return { min: max * 0.6, max };
+  const max = [0.05, 0.075, 0.1, 0.13, 0.17, 0.22][profile.upgrades["shake-amplifier"]] ?? 0.05;
+  return { min: Number((max * 0.65).toFixed(4)), max };
 }
 
 export function launcherCooldownTicks(profile: Profile) {
@@ -172,11 +173,9 @@ export function upgradeEffectDescription(upgradeId: UpgradeId, level: number) {
     case "signal-lens":
       return `重抽消耗 ${rerollCost(profile)} 金币`;
     case "magnet-coil":
-      return `检测半径 ${magnetDetectionRange(profile)} px`;
-    case "shake-amplifier": {
-      const force = shakeForceRange(profile);
-      return `震荡外力 ${force.min.toFixed(3)}–${force.max.toFixed(3)}`;
-    }
+      return ["一阶帕鲁大小", "邻近范围", "小范围", "中等范围", "大范围", "全场覆盖"][level] ?? "一阶帕鲁大小";
+    case "shake-amplifier":
+      return ["轻微震荡", "小幅度震荡", "中幅度震荡", "大幅度震荡", "强力震荡", "剧烈震荡"][level] ?? "轻微震荡";
     case "launcher-cooler":
       return `发射冷却 ${(launcherCooldownTicks(profile) / 60).toFixed(1)} 秒`;
   }

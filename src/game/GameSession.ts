@@ -38,7 +38,7 @@ import { pointerToWorldPoint } from "./input";
 import { PalVisualPool, type PalVisualMesh } from "./palVisualPool";
 import type { FeedbackPort, GameEventSink, RunRepository } from "./ports";
 import { stabilizeDynamicBody } from "./physicsStability";
-import { chooseSpawnTier, isMergeContactEligible, orderReward, orderTierForIndex, xorshift32 } from "./rules";
+import { chooseSpawnTier, isMergeContactEligible, launchSpeedForDistance, orderReward, orderTierForIndex, xorshift32 } from "./rules";
 import { RenderRecoveryState } from "./renderRecovery";
 import { disposeSceneGraphResources, disposeTextureResources } from "./renderResources";
 import { RunPhaseState } from "./runPhase";
@@ -56,6 +56,7 @@ interface PalEntity {
   mergeLockUntilTick: number;
   launchedMergeUntilTick: number;
   rewardMultiplier: number;
+  deliveryOrigin?: { x: number; y: number };
 }
 
 interface BallEntity {
@@ -680,7 +681,7 @@ export class GameSession {
       return;
     }
     const distance = Vector.magnitude(direction);
-    const speed = 18 + clamp(distance / 500, 0, 1) * 16;
+    const speed = launchSpeedForDistance(distance);
     const unit = Vector.normalise(direction);
     this.enqueueCommand({ type: "throw", velocityX: unit.x * speed, velocityY: unit.y * speed });
   };
@@ -810,6 +811,12 @@ export class GameSession {
     this.processMerges();
     this.processDelivery();
     this.processDeliveryAnimations();
+    if (
+      this.orders.length === 0
+      && this.ordersCompletedThisRun < this.sceneDefinition.campaign.targetOrders
+      && this.orderCompletionUntilTick > 0
+      && this.tick >= this.orderCompletionUntilTick
+    ) this.fillOrderSlots();
 
     this.comboTicks = Math.max(0, this.comboTicks - 1);
     if (this.comboTicks === 0) this.combo = 0;
@@ -1076,7 +1083,6 @@ export class GameSession {
       this.orders.splice(orderIndex, 1);
       if (this.ordersCompletedThisRun >= this.sceneDefinition.campaign.targetOrders) this.completeRun();
       else {
-        this.fillOrderSlots();
         this.orderCompletionUntilTick = this.tick + 18;
         this.orderRefreshAnimationUntilTick = this.tick + 36;
         this.persistRun();
@@ -1087,6 +1093,7 @@ export class GameSession {
 
   private beginDeliveryAnimation(entity: PalEntity) {
     entity.state = "delivering";
+    entity.deliveryOrigin = { x: entity.body.position.x, y: entity.body.position.y };
     this.bodyToEntity.delete(entity.body.id);
     this.sensorTracker.unregisterEntity(entity.body, entity.id);
     Composite.remove(this.engine.world, entity.body);
@@ -1355,7 +1362,13 @@ export class GameSession {
       if (entity.state === "delivering") {
         const remaining = Math.max(0, (this.deliveryRemovalTicks.get(entity.id) ?? this.tick) - this.tick);
         const progress = 1 - remaining / 24;
-        entity.view.scale.setScalar(Math.max(0.02, 1 - progress));
+        const eased = 1 - (1 - progress) ** 3;
+        const origin = entity.deliveryOrigin ?? entity.body.position;
+        const target = this.toScene(this.deliveryZone.geometry.x, 14);
+        const start = this.toScene(origin.x, origin.y);
+        entity.view.position.x = start.x + (target.x - start.x) * eased;
+        entity.view.position.y = start.y + (target.y - start.y) * eased;
+        entity.view.scale.setScalar(Math.max(0.08, 1 - eased * 0.82));
         entity.view.rotation.z += progress * Math.PI * 1.5;
       }
     }

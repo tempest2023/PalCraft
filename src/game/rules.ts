@@ -29,6 +29,23 @@ export function spawnWeightsForHighestTier(highestTier: number): readonly number
   return [80, 20];
 }
 
+export function launchSpeedForDistance(distance: number) {
+  const normalizedDistance = Math.max(0, Math.min(1, distance / 500));
+  return 32 + normalizedDistance * 28;
+}
+
+export function formatCompactCoins(value: number) {
+  const safeValue = Math.max(0, Math.floor(value));
+  const compact = (divisor: number, suffix: string) => {
+    const scaled = safeValue / divisor;
+    const text = scaled.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
+    return `${text} ${suffix}`;
+  };
+  if (safeValue >= 1_000_000) return compact(1_000_000, "M");
+  if (safeValue >= 1_000) return compact(1_000, "K");
+  return String(safeValue);
+}
+
 export function chooseSpawnTier(tiers: readonly PalTier[], roll: number, highestTier = 3) {
   const weights = spawnWeightsForHighestTier(highestTier);
   const spawnable = tiers.slice(0, weights.length).map((tier, index) => ({ tier, weight: weights[index] ?? 0 }));
