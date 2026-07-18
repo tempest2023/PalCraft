@@ -8,6 +8,7 @@ import {
   sceneUnlockProgress,
   shakeCooldownTicks,
   upgradeCost,
+  upgradeEffectDescription,
   upgrades,
 } from "./content/progression";
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
@@ -74,10 +75,10 @@ const UI_ASSET_ROOT = "/assets/ui/generated";
 
 const palDexNumbers: Readonly<Record<string, string>> = {
   lamball: "001", cattiva: "002", chikipi: "003", lifmunk: "004", fuack: "005",
-  celaray: "007", teafant: "011", gumoss: "012", pengullet: "017", daedream: "022",
-  galeclaw: "049", nitewing: "051", tombat: "052", surfent: "075", dinossom: "084",
-  beakon: "096", menasting: "099", chillette: "103", ragnahawk: "104", jormuntide: "121",
-  astegon: "158", frostallion: "200", jetragon: "202", azurobe: "041",
+  celaray: "075", teafant: "011", gumoss: "012", pengullet: "017", daedream: "022",
+  galeclaw: "049", nitewing: "051", tombat: "052", surfent: "121", dinossom: "084",
+  beakon: "096", menasting: "099", chillette: "103", ragnahawk: "104", jormuntide: "108B",
+  astegon: "158", frostallion: "200", jetragon: "202", azurobe: "041", moonqueen: "190",
 };
 
 function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
@@ -103,7 +104,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const [sessionEpoch, setSessionEpoch] = useState(0);
   const [screen, setScreen] = useState<AppScreen>("home");
   const [routePanelOpen, setRoutePanelOpen] = useState(false);
-  const [storyOpen, setStoryOpen] = useState(true);
+  const [storyOpen, setStoryOpen] = useState(() => !useGameStore.getState().profile.homeStorySeen);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const startRequested = useRef(false);
   const phase = useGameStore((state) => state.phase);
@@ -116,6 +117,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const magnetCooldown = useGameStore((state) => state.magnetCooldown);
   const shakeCooldown = useGameStore((state) => state.shakeCooldown);
   const throwCooldown = useGameStore((state) => state.throwCooldown);
+  const throwCooldownTotal = useGameStore((state) => state.throwCooldownTotal);
+  const orderTransition = useGameStore((state) => state.orderTransition);
   const ordersCompletedThisRun = useGameStore((state) => state.ordersCompletedThisRun);
   const targetOrders = useGameStore((state) => state.targetOrders);
   const completionSummary = useGameStore((state) => state.completionSummary);
@@ -148,10 +151,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const newlyUnlockedScenes = phase === "completed"
     ? mainlineScenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked && !unlockedScenesAtStart.current.has(scene.id))
     : [];
-
-  useEffect(() => {
-    if (screen === "home") setStoryOpen(true);
-  }, [screen]);
 
   useEffect(() => {
     if (screen !== "game") return;
@@ -217,6 +216,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   };
 
   const returnToAtlas = () => {
+    sessionRef.current?.saveProgress();
     startRequested.current = false;
     setPhase("intro");
     setSessionEpoch((value) => value + 1);
@@ -225,6 +225,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   };
 
   const returnHome = () => {
+    sessionRef.current?.saveProgress();
     startRequested.current = false;
     setPhase("intro");
     setSessionEpoch((value) => value + 1);
@@ -254,6 +255,11 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     applyProfile({ ...profile, tutorial: { ...profile.tutorial, dismissed: true } });
   };
 
+  const dismissStory = () => {
+    setStoryOpen(false);
+    if (!profile.homeStorySeen) applyProfile({ ...profile, homeStorySeen: true });
+  };
+
   const restartTutorial = () => {
     applyProfile({
       ...profile,
@@ -275,12 +281,15 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     const route = selectRuntimeRoute(grasslandScene, routes, resetProfile, seed);
     setSelection({ sceneId: grasslandScene.id, routeId: route.id, seed });
     setSessionEpoch((value) => value + 1);
+    setStoryOpen(true);
     setScreen("home");
   };
 
   const applyDevProfile = (patch: Partial<typeof profile>) => applyProfile({ ...profile, ...patch });
 
   const heroPal = currentRoute.tiers[currentRoute.tiers.length - 1];
+  const activeRun = reconcileRunSave(loadRunSave(), runtimeContent);
+  const continuesCurrentRun = Boolean(activeRun && activeRun.sceneId === currentScene.id && activeRun.routeId === currentRoute.id);
   const magnetCooldownTotal = Math.max(1, Math.ceil(magnetCooldownTicks(profile) / 60));
   const shakeCooldownTotal = Math.max(1, Math.ceil(shakeCooldownTicks(profile) / 60));
   const tutorialHint = !profile.tutorial.thrown
@@ -312,8 +321,14 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <h1 id="game-title">合成<br /><em>空涡龙</em></h1>
               <p>与捣蛋猫并肩远征，探索十片帕鲁生态。</p>
             </div>
-            <img className="hero-pal" src={`/assets/pals/${heroPal.palId}/portrait.png`} alt={heroPal.displayName} />
+            <img className="hero-pal" src="/assets/pals/mammorest/home-hero.png" alt="森猛犸" />
             <div className="hero-island" />
+            {profile.homeStorySeen && (
+              <aside className="home-story-card" aria-label="当前冒险日志">
+                <span>冒险日志</span><strong>{currentScene.displayName}</strong>
+                <p>{profile.completedSceneIds.includes(currentScene.id) ? currentScene.campaign.victoryStory : currentScene.campaign.story}</p>
+              </aside>
+            )}
           </div>
 
           <div className="home-actions">
@@ -329,9 +344,9 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             </nav>
             {import.meta.env.DEV && <button className="dev-entry" onClick={() => setScreen("dev")}>DEV</button>}
           </div>
-          {storyOpen && (
+          {storyOpen && !profile.homeStorySeen && (
             <div className="story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-title">
-              <div><img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" /><span>训练师冒险日志</span><h2 id="story-title">{currentScene.displayName}</h2><p>{profile.completedSceneIds.includes(currentScene.id) ? currentScene.campaign.victoryStory : currentScene.campaign.story}</p><button className="primary-action" onClick={() => setStoryOpen(false)}>继续冒险</button></div>
+              <div><img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" /><span>训练师冒险日志</span><h2 id="story-title">{currentScene.displayName}</h2><p>{currentScene.campaign.story}</p><button className="primary-action" onClick={dismissStory}>继续冒险</button></div>
             </div>
           )}
         </section>
@@ -375,8 +390,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             })}
           </div>
 
-          {!tutorialComplete(profile) && <div className="map-tutorial-hint">选择“风起之岛”，点击开始合成，完成第一次合成。</div>}
-          <button className="sticky-launch" onClick={start}><span>进入 {currentScene.displayName}</span><b><UiIcon name="start-merge" />开始合成</b></button>
+          <button className="sticky-launch" onClick={start}><span>{continuesCurrentRun ? "恢复" : "进入"} {currentScene.displayName}</span><b><UiIcon name="start-merge" />{continuesCurrentRun ? "继续游戏" : "开始合成"}</b></button>
         </section>
       )}
 
@@ -398,6 +412,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               const level = profile.upgrades[upgrade.id];
               const maxed = level >= upgrade.maxLevel;
               const cost = upgradeCost(upgrade, level);
+              const currentEffect = upgradeEffectDescription(upgrade.id, level);
+              const nextEffect = maxed ? null : upgradeEffectDescription(upgrade.id, level + 1);
               return (
                 <article className="upgrade-row" key={upgrade.id}>
                   <div className="upgrade-icon"><UiIcon name={{
@@ -410,6 +426,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   }[upgrade.id]} /></div>
                   <div>
                     <span>{upgrade.eyebrow}</span><h3>{upgrade.name}</h3><p>{upgrade.description}</p>
+                    <div className="upgrade-effects"><small>当前：{currentEffect}</small><small>{nextEffect ? `下一级：${nextEffect}` : "已达最高效果"}</small></div>
                     <div className="level-pips" aria-label={`${level} / ${upgrade.maxLevel} 级`}>
                       {Array.from({ length: upgrade.maxLevel }, (_, pip) => <i className={pip < level ? "is-filled" : ""} key={pip} />)}
                     </div>
@@ -560,9 +577,9 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             <header className="game-top-hud">
               <div className="game-coin"><UiIcon name="coin" /><strong>{profile.coins}</strong></div>
-              <div className="game-order">
-                {orders[0] ? <PalPortrait tier={orders[0].pal} size="small" /> : <i />}
-                <span><small>订单 {ordersCompletedThisRun}/{targetOrders}</small><strong>{orders[0]?.pal.displayName ?? "接收中"}</strong></span>
+              <div className={`game-order game-order--${orderTransition}`} key={orders[0]?.id ?? orderTransition}>
+                <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} size="small" /> : <i />}</span>
+                <span><small>订单交付区 · {ordersCompletedThisRun}/{targetOrders}</small><strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : "刷新中")}</strong></span>
                 {orders[0] && <b><UiIcon name="order-complete" />+{orders[0].reward}</b>}
               </div>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
@@ -603,6 +620,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <div className="launcher-core">
                 <UiIcon name="launcher" />
                 {nextPal && <PalPortrait tier={nextPal} size="medium" />}
+                <i className="launcher-recovery-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} />
                 <span className="launcher-cooldown" style={{ opacity: throwCooldown > 0 ? 1 : 0 }}>冷却 {throwCooldown.toFixed(1)}s</span>
                 <button className="launcher-reroll" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"} aria-label={`切换下一个弹射目标，消耗 ${rerollCost(profile)} 金币`}>
                   <UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small>
@@ -635,7 +653,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             {phase === "paused" && (
               <div className="game-overlay pause-overlay">
-                <div><span className="eyebrow">远征暂停</span><h2>{confirmRestart ? "确认重新挑战？" : currentScene.displayName}</h2><p>{confirmRestart ? "当前棋盘会被清空，但本局已经获得的金币会保留。" : "当前棋盘已经保存。"}</p>
+                <div><span className="eyebrow">远征暂停</span><h2>{confirmRestart ? "确认重新挑战？" : currentScene.displayName}</h2><p>{confirmRestart ? "当前棋盘会被清空，但本局已经获得的金币会保留。" : "当前棋盘已经保存。返回其他界面时，会保留游戏进度。"}</p>
                   {confirmRestart ? <>
                     <button className="primary-action" onClick={restart}>确认重来</button>
                     <button className="secondary-action" onClick={() => setConfirmRestart(false)}>取消</button>
@@ -662,7 +680,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <p>{currentScene.campaign.victoryStory}</p>
                 {newlyUnlockedScenes.length > 0 && <div className="field-access-unlocked"><span>新地图开放</span><strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong></div>}
                 <section className="run-summary" aria-label="本局总结">
-                  <div><span>完成订单</span><strong>{completionSummary.ordersCompleted}</strong></div><div><span>获得金币</span><strong>{completionSummary.coinsEarned}</strong></div>
+                  <div><UiIcon name="order-complete" /><span>完成订单</span><strong>{completionSummary.ordersCompleted}</strong></div><div><UiIcon name="coin" /><span>获得金币</span><strong>{completionSummary.coinsEarned}</strong></div>
                   <ul>{currentRoute.tiers.map((tier) => {
                     const count = completionSummary.mergeCounts[tier.palId] ?? 0;
                     return count > 0 ? <li key={tier.palId}><PalPortrait tier={tier} size="small" /><span>{tier.displayName}</span><b>×{count}</b></li> : null;

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "contentVersion": "content-0.7.0",
-  "generatedAt": "2026-07-18T05:44:09.521Z",
+  "generatedAt": "2026-07-18T07:02:02.249Z",
   "routes": [
     {
       "id": "wind-island-route",
@@ -387,17 +387,17 @@
     },
     {
       "id": "sakura-island-route",
-      "displayName": "樱火巡礼",
+      "displayName": "月樱巡礼",
       "difficulty": "hard",
       "difficultyScore": 1.2,
       "rewardMultiplier": 1.18,
       "sceneTags": [
         "nature",
         "summer",
-        "fire"
+        "dark"
       ],
       "tierCount": 7,
-      "terminalPalId": "ragnahawk",
+      "terminalPalId": "moonqueen",
       "palIds": [
         "chikipi",
         "lifmunk",
@@ -405,7 +405,7 @@
         "galeclaw",
         "nitewing",
         "dinossom",
-        "ragnahawk"
+        "moonqueen"
       ],
       "renderDiameters": [
         64,

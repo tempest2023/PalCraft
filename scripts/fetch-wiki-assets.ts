@@ -5,30 +5,33 @@ import { palCatalog } from "../src/content/palCatalog";
 import { SourcePalSnapshotSchema } from "../src/content/sourceSchemas";
 
 const wikiFilesBySpeciesId: Record<string, [icon: string, fallback: string]> = {
-  lamball: ["Lamball icon.png", "Lamball.png"],
-  cattiva: ["Cattiva icon.png", "Cattiva.png"],
-  pengullet: ["Pengullet icon.png", "Pengullet.png"],
-  chillette: ["Chillet icon.png", "Chillet.png"],
-  dinossom: ["Dinossom icon.png", "Dinossom.png"],
-  astegon: ["Astegon icon.png", "Astegon.png"],
-  jetragon: ["Jetragon icon.png", "Jetragon.png"],
-  chikipi: ["Chikipi icon.png", "Chikipi.png"],
-  galeclaw: ["Galeclaw icon.png", "Galeclaw.png"],
-  nitewing: ["Nitewing icon.png", "Nitewing.png"],
-  beakon: ["Beakon icon.png", "Beakon.png"],
-  ragnahawk: ["Ragnahawk icon.png", "Ragnahawk.png"],
-  frostallion: ["Frostallion icon.png", "Frostallion.png"],
-  fuack: ["Fuack icon.png", "Fuack.png"],
-  teafant: ["Teafant icon.png", "Teafant.png"],
-  celaray: ["Celaray icon.png", "Celaray.png"],
-  surfent: ["Surfent icon.png", "Surfent.png"],
-  azurobe: ["Azurobe icon.png", "Azurobe.png"],
-  jormuntide: ["Jormuntide icon.png", "Jormuntide.png"],
-  lifmunk: ["Lifmunk icon.png", "Lifmunk.png"],
-  gumoss: ["Gumoss icon.png", "Gumoss.png"],
-  daedream: ["Daedream icon.png", "Daedream.png"],
-  tombat: ["Tombat icon.png", "Tombat.png"],
-  menasting: ["Menasting icon.png", "Menasting.png"],
+  lamball: ["Lamball.png", "Lamball icon.png"],
+  cattiva: ["Cattiva.png", "Cattiva icon.png"],
+  pengullet: ["Pengullet.png", "Pengullet icon.png"],
+  chillette: ["Chillet.png", "Chillet icon.png"],
+  dinossom: ["Dinossom.png", "Dinossom icon.png"],
+  astegon: ["Astegon.png", "Astegon icon.png"],
+  jetragon: ["Jetragon.png", "Jetragon icon.png"],
+  chikipi: ["Chikipi.png", "Chikipi icon.png"],
+  galeclaw: ["Galeclaw.png", "Galeclaw icon.png"],
+  nitewing: ["Nitewing.png", "Nitewing icon.png"],
+  beakon: ["Beakon.png", "Beakon icon.png"],
+  ragnahawk: ["Ragnahawk.png", "Ragnahawk icon.png"],
+  frostallion: ["Frostallion.png", "Frostallion icon.png"],
+  fuack: ["Fuack.png", "Fuack icon.png"],
+  teafant: ["Teafant.png", "Teafant icon.png"],
+  celaray: ["Surfent.png", "Surfent icon.png"],
+  surfent: ["Jormuntide.png", "Jormuntide icon.png"],
+  azurobe: ["Azurobe.png", "Azurobe icon.png"],
+  jormuntide: ["Broncherry Aqua.png", "Broncherry Aqua icon.png"],
+  lifmunk: ["Lifmunk.png", "Lifmunk icon.png"],
+  gumoss: ["Gumoss.png", "Gumoss icon.png"],
+  daedream: ["Daedream.png", "Daedream icon.png"],
+  tombat: ["Tombat.png", "Tombat icon.png"],
+  menasting: ["Menasting.png", "Menasting icon.png"],
+  mammorest: ["Mammorest.png", "Mammorest icon.png"],
+  moonqueen: ["Selyne.png", "Selyne icon.png"],
+  xenolord: ["Xenolord.png", "Xenolord icon.png"],
 };
 
 interface WikiImageInfo {
@@ -53,20 +56,22 @@ const fileCandidates = Object.entries(wikiFilesBySpeciesId).flatMap(([speciesId,
   filenames.map((filename, priority) => ({ speciesId, title: `File:${filename}`, priority })),
 );
 const candidateByTitle = new Map(fileCandidates.map((candidate) => [candidate.title, candidate]));
-const apiUrl = new URL("https://palworld.wiki.gg/api.php");
-apiUrl.search = new URLSearchParams({
-  action: "query",
-  titles: fileCandidates.map((candidate) => candidate.title).join("|"),
-  prop: "imageinfo",
-  iiprop: "url|sha1|size|timestamp",
-  format: "json",
-  formatversion: "2",
-}).toString();
-
-const response = await fetch(apiUrl, { headers: { "User-Agent": "PalCraft-Asset-Importer/1.0" } });
-if (!response.ok) throw new Error(`Palworld Wiki API returned ${response.status}`);
-const payload = await response.json() as { query?: { pages?: WikiPage[] } };
-const pages = payload.query?.pages ?? [];
+const pages: WikiPage[] = [];
+for (let start = 0; start < fileCandidates.length; start += 40) {
+  const apiUrl = new URL("https://palworld.wiki.gg/api.php");
+  apiUrl.search = new URLSearchParams({
+    action: "query",
+    titles: fileCandidates.slice(start, start + 40).map((candidate) => candidate.title).join("|"),
+    prop: "imageinfo",
+    iiprop: "url|sha1|size|timestamp",
+    format: "json",
+    formatversion: "2",
+  }).toString();
+  const response = await fetch(apiUrl, { headers: { "User-Agent": "PalCraft-Asset-Importer/1.0" } });
+  if (!response.ok) throw new Error(`Palworld Wiki API returned ${response.status}`);
+  const payload = await response.json() as { query?: { pages?: WikiPage[] } };
+  pages.push(...(payload.query?.pages ?? []));
+}
 const selectedPages = new Map<string, { page: WikiPage; priority: number }>();
 for (const page of pages) {
   const candidate = candidateByTitle.get(page.title);

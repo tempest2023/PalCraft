@@ -62,9 +62,9 @@ export const silverSnowRoute = fixedRoute(
   ["pengullet", "teafant", "chillette", "galeclaw", "nitewing", "beakon", "frostallion"],
 );
 export const sakuraIslandRoute = fixedRoute(
-  "sakura-island-route", "樱火巡礼", "追随花瓣与暖风越过岛屿，让燧火鸟点燃通往天坠之地的航标。",
-  ["nature", "summer", "fire"], "hard",
-  ["chikipi", "lifmunk", "cattiva", "galeclaw", "nitewing", "dinossom", "ragnahawk"],
+  "sakura-island-route", "月樱巡礼", "追随花瓣与暖风越过岛屿，最终在月色中与辉月伊会合。",
+  ["nature", "summer", "dark"], "hard",
+  ["chikipi", "lifmunk", "cattiva", "galeclaw", "nitewing", "dinossom", "moonqueen"],
 );
 export const fallenRealmRoute = fixedRoute(
   "fallen-realm-route", "天坠回响", "调查破碎晶簇中的远古脉冲，直面重新苏醒的魔渊龙。",
@@ -201,8 +201,8 @@ export const snowScene = makeScene({
 export const sakurajimaScene = makeScene({
   id: "sakura-island", displayName: "樱花岛", subtitle: "花霞群岛 · 主线 07", description: "日照区会提高区域内的订单收益。",
   route: sakuraIslandRoute, order: 7, targetOrders: 17, sphereAsset: "ultimate", layoutKey: "sunlit-island",
-  story: "岛上的花期被燧火鸟困在同一天。你与捣蛋猫追随花瓣，寻找通往天空裂隙的航标。",
-  victoryStory: "燧火鸟点燃花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
+  story: "岛上的花期被异常月光困在同一天。你与捣蛋猫追随花瓣，寻找辉月伊与通往天空裂隙的航标。",
+  victoryStory: "辉月伊用月光点亮花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
   modifier: { type: "reward-zone", zoneId: "sun-blessing", label: "樱光祝福", strength: 1.15 },
   palette: { sky: "#f2d4dd", ground: "#8fbb72", boundary: "#4f5860", accent: "#ef9fb4" },
 });

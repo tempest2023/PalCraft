@@ -17,7 +17,7 @@ import {
   upgrades,
   skillDefinitions,
 } from "../content/progression";
-import { chooseSpawnTier, getNextTier, isMergeContactEligible, orderReward, orderTierForIndex, xorshift32 } from "./rules";
+import { chooseSpawnTier, getNextTier, isMergeContactEligible, orderReward, orderTierForIndex, spawnWeightsForHighestTier, xorshift32 } from "./rules";
 import { balanceConfig } from "../content/balanceConfig";
 import { defaultProfile, migrateProfile, recordTutorialEvent, tutorialComplete } from "../persistence/profile";
 import { migrateRunSave, RunSaveSchema } from "../persistence/runSave";
@@ -60,6 +60,7 @@ describe("PalCraft content", () => {
     }
     expect(routes[8].tiers[routes[8].tiers.length - 1]?.displayName).toBe("空涡龙");
     expect(routes[9].tiers[routes[9].tiers.length - 1]?.displayName).toBe("枯星龙");
+    expect(routes[6].tiers[routes[6].tiers.length - 1]?.displayName).toBe("辉月伊");
   });
 
   it("resolves every scene route reference and recommended route", () => {
@@ -77,10 +78,16 @@ describe("game rules", () => {
     expect(getNextTier(dragonRoute.tiers, 7)).toBeUndefined();
   });
 
-  it("uses the configured spawn weights", () => {
+  it("updates the launch pool as higher tiers are discovered", () => {
+    expect(spawnWeightsForHighestTier(1)).toEqual([80, 20]);
+    expect(spawnWeightsForHighestTier(4)).toEqual([60, 39, 1]);
+    expect(spawnWeightsForHighestTier(5)).toEqual([40, 30, 29, 1]);
+    expect(spawnWeightsForHighestTier(6)).toEqual([20, 40, 30, 9, 1]);
+    expect(spawnWeightsForHighestTier(7)).toEqual([10, 30, 35, 19, 5, 1]);
+    expect(spawnWeightsForHighestTier(9)).toEqual([10, 30, 35, 19, 5, 1]);
     expect(chooseSpawnTier(dragonRoute.tiers, 0).tier).toBe(1);
-    expect(chooseSpawnTier(dragonRoute.tiers, 0.7).tier).toBe(2);
-    expect(chooseSpawnTier(dragonRoute.tiers, 0.99).tier).toBe(3);
+    expect(chooseSpawnTier(dragonRoute.tiers, 0.8).tier).toBe(2);
+    expect(chooseSpawnTier(dragonRoute.tiers, 0.999, 4).tier).toBe(3);
   });
 
   it("calculates a stable order reward", () => {
@@ -237,8 +244,8 @@ describe("game rules", () => {
     expect(orderRewardMultiplier(upgraded)).toBeCloseTo(1.3);
     expect(rerollCost(upgraded)).toBe(16);
     expect(magnetCooldownTicks(upgraded)).toBe(552);
-    expect(launcherCooldownTicks(upgraded)).toBe(110);
-    expect(shakeForceRange(upgraded)).toEqual({ min: 0, max: 0.03 });
+    expect(launcherCooldownTicks(upgraded)).toBe(38);
+    expect(shakeForceRange(upgraded)).toEqual({ min: 0.036, max: 0.06 });
     expect(upgradeCost(upgrades[0], 0)).toBe(320);
     expect(skillDefinitions.map((skill) => skill.id)).toEqual(["magnet", "shake", "reroll"]);
   });

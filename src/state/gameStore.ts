@@ -16,6 +16,8 @@ export interface OrderView {
   reward: number;
 }
 
+export type OrderTransitionView = "idle" | "completing" | "refreshing";
+
 export interface DebugMetricsView {
   fps: number;
   tick: number;
@@ -47,6 +49,7 @@ interface GameViewState {
   shakeCooldown: number;
   throwCooldown: number;
   throwCooldownTotal: number;
+  orderTransition: OrderTransitionView;
   ordersCompletedThisRun: number;
   targetOrders: number;
   completionSummary: CompletionSummaryView;
@@ -71,7 +74,8 @@ export const useGameStore = create<GameViewState>((set) => ({
   magnetCooldown: 0,
   shakeCooldown: 0,
   throwCooldown: 0,
-  throwCooldownTotal: 3,
+  throwCooldownTotal: 1,
+  orderTransition: "idle",
   ordersCompletedThisRun: 0,
   targetOrders: 15,
   completionSummary: { mergeCounts: {}, ordersCompleted: 0, coinsEarned: 0 },

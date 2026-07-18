@@ -1,4 +1,4 @@
-import type { Profile, UpgradeId } from "../persistence/profile";
+import { defaultProfile, type Profile, type UpgradeId } from "../persistence/profile";
 import type { SceneDefinition } from "./schemas";
 import { z } from "zod";
 import { balanceConfig } from "./balanceConfig";
@@ -143,16 +143,43 @@ export function shakeCooldownTicks(profile: Profile) {
 }
 
 export function magnetDetectionRange(profile: Profile) {
-  return [82, 130, 220, 360, 680, 1400][profile.upgrades["magnet-coil"]] ?? 82;
+  return [240, 360, 520, 720, 960, 1400][profile.upgrades["magnet-coil"]] ?? 240;
 }
 
 export function shakeForceRange(profile: Profile) {
-  const max = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06][profile.upgrades["shake-amplifier"]] ?? 0.01;
-  return { min: 0, max };
+  const max = [0.03, 0.045, 0.06, 0.075, 0.09, 0.12][profile.upgrades["shake-amplifier"]] ?? 0.03;
+  return { min: max * 0.6, max };
 }
 
 export function launcherCooldownTicks(profile: Profile) {
-  return Math.max(6, 180 - profile.upgrades["launcher-cooler"] * 35);
+  return [60, 49, 38, 28, 17, 6][profile.upgrades["launcher-cooler"]] ?? 60;
+}
+
+function profileAtLevel(upgradeId: UpgradeId, level: number): Profile {
+  return {
+    ...structuredClone(defaultProfile),
+    upgrades: { ...defaultProfile.upgrades, [upgradeId]: level },
+  };
+}
+
+export function upgradeEffectDescription(upgradeId: UpgradeId, level: number) {
+  const profile = profileAtLevel(upgradeId, level);
+  switch (upgradeId) {
+    case "field-capacitor":
+      return `磁吸 ${magnetCooldownTicks(profile) / 60} 秒 · 震荡 ${shakeCooldownTicks(profile) / 60} 秒`;
+    case "trade-ledger":
+      return `订单金币 +${Math.round((orderRewardMultiplier(profile) - 1) * 100)}%`;
+    case "signal-lens":
+      return `重抽消耗 ${rerollCost(profile)} 金币`;
+    case "magnet-coil":
+      return `检测半径 ${magnetDetectionRange(profile)} px`;
+    case "shake-amplifier": {
+      const force = shakeForceRange(profile);
+      return `震荡外力 ${force.min.toFixed(3)}–${force.max.toFixed(3)}`;
+    }
+    case "launcher-cooler":
+      return `发射冷却 ${(launcherCooldownTicks(profile) / 60).toFixed(1)} 秒`;
+  }
 }
 
 export interface SceneUnlockProgress {

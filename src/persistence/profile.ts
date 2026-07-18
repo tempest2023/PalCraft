@@ -49,6 +49,7 @@ export const ProfileSchema = z.object({
   recentRouteIds: z.array(z.string()).max(4),
   routeBestTiers: z.record(z.string(), z.number().int().min(1)),
   discoveredPalIds: z.array(z.string()),
+  homeStorySeen: z.boolean().default(false),
   upgrades: UpgradeLevelsSchema,
   tutorial: TutorialProgressSchema,
   settings: PlayerSettingsSchema,
@@ -82,6 +83,7 @@ export const defaultProfile: Profile = {
   recentRouteIds: [],
   routeBestTiers: {},
   discoveredPalIds: [],
+  homeStorySeen: false,
   upgrades: {
     "field-capacitor": 0,
     "trade-ledger": 0,

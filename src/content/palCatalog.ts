@@ -30,6 +30,7 @@ export const palCatalog: readonly PalAuthoring[] = [
   pal({ id: "tombat", displayName: "猫蝠怪", epithet: "暗夜巡游", color: "#5c6d92", accent: "#353655", tags: ["dark", "flying", "ancient"], gameplay: { sizeScore: 0.53, massClass: "normal", shapeClass: "wide", rarity: 3 } }),
   pal({ id: "menasting", displayName: "冥铠蝎", epithet: "黑甲遗民", color: "#4d5962", accent: "#b85e64", tags: ["dark", "ground", "electric", "ancient"], gameplay: { sizeScore: 0.74, massClass: "heavy", shapeClass: "wide", rarity: 4 } }),
   pal({ id: "mammorest", displayName: "森猛犸", epithet: "草原的古老守望者", color: "#66894f", accent: "#d5c568", tags: ["nature", "ground", "boss"], gameplay: { sizeScore: 0.94, massClass: "heavy", shapeClass: "wide", rarity: 5 } }),
+  pal({ id: "moonqueen", displayName: "辉月伊", epithet: "悬于夜空的明月", color: "#697091", accent: "#d7c7eb", tags: ["dark", "neutral", "legendary", "summer"], gameplay: { sizeScore: 0.94, massClass: "heavy", shapeClass: "tall", rarity: 5 } }),
   pal({ id: "xenolord", displayName: "枯星龙", epithet: "终星的灾厄", color: "#77748d", accent: "#d367b5", tags: ["dark", "dragon", "legendary", "endgame"], gameplay: { sizeScore: 1, massClass: "heavy", shapeClass: "wide", rarity: 5 } }),
 ] as const;
 

@@ -21,15 +21,24 @@ export function isMergeContactEligible(relativeSpeed: number, contactTicks: numb
     || contactTicks >= sustainedContactTicks;
 }
 
-export function chooseSpawnTier(tiers: readonly PalTier[], roll: number) {
-  const spawnable = tiers.filter((tier) => tier.spawnWeight > 0);
-  const total = spawnable.reduce((sum, tier) => sum + tier.spawnWeight, 0);
+export function spawnWeightsForHighestTier(highestTier: number): readonly number[] {
+  if (highestTier >= 7) return [10, 30, 35, 19, 5, 1];
+  if (highestTier === 6) return [20, 40, 30, 9, 1];
+  if (highestTier === 5) return [40, 30, 29, 1];
+  if (highestTier === 4) return [60, 39, 1];
+  return [80, 20];
+}
+
+export function chooseSpawnTier(tiers: readonly PalTier[], roll: number, highestTier = 3) {
+  const weights = spawnWeightsForHighestTier(highestTier);
+  const spawnable = tiers.slice(0, weights.length).map((tier, index) => ({ tier, weight: weights[index] ?? 0 }));
+  const total = spawnable.reduce((sum, entry) => sum + entry.weight, 0);
   let cursor = Math.max(0, Math.min(0.999999, roll)) * total;
-  for (const tier of spawnable) {
-    cursor -= tier.spawnWeight;
-    if (cursor < 0) return tier;
+  for (const entry of spawnable) {
+    cursor -= entry.weight;
+    if (cursor < 0) return entry.tier;
   }
-  return spawnable[0];
+  return spawnable[0]?.tier ?? tiers[0];
 }
 
 export function xorshift32(seed: number) {

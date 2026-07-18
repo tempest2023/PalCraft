@@ -764,12 +764,12 @@
     },
     {
       "id": "sakura-island-route",
-      "displayName": "樱火巡礼",
-      "description": "追随花瓣与暖风越过岛屿，让燧火鸟点燃通往天坠之地的航标。",
+      "displayName": "月樱巡礼",
+      "description": "追随花瓣与暖风越过岛屿，最终在月色中与辉月伊会合。",
       "sceneTags": [
         "nature",
         "summer",
-        "fire"
+        "dark"
       ],
       "difficulty": "hard",
       "difficultyScore": 1.2,
@@ -873,11 +873,11 @@
         },
         {
           "tier": 7,
-          "palId": "ragnahawk",
-          "displayName": "燧火鸟",
-          "epithet": "赤焰远翼",
-          "color": "#d97957",
-          "accent": "#663c47",
+          "palId": "moonqueen",
+          "displayName": "辉月伊",
+          "epithet": "悬于夜空的明月",
+          "color": "#697091",
+          "accent": "#d7c7eb",
           "renderDiameter": 188,
           "collisionRadius": 81,
           "density": 0.0044352,
@@ -885,7 +885,7 @@
           "restitution": 0.16999999999999996,
           "spawnWeight": 0,
           "deliveryValue": 888,
-          "rarity": 4
+          "rarity": 5
         }
       ]
     },
@@ -2681,7 +2681,7 @@
       "biomeTags": [
         "nature",
         "summer",
-        "fire"
+        "dark"
       ],
       "unlock": {
         "minCompletedRoutes": 6,
@@ -2696,8 +2696,8 @@
         "order": 7,
         "sphereAsset": "ultimate",
         "targetOrders": 17,
-        "story": "岛上的花期被燧火鸟困在同一天。你与捣蛋猫追随花瓣，寻找通往天空裂隙的航标。",
-        "victoryStory": "燧火鸟点燃花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
+        "story": "岛上的花期被异常月光困在同一天。你与捣蛋猫追随花瓣，寻找辉月伊与通往天空裂隙的航标。",
+        "victoryStory": "辉月伊用月光点亮花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
         "available": true
       },
       "palette": {
@@ -4521,5 +4521,5 @@
       }
     }
   ],
-  "contentHash": "72a73de2e58ee2792e0f0807d0fcc998c2c47da6d13bf8aa8c2b256539fc59ff"
+  "contentHash": "6ddaf381cfbed90e135e8ebeb0f2b309790d2b35894415b9129464eee9b0307a"
 }
