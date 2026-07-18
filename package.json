@@ -21,7 +21,7 @@
     "models:stage-fmodel": "bun scripts/stage-fmodel-assets.ts",
     "models:render": "bun scripts/render-model-portraits.ts",
     "preview": "bunx --bun vite preview",
-    "tauri": "tauri"
+    "tauri": "bun node_modules/@tauri-apps/cli/tauri.js"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

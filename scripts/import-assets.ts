@@ -27,6 +27,22 @@ async function hashFiles(paths: string[]) {
   return hash.digest("hex");
 }
 
+async function copyTextureAsset(source: string, target: string) {
+  if (extname(source).toLowerCase() !== ".png") {
+    await copyFile(source, target);
+    return;
+  }
+
+  const sanitizer = Bun.spawn([
+    "python3",
+    "scripts/sanitize-png-alpha.py",
+    source,
+    target,
+  ], { cwd: process.cwd(), stdout: "inherit", stderr: "inherit" });
+  const exitCode = await sanitizer.exited;
+  if (exitCode !== 0) throw new Error(`PNG alpha sanitizer exited with code ${exitCode}: ${source}`);
+}
+
 const inputOption = option("--input");
 const outputOption = option("--output") ?? "public/assets/pals";
 const sourceType = (option("--source") ?? "official-game-open") as SourceType;
@@ -114,11 +130,12 @@ for (const directory of speciesDirectories) {
   if (textureSource) {
     const extension = extname(textureSource).toLowerCase();
     const filename = `portrait${extension}`;
+    const targetPath = join(targetDirectory, filename);
     const buffer = new Uint8Array(await Bun.file(textureSource).arrayBuffer());
     const dimensions = imageSize(buffer);
     if (!dimensions.width || !dimensions.height) throw new Error(`Cannot read image size: ${textureSource}`);
-    await copyFile(textureSource, join(targetDirectory, filename));
-    copiedSources.push(textureSource);
+    await copyTextureAsset(textureSource, targetPath);
+    copiedSources.push(targetPath);
     texture = {
       url: `/assets/pals/${speciesId}/${filename}`,
       width: dimensions.width,
