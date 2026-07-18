@@ -256,6 +256,17 @@
       "contentHash": "c36909b2e6d34de1637a695c5bf21fe2cfc588fb37ebd1bf96dae25a99a0935f"
     },
     {
+      "speciesId": "mammorest",
+      "revision": "paldb-2026-07-10",
+      "texture": {
+        "url": "/assets/pals/mammorest/portrait.png",
+        "width": 128,
+        "height": 128
+      },
+      "sourceRef": "pal-db:mammorest:paldb-2026-07-10",
+      "contentHash": "4e07e0703171e7687ddc60bd18e1f2537885cc59cf7478cc347cd6d53dbeedf3"
+    },
+    {
       "speciesId": "tombat",
       "revision": "1071497036257e8dee113d67b325ea1b29327fe8",
       "texture": {
@@ -265,6 +276,17 @@
       },
       "sourceRef": "pal-wiki:tombat:1071497036257e8dee113d67b325ea1b29327fe8",
       "contentHash": "7d70bb91f6b9af68f9902d6e739f80208c59a06b2d4a8bb5294b9b8062bb1fb6"
+    },
+    {
+      "speciesId": "xenolord",
+      "revision": "paldb-2026-07-10",
+      "texture": {
+        "url": "/assets/pals/xenolord/portrait.png",
+        "width": 128,
+        "height": 128
+      },
+      "sourceRef": "pal-db:xenolord:paldb-2026-07-10",
+      "contentHash": "f808848050d88e9f09e36b6ffd6d847de52f85c085081f8691e8fe924ac69094"
     }
   ],
   "sources": [
@@ -435,6 +457,20 @@
       "upstreamPath": "https://palworld.wiki.gg/wiki/File:Tombat_icon.png",
       "upstreamVersion": "1071497036257e8dee113d67b325ea1b29327fe8",
       "importedAt": "2026-07-17T21:15:55.679Z"
+    },
+    {
+      "id": "pal-db:mammorest:paldb-2026-07-10",
+      "type": "pal-db",
+      "upstreamPath": "https://paldb.cc/cn/Mammorest",
+      "upstreamVersion": "paldb-2026-07-10",
+      "importedAt": "2026-07-17T22:35:00.000Z"
+    },
+    {
+      "id": "pal-db:xenolord:paldb-2026-07-10",
+      "type": "pal-db",
+      "upstreamPath": "https://paldb.cc/cn/Astralym",
+      "upstreamVersion": "paldb-2026-07-10",
+      "importedAt": "2026-07-17T22:35:00.000Z"
     }
   ]
 }

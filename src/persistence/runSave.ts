@@ -9,6 +9,7 @@ const SavedPalSchema = z.object({
   velocityY: z.number().finite(),
   angle: z.number().finite(),
   angularVelocity: z.number().finite(),
+  rewardMultiplier: z.number().min(1).max(3).default(1),
 });
 
 const SavedOrderSchema = z.object({
@@ -17,7 +18,7 @@ const SavedOrderSchema = z.object({
 });
 
 export const RunSaveSchema = z.object({
-  schemaVersion: z.literal(4),
+  schemaVersion: z.literal(5),
   contentVersion: z.string(),
   sceneId: z.string(),
   layoutVariantId: z.string().min(1),
@@ -27,10 +28,18 @@ export const RunSaveSchema = z.object({
   nextTier: z.number().int().positive(),
   orders: z.array(SavedOrderSchema).min(1).max(2),
   highestTier: z.number().int().positive(),
+  ordersCompletedThisRun: z.number().int().nonnegative().default(0),
+  coinsEarnedThisRun: z.number().int().nonnegative().default(0),
+  mergeCounts: z.record(z.string(), z.number().int().nonnegative()).default({}),
+  throwCooldownTicks: z.number().int().nonnegative().default(0),
   magnetCooldownTicks: z.number().int().nonnegative(),
   shakeCooldownTicks: z.number().int().nonnegative(),
   entities: z.array(SavedPalSchema).max(100),
   updatedAt: z.number().int().positive(),
+});
+
+const LegacyRunSaveV4Schema = RunSaveSchema.omit({ schemaVersion: true }).extend({
+  schemaVersion: z.literal(4),
 });
 
 const LegacyRunSaveV3Schema = z.object({
@@ -85,13 +94,19 @@ export type RunSave = z.infer<typeof RunSaveSchema>;
 export function migrateRunSave(input: unknown): RunSave | null {
   const current = RunSaveSchema.safeParse(input);
   if (current.success) return current.data;
+  const legacyV4 = LegacyRunSaveV4Schema.safeParse(input);
+  if (legacyV4.success) return { ...legacyV4.data, schemaVersion: 5 };
   const legacyV3 = LegacyRunSaveV3Schema.safeParse(input);
   if (legacyV3.success) {
     const { orderTiers, ...rest } = legacyV3.data;
     return {
       ...rest,
-      schemaVersion: 4,
+      schemaVersion: 5,
       orders: orderTiers.map((tier) => ({ tier, reward: 0 })),
+      ordersCompletedThisRun: 0,
+      coinsEarnedThisRun: 0,
+      mergeCounts: {},
+      throwCooldownTicks: 0,
     };
   }
   const legacyV2 = LegacyRunSaveV2Schema.safeParse(input);
@@ -99,15 +114,19 @@ export function migrateRunSave(input: unknown): RunSave | null {
     const { orderTiers, ...rest } = legacyV2.data;
     return {
       ...rest,
-      schemaVersion: 4,
+      schemaVersion: 5,
       layoutVariantId: "legacy-default",
       orders: orderTiers.map((tier) => ({ tier, reward: 0 })),
+      ordersCompletedThisRun: 0,
+      coinsEarnedThisRun: 0,
+      mergeCounts: {},
+      throwCooldownTicks: 0,
     };
   }
   const legacy = LegacyRunSaveSchema.safeParse(input);
   if (!legacy.success) return null;
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     contentVersion: legacy.data.contentVersion,
     sceneId: legacy.data.sceneId,
     layoutVariantId: "legacy-default",
@@ -117,6 +136,10 @@ export function migrateRunSave(input: unknown): RunSave | null {
     nextTier: legacy.data.nextTier,
     orders: [{ tier: legacy.data.orderTier, reward: 0 }],
     highestTier: legacy.data.highestTier,
+    ordersCompletedThisRun: 0,
+    coinsEarnedThisRun: 0,
+    mergeCounts: {},
+    throwCooldownTicks: 0,
     magnetCooldownTicks: 0,
     shakeCooldownTicks: 0,
     entities: legacy.data.entities,

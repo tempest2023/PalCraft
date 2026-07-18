@@ -1,25 +1,22 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
-import {
-  compatibleRoutes,
-  gameContent,
-  getRoute,
-  getScene,
-  grasslandScene,
-  routes,
-  scenes,
-} from "./content/gameContent";
-import { indexRouteNamesByPalId, isTierDiscovered, resolveRouteBestTier } from "./content/archive";
-import { palCatalog } from "./content/palCatalog";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
+import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
-import { researchRank, rerollCost, sceneUnlockLabel, sceneUnlockProgress, upgradeCost, upgrades } from "./content/progression";
+import {
+  magnetCooldownTicks,
+  rerollCost,
+  sceneUnlockProgress,
+  shakeCooldownTicks,
+  upgradeCost,
+  upgrades,
+} from "./content/progression";
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
 import { GameBoard } from "./game/GameBoard";
 import type { GameSession } from "./game/GameSession";
-import { tutorialComplete, type PlayerSettings } from "./persistence/profile";
-import { loadRunSave } from "./persistence/runSave";
+import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
+import { reconcileRunSave } from "./persistence/runCompatibility";
+import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
 import { useGameStore } from "./state/gameStore";
-
-const runtimeRouteIds = new Set(routes.map((route) => route.id));
 
 function freshSelectionSeed() {
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
@@ -30,15 +27,31 @@ function freshSelectionSeed() {
   return (Date.now() ^ 0x9e3779b9) >>> 0;
 }
 
-function initialSelection(profile: ReturnType<typeof useGameStore.getState>["profile"]) {
+function compatibleRoutes(scene: SceneDefinition, routes: readonly MergeRoute[]) {
+  return scene.approvedRouteIds
+    .map((routeId) => routes.find((route) => route.id === routeId))
+    .filter((route): route is MergeRoute => Boolean(route));
+}
+
+function initialSelection(profile: ReturnType<typeof useGameStore.getState>["profile"], content: RuntimeContent) {
   const run = loadRunSave();
-  const compatibleRun = run?.contentVersion === gameContent.version ? run : null;
-  const selectedScene = getScene(compatibleRun?.sceneId ?? "") ?? grasslandScene;
-  const selectedRoute = getRoute(compatibleRun?.routeId ?? "");
+  const compatibleRun = reconcileRunSave(run, content);
+  if (compatibleRun && (
+    compatibleRun.contentVersion !== run?.contentVersion
+    || compatibleRun.layoutVariantId !== run?.layoutVariantId
+  )) saveRun(compatibleRun);
+  const fallbackScene = content.scenes.find((scene) => scene.unlock.minCompletedRoutes === 0 && scene.unlock.minBestTier === 1)
+    ?? content.scenes[0];
+  const savedScene = content.scenes.find((scene) => scene.id === compatibleRun?.sceneId);
+  const savedSceneIndex = savedScene ? content.scenes.indexOf(savedScene) : -1;
+  const savedSceneUnlocked = savedSceneIndex <= 0
+    || profile.completedSceneIds.includes(content.scenes[savedSceneIndex - 1]?.id ?? "");
+  const selectedScene = savedScene && savedSceneUnlocked && savedScene.campaign.available ? savedScene : fallbackScene;
+  const selectedRoute = content.routes.find((route) => route.id === compatibleRun?.routeId);
   const seed = compatibleRun?.rngState ?? freshSelectionSeed();
   const route = selectedRoute && selectedScene.approvedRouteIds.includes(selectedRoute.id)
     ? selectedRoute
-    : selectRuntimeRoute(selectedScene, routes, profile, seed);
+    : selectRuntimeRoute(selectedScene, content.routes, profile, seed);
   return { sceneId: selectedScene.id, routeId: route.id, seed };
 }
 
@@ -46,53 +59,85 @@ function modifierLabel(scene: SceneDefinition) {
   return scene.modifier.label;
 }
 
-function PalMark({ tier, compact = false }: { tier: PalTier; compact?: boolean }) {
+function PalPortrait({ tier, size = "medium", unknown = false }: { tier: PalTier; size?: "small" | "medium" | "large"; unknown?: boolean }) {
   return (
     <span
-      className={`pal-mark${compact ? " pal-mark--compact" : ""}`}
+      className={`pal-portrait pal-portrait--${size}`}
       style={{ "--pal-color": tier.color, "--pal-accent": tier.accent } as CSSProperties}
-      aria-hidden="true"
     >
-      <span>{tier.tier}</span>
+      <img src={unknown ? "/assets/ui/unknown-pal.svg" : `/assets/pals/${tier.palId}/portrait.png`} alt={unknown ? "未知帕鲁" : tier.displayName} />
     </span>
   );
 }
 
-function App() {
+const UI_ASSET_ROOT = "/assets/ui/generated";
+
+const palDexNumbers: Readonly<Record<string, string>> = {
+  lamball: "001", cattiva: "002", chikipi: "003", lifmunk: "004", fuack: "005",
+  celaray: "007", teafant: "011", gumoss: "012", pengullet: "017", daedream: "022",
+  galeclaw: "049", nitewing: "051", tombat: "052", surfent: "075", dinossom: "084",
+  beakon: "096", menasting: "099", chillette: "103", ragnahawk: "104", jormuntide: "121",
+  astegon: "158", frostallion: "200", jetragon: "202", azurobe: "041",
+};
+
+function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
+  return <img className="ui-icon" src={`${UI_ASSET_ROOT}/${name}.png`} alt={alt} />;
+}
+
+type AppScreen = "home" | "map" | "research" | "archive" | "routes" | "guide" | "settings" | "dev" | "game";
+
+function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
+  const routes = runtimeContent.routes;
+  const scenes = runtimeContent.scenes;
+  const mainlineScenes = useMemo(() => scenes.filter((scene) => scene.campaign.kind === "mainline"), [scenes]);
+  const grasslandScene = mainlineScenes[0] ?? scenes[0];
+  const runtimeRouteIds = useMemo(() => new Set(routes.map((route) => route.id)), [routes]);
+  const palCatalog = useMemo(() => {
+    const byId = new Map<string, PalTier>();
+    for (const route of routes) for (const tier of route.tiers) if (!byId.has(tier.palId)) byId.set(tier.palId, tier);
+    return [...byId.values()].map((pal) => ({ ...pal, id: pal.palId, gameplay: { rarity: pal.rarity } }));
+  }, [routes]);
   const sessionRef = useRef<GameSession | null>(null);
   const unlockedScenesAtStart = useRef<Set<string>>(new Set());
-  const [selection, setSelection] = useState(() => initialSelection(useGameStore.getState().profile));
+  const [selection, setSelection] = useState(() => initialSelection(useGameStore.getState().profile, runtimeContent));
   const [sessionEpoch, setSessionEpoch] = useState(0);
-  const [drawer, setDrawer] = useState<"research" | "archive" | "settings" | null>(null);
-  const resumeAfterDrawer = useRef(false);
+  const [screen, setScreen] = useState<AppScreen>("home");
+  const [routePanelOpen, setRoutePanelOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(true);
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const startRequested = useRef(false);
   const phase = useGameStore((state) => state.phase);
   const setPhase = useGameStore((state) => state.setPhase);
   const profile = useGameStore((state) => state.profile);
   const applyProfile = useGameStore((state) => state.applyProfile);
   const nextPal = useGameStore((state) => state.nextPal);
   const orders = useGameStore((state) => state.orders);
-  const highestTier = useGameStore((state) => state.highestTier);
-  const entityCount = useGameStore((state) => state.entityCount);
   const combo = useGameStore((state) => state.combo);
-  const overload = useGameStore((state) => state.overload);
   const magnetCooldown = useGameStore((state) => state.magnetCooldown);
   const shakeCooldown = useGameStore((state) => state.shakeCooldown);
+  const throwCooldown = useGameStore((state) => state.throwCooldown);
+  const ordersCompletedThisRun = useGameStore((state) => state.ordersCompletedThisRun);
+  const targetOrders = useGameStore((state) => state.targetOrders);
+  const completionSummary = useGameStore((state) => state.completionSummary);
   const debug = useGameStore((state) => state.debug);
   const toast = useGameStore((state) => state.toast);
 
-  const currentScene = getScene(selection.sceneId) ?? grasslandScene;
-  const availableRoutes = useMemo(() => compatibleRoutes(currentScene), [currentScene]);
-  const currentRoute = getRoute(selection.routeId) ?? availableRoutes[0] ?? routes[0];
+  const currentScene = scenes.find((scene) => scene.id === selection.sceneId) ?? grasslandScene;
+  const availableRoutes = useMemo(() => compatibleRoutes(currentScene, routes), [currentScene, routes]);
+  const currentRoute = routes.find((route) => route.id === selection.routeId) ?? availableRoutes[0] ?? routes[0];
   const discoveredPalIds = useMemo(() => new Set(profile.discoveredPalIds), [profile.discoveredPalIds]);
   const archiveRoutesByPalId = useMemo(() => indexRouteNamesByPalId(routes), []);
   const sceneUnlocks = useMemo(
-    () => new Map(scenes.map((scene) => [scene.id, sceneUnlockProgress(scene, profile, runtimeRouteIds)])),
-    [profile.bestTier, profile.routesCompleted],
-  );
-  const routeBestTier = resolveRouteBestTier(
-    profile.routeBestTiers[currentRoute.id],
-    highestTier,
-    phase !== "intro",
+    () => new Map(scenes.map((scene) => {
+      const progress = sceneUnlockProgress(scene, profile, runtimeRouteIds);
+      const mainlineIndex = mainlineScenes.findIndex((candidate) => candidate.id === scene.id);
+      const previousScene = mainlineIndex > 0 ? mainlineScenes[mainlineIndex - 1] : undefined;
+      const unlocked = scene.campaign.available
+        && scene.campaign.kind === "mainline"
+        && (mainlineIndex === 0 || Boolean(previousScene && profile.completedSceneIds.includes(previousScene.id)));
+      return [scene.id, { ...progress, unlocked }];
+    })),
+    [mainlineScenes, profile.bestTier, profile.completedSceneIds, profile.routesCompleted, runtimeRouteIds, scenes],
   );
   const sceneStyle = {
     "--scene-sky": currentScene.palette.sky,
@@ -101,11 +146,26 @@ function App() {
     "--scene-accent": currentScene.palette.accent,
   } as CSSProperties;
   const newlyUnlockedScenes = phase === "completed"
-    ? scenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked && !unlockedScenesAtStart.current.has(scene.id))
+    ? mainlineScenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked && !unlockedScenesAtStart.current.has(scene.id))
     : [];
+
+  useEffect(() => {
+    if (screen === "home") setStoryOpen(true);
+  }, [screen]);
+
+  useEffect(() => {
+    if (screen !== "game") return;
+    setRoutePanelOpen(true);
+    const timer = window.setTimeout(() => setRoutePanelOpen(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [screen, sessionEpoch, currentRoute.id]);
 
   const handleSessionReady = useCallback((session: GameSession) => {
     sessionRef.current = session;
+    if (startRequested.current) {
+      session.start();
+      useGameStore.getState().setPhase("playing");
+    }
   }, []);
 
   const chooseScene = (scene: SceneDefinition) => {
@@ -118,20 +178,16 @@ function App() {
     setPhase("intro");
   };
 
-  const chooseRoute = (route: MergeRoute) => {
-    if (phase === "playing" || phase === "paused") return;
-    setSelection((current) => ({ ...current, routeId: route.id }));
-    setSessionEpoch((value) => value + 1);
-  };
-
   const start = () => {
     unlockedScenesAtStart.current = new Set(
       scenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).map((scene) => scene.id),
     );
     const nextProfile = recordRecentRoute(profile, currentRoute.id);
     if (nextProfile.recentRouteIds.join(":") !== profile.recentRouteIds.join(":")) applyProfile(nextProfile);
-    sessionRef.current?.start();
-    setPhase("playing");
+    startRequested.current = true;
+    setRoutePanelOpen(false);
+    setPhase("intro");
+    setScreen("game");
   };
 
   const togglePause = () => {
@@ -142,30 +198,38 @@ function App() {
 
   const restart = () => {
     sessionRef.current?.restart();
+    setConfirmRestart(false);
     setPhase("playing");
   };
 
+  const advanceToNextMap = () => {
+    const index = mainlineScenes.findIndex((scene) => scene.id === currentScene.id);
+    const nextScene = mainlineScenes[index + 1];
+    if (!nextScene) {
+      returnHome();
+      return;
+    }
+    setSelection({ sceneId: nextScene.id, routeId: nextScene.recommendedRouteId, seed: nextSelectionSeed(selection.seed) });
+    setSessionEpoch((value) => value + 1);
+    startRequested.current = false;
+    setPhase("intro");
+    setScreen("map");
+  };
+
   const returnToAtlas = () => {
+    startRequested.current = false;
     setPhase("intro");
     setSessionEpoch((value) => value + 1);
+    setRoutePanelOpen(false);
+    setScreen("map");
   };
 
-  const openDrawer = (nextDrawer: "research" | "archive" | "settings") => {
-    resumeAfterDrawer.current = phase === "playing";
-    if (phase === "playing") {
-      sessionRef.current?.setPaused(true);
-      setPhase("paused");
-    }
-    setDrawer(nextDrawer);
-  };
-
-  const closeDrawer = () => {
-    setDrawer(null);
-    if (resumeAfterDrawer.current) {
-      sessionRef.current?.setPaused(false);
-      setPhase("playing");
-    }
-    resumeAfterDrawer.current = false;
+  const returnHome = () => {
+    startRequested.current = false;
+    setPhase("intro");
+    setSessionEpoch((value) => value + 1);
+    setRoutePanelOpen(false);
+    setScreen("home");
   };
 
   const buyUpgrade = (upgradeId: (typeof upgrades)[number]["id"]) => {
@@ -195,377 +259,263 @@ function App() {
       ...profile,
       tutorial: { thrown: false, merged: false, delivered: false, usedSkill: false, dismissed: false },
     });
+    clearRunSave();
+    const seed = nextSelectionSeed(selection.seed);
+    const route = selectRuntimeRoute(grasslandScene, routes, profile, seed);
+    setSelection({ sceneId: grasslandScene.id, routeId: route.id, seed });
+    setSessionEpoch((value) => value + 1);
+    setScreen("map");
   };
+
+  const resetPlayerData = () => {
+    clearRunSave();
+    const resetProfile = structuredClone(defaultProfile);
+    applyProfile(resetProfile);
+    const seed = freshSelectionSeed();
+    const route = selectRuntimeRoute(grasslandScene, routes, resetProfile, seed);
+    setSelection({ sceneId: grasslandScene.id, routeId: route.id, seed });
+    setSessionEpoch((value) => value + 1);
+    setScreen("home");
+  };
+
+  const applyDevProfile = (patch: Partial<typeof profile>) => applyProfile({ ...profile, ...patch });
+
+  const heroPal = currentRoute.tiers[currentRoute.tiers.length - 1];
+  const magnetCooldownTotal = Math.max(1, Math.ceil(magnetCooldownTicks(profile) / 60));
+  const shakeCooldownTotal = Math.max(1, Math.ceil(shakeCooldownTicks(profile) / 60));
+  const tutorialHint = !profile.tutorial.thrown
+    ? "按住场地拖动瞄准，松手投掷"
+    : "让两只同阶帕鲁相撞完成合成";
 
   return (
     <main
-      className="app-shell"
+      className={`app-shell app-shell--${screen}`}
       style={sceneStyle}
       data-scene={currentScene.id}
       data-reduced-motion={profile.settings.reducedMotion || undefined}
       data-high-contrast={profile.settings.highContrast || undefined}
     >
-      <header className="topbar">
-        <div className="brand-lockup">
-          <span className="brand-seal">PC</span>
-          <div>
-            <p>Pal Research Bureau</p>
-            <h1>合成空涡龙</h1>
-          </div>
-        </div>
-        <div className="scene-stamp">
-          <span>当前调查区</span>
-          <strong>{currentScene.displayName}</strong>
-        </div>
-        <div className="topbar-actions">
-          <button className="text-nav" onClick={() => openDrawer("research")}>研究台 · R{researchRank(profile)}</button>
-          <button className="text-nav" onClick={() => openDrawer("archive")}>帕鲁图鉴 · {profile.discoveredPalIds.length}/{palCatalog.length}</button>
-          <button className="text-nav" onClick={() => openDrawer("settings")}>设置</button>
-          <button className="icon-button" onClick={togglePause} disabled={phase === "intro" || phase === "completed" || drawer !== null}>
-            {phase === "paused" ? "继续" : "暂停"}
-          </button>
-        </div>
-      </header>
+      {screen === "home" && (
+        <section className="mobile-page home-screen">
+          <header className="home-status">
+            <div className="brand-lockup"><img className="game-icon" src="/assets/branding/game-icon.png" alt="Paw Craft 空涡龙" /><b>PAW CRAFT</b></div>
+            <button className="currency-pill" onClick={() => setScreen("research")} aria-label="打开功能台">
+              <UiIcon name="coin" /><strong>{profile.coins}</strong>
+            </button>
+            <button className="round-button" onClick={() => setScreen("settings")} aria-label="设置"><UiIcon name="settings" /></button>
+          </header>
 
-      <section className="expedition-layout">
-        <aside className="field-notes" aria-label="远征记录">
-          <div className="section-kicker">FIELD NOTES · {currentScene.id.slice(0, 3).toUpperCase()}</div>
-          <div className="route-title-row">
-            <h2>{currentRoute.displayName}</h2>
-            <span>{currentRoute.difficulty === "easy" ? "入门" : currentRoute.difficulty === "normal" ? "标准" : "挑战"}</span>
-          </div>
-          <p>{currentRoute.description}</p>
-
-          <div className="route-track" aria-label="合成路线">
-            {currentRoute.tiers.map((tier) => (
-              <div className={`route-tier${isTierDiscovered(tier, discoveredPalIds) ? " is-found" : ""}`} key={tier.palId}>
-                <PalMark tier={tier} compact />
-                <span>
-                  <small>TIER {String(tier.tier).padStart(2, "0")}</small>
-                  <b>{isTierDiscovered(tier, discoveredPalIds) ? tier.displayName : "未发现"}</b>
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <dl className="field-stats">
-            <div><dt>历史合成</dt><dd>{profile.totalMerges}</dd></div>
-            <div><dt>场上个体</dt><dd>{entityCount}</dd></div>
-            <div><dt>路线最高</dt><dd>{routeBestTier} / {currentRoute.tiers.length}</dd></div>
-          </dl>
-        </aside>
-
-        <section className="board-column" aria-label="游戏场地">
-          <div className="board-meta">
-            <span>{currentScene.subtitle}</span>
-            <span className="live-dot">{modifierLabel(currentScene)}</span>
-          </div>
-
-          <div className="game-frame">
-            <GameBoard
-              key={`${currentScene.id}:${currentRoute.id}:${sessionEpoch}`}
-              scene={currentScene}
-              route={currentRoute}
-              seed={selection.seed}
-              onSessionReady={handleSessionReady}
-            />
-
-            <div className="board-hud board-hud--top">
-              <div className="coin-counter"><span>调查金币</span><strong>{profile.coins}</strong></div>
-              <div className="overload-meter">
-                <span>终端负载</span>
-                <i><b style={{ transform: `scaleX(${overload})` }} /></i>
-              </div>
-              {combo > 1 && <div className="combo-badge">{combo} 连锁</div>}
+          <div className="home-hero" aria-labelledby="game-title">
+            <div className="hero-sun" />
+            <div className="hero-copy">
+              <span>PALWORLD CREATIVE WORKSHOP</span>
+              <h1 id="game-title">合成<br /><em>空涡龙</em></h1>
+              <p>与捣蛋猫并肩远征，探索十片帕鲁生态。</p>
             </div>
+            <img className="hero-pal" src={`/assets/pals/${heroPal.palId}/portrait.png`} alt={heroPal.displayName} />
+            <div className="hero-island" />
+          </div>
 
-            {phase !== "intro" && phase !== "completed" && (
-              <aside className="mobile-mission-strip" aria-label="移动端任务摘要">
-                <div>
-                  <span>ACTIVE ORDER{orders.length > 1 ? ` · ${orders.length}` : ""}</span>
-                  <b>{orders[0]?.pal.displayName ?? "接收中"}</b>
-                  {orders[0] && <em>+{orders[0].reward}</em>}
-                </div>
-                <div>
-                  <span>NEXT SPECIMEN</span>
-                  <b>{nextPal?.displayName ?? "准备中"}</b>
-                  {nextPal && <em>T{nextPal.tier}</em>}
-                </div>
-              </aside>
-            )}
-
-            {profile.settings.developerHud && (
-              <aside className="debug-panel" aria-label="开发诊断数据">
-                <div className="debug-heading"><span>LIVE DIAGNOSTICS</span><b>{debug.contentVersion}</b></div>
-                <dl>
-                  <div><dt>FPS</dt><dd>{debug.fps}</dd></div>
-                  <div><dt>TICK</dt><dd>{debug.tick}</dd></div>
-                  <div><dt>PHYSICS</dt><dd>{debug.physicsMs}ms</dd></div>
-                  <div><dt>BODIES</dt><dd>{debug.activeBodies}</dd></div>
-                  <div><dt>SLEEP</dt><dd>{debug.sleepingBodies}</dd></div>
-                  <div><dt>MERGE Q</dt><dd>{debug.mergeQueue}</dd></div>
-                  <div><dt>DRAWS</dt><dd>{debug.drawCalls}</dd></div>
-                  <div><dt>TRIS</dt><dd>{debug.triangles}</dd></div>
-                </dl>
-                <p>RNG · {debug.rngState.toString(16).toUpperCase().padStart(8, "0")}</p>
-                <p>ASSET · {debug.textureSource}</p>
-                <p>{debug.layoutId} · {debug.routeId} · E{debug.eventCount}</p>
-                <p>{debug.recentEvent}</p>
-              </aside>
-            )}
-
-            <div className="terminal-label">
-              <span>DELIVERY</span>
-              <strong>任务终端</strong>
+          <div className="home-actions">
+            <button className="play-button" onClick={() => setScreen("map")}>
+              <span><small>当前目的地 · {currentScene.displayName}</small><strong>开始远征</strong></span>
+              <b><UiIcon name="start-merge" /></b>
+            </button>
+            <nav className="home-menu" aria-label="主菜单">
+              <button onClick={() => setScreen("research")}><i><UiIcon name="feature-station" /></i><span>功能台</span></button>
+              <button onClick={() => setScreen("archive")}><i><UiIcon name="paldex" /></i><span>帕鲁图鉴</span></button>
+              <button onClick={() => setScreen("routes")}><i><UiIcon name="merge-path" /></i><span>合成路径</span></button>
+              <button onClick={() => setScreen("guide")}><i><UiIcon name="instructions" /></i><span>玩法说明</span></button>
+            </nav>
+            {import.meta.env.DEV && <button className="dev-entry" onClick={() => setScreen("dev")}>DEV</button>}
+          </div>
+          {storyOpen && (
+            <div className="story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-title">
+              <div><img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" /><span>训练师冒险日志</span><h2 id="story-title">{currentScene.displayName}</h2><p>{profile.completedSceneIds.includes(currentScene.id) ? currentScene.campaign.victoryStory : currentScene.campaign.story}</p><button className="primary-action" onClick={() => setStoryOpen(false)}>继续冒险</button></div>
             </div>
+          )}
+        </section>
+      )}
 
-            <div className="throw-hint">
-              <span className="gesture-line" />
-              <span>按住场地向上瞄准</span>
-            </div>
+      {screen === "map" && (
+        <section className="mobile-page page-surface map-screen">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>EXPEDITION MAP</span><h1>选择地图</h1></div>
+            <div className="page-counter">{mainlineScenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).length}<small> / {mainlineScenes.length}</small></div>
+          </header>
 
-            {phase === "playing" && !tutorialComplete(profile) && !profile.tutorial.dismissed && (
-              <section className="field-guide" aria-label="新手调查指南">
-                <div>
-                  <span>FIRST EXPEDITION</span>
-                  <strong>调查员入门</strong>
-                </div>
-                <ol>
-                  <li className={profile.tutorial.thrown ? "is-done" : ""}>投出一枚帕鲁球</li>
-                  <li className={profile.tutorial.merged ? "is-done" : ""}>让两只同阶帕鲁相撞</li>
-                  <li className={profile.tutorial.delivered ? "is-done" : ""}>将订单目标送入顶部终端</li>
-                  <li className={profile.tutorial.usedSkill ? "is-done" : ""}>使用一次场地技能</li>
-                </ol>
-                <button onClick={dismissTutorial}>稍后再看</button>
-              </section>
-            )}
+          <div className="selected-biome" style={{ "--biome-sky": currentScene.palette.sky, "--biome-ground": currentScene.palette.ground } as CSSProperties}>
+            <div><span>{modifierLabel(currentScene)}</span><h2>{currentScene.displayName}</h2><p>{currentScene.subtitle}</p></div>
+            <b>{currentScene.id.slice(0, 2).toUpperCase()}</b>
+          </div>
 
-            {toast && phase !== "intro" && <div className="game-toast" key={toast}>{toast}</div>}
+          <div className="scene-grid" aria-label="地图列表">
+            {scenes.map((scene) => {
+              const unlock = sceneUnlocks.get(scene.id) ?? sceneUnlockProgress(scene, profile, runtimeRouteIds);
+              const sceneIndex = mainlineScenes.findIndex((candidate) => candidate.id === scene.id);
+              const unlockLabel = scene.campaign.kind === "dlc"
+                ? "DLC 敬请期待"
+                : sceneIndex > 0 ? `通关 ${mainlineScenes[sceneIndex - 1].displayName}` : "已开放";
+              return (
+                <button
+                  key={scene.id}
+                  className={`${scene.id === currentScene.id ? "is-selected" : ""}${unlock.unlocked ? "" : " is-locked"}`}
+                  style={{ "--biome-sky": scene.palette.sky, "--biome-ground": scene.palette.ground, "--biome-accent": scene.palette.accent } as CSSProperties}
+                  onClick={() => chooseScene(scene)}
+                  disabled={!unlock.unlocked}
+                  aria-label={unlock.unlocked ? `选择${scene.displayName}` : `${scene.displayName}尚未开放：${unlockLabel}`}
+                >
+                  <i><span /></i>
+                  <strong>{scene.displayName}</strong>
+                  <small>{unlock.unlocked ? scene.subtitle : unlockLabel}</small>
+                  {!unlock.unlocked && <em><UiIcon name="map-locked" /></em>}
+                </button>
+              );
+            })}
+          </div>
 
-            {phase === "intro" && (
-              <div className="game-overlay intro-overlay">
-                <div className="intro-copy">
-                  <span className="eyebrow">EXPEDITION ATLAS · 08 BIOMES</span>
-                  <h2>{currentScene.displayName}<br /><em>{currentRoute.displayName}</em></h2>
-                  <p>{currentScene.description}</p>
+          {!tutorialComplete(profile) && <div className="map-tutorial-hint">选择“风起之岛”，点击开始合成，完成第一次合成。</div>}
+          <button className="sticky-launch" onClick={start}><span>进入 {currentScene.displayName}</span><b><UiIcon name="start-merge" />开始合成</b></button>
+        </section>
+      )}
 
-                  <div className="scene-picker" aria-label="选择调查区">
-                    {scenes.map((scene) => {
-                      const unlock = sceneUnlocks.get(scene.id) ?? sceneUnlockProgress(scene, profile, runtimeRouteIds);
-                      const unlockLabel = sceneUnlockLabel(scene, unlock);
-                      return (
-                        <button
-                          key={scene.id}
-                          className={`${scene.id === currentScene.id ? "is-selected" : ""}${unlock.unlocked ? "" : " is-locked"}`}
-                          onClick={() => chooseScene(scene)}
-                          title={unlock.unlocked ? scene.description : `${scene.displayName} · ${unlockLabel}`}
-                          aria-label={unlock.unlocked ? `选择${scene.displayName}` : `${scene.displayName}尚未开放：${unlockLabel}`}
-                          disabled={!unlock.unlocked}
-                        >
-                          <i style={{ background: scene.palette.ground }} />
-                          <span>{scene.displayName}</span>
-                          {!unlock.unlocked && <em>{unlockLabel}</em>}
-                        </button>
-                      );
-                    })}
+      {screen === "research" && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>PAL WORKBENCH</span><h1>功能台</h1></div>
+            <div className="page-counter page-counter--icon"><UiIcon name="feature-station" /></div>
+          </header>
+          <div className="research-ledger">
+            <div><UiIcon name="coin" /><small>调查金币</small><strong>{profile.coins}</strong></div>
+            <div><UiIcon name="order-complete" /><small>完成订单</small><strong>{profile.ordersCompleted}</strong></div>
+            <div><UiIcon name="route-complete" /><small>完成路线</small><strong>{profile.routesCompleted.length}</strong></div>
+          </div>
+          <p className="page-intro">升级会永久改变所有地图中的订单、技能和路线收益。</p>
+          <div className="upgrade-list">
+            {upgrades.map((upgrade) => {
+              const level = profile.upgrades[upgrade.id];
+              const maxed = level >= upgrade.maxLevel;
+              const cost = upgradeCost(upgrade, level);
+              return (
+                <article className="upgrade-row" key={upgrade.id}>
+                  <div className="upgrade-icon"><UiIcon name={{
+                    "field-capacitor": "skill-shockwave",
+                    "trade-ledger": "order-complete",
+                    "signal-lens": "next-pal",
+                    "magnet-coil": "skill-magnet",
+                    "shake-amplifier": "skill-shockwave",
+                    "launcher-cooler": "launcher",
+                  }[upgrade.id]} /></div>
+                  <div>
+                    <span>{upgrade.eyebrow}</span><h3>{upgrade.name}</h3><p>{upgrade.description}</p>
+                    <div className="level-pips" aria-label={`${level} / ${upgrade.maxLevel} 级`}>
+                      {Array.from({ length: upgrade.maxLevel }, (_, pip) => <i className={pip < level ? "is-filled" : ""} key={pip} />)}
+                    </div>
                   </div>
-
-                  <div className="route-picker" aria-label="选择合成路线">
-                    <span>路线</span>
-                    {availableRoutes.map((route) => (
-                      <button
-                        key={route.id}
-                        className={route.id === currentRoute.id ? "is-selected" : ""}
-                        onClick={() => chooseRoute(route)}
-                      >
-                        {route.displayName}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button className="primary-action" onClick={start}>进入合成场 <span>→</span></button>
-                  <small>场地、路线和棋盘状态会保存在本机</small>
-                </div>
-              </div>
-            )}
-
-            {phase === "paused" && (
-              <div className="game-overlay pause-overlay">
-                <div>
-                  <span className="eyebrow">FIELD PAUSED</span>
-                  <h2>远征已暂停</h2>
-                  <button className="primary-action" onClick={togglePause}>返回{currentScene.displayName}</button>
-                </div>
-              </div>
-            )}
-
-            {phase === "completed" && (
-              <div className="game-overlay complete-overlay">
-                <div className="completion-orbit"><span>空涡龙</span></div>
-                <span className="eyebrow">ROUTE COMPLETE</span>
-                <h2>{currentRoute.displayName}完成</h2>
-                <p>空涡龙已记录进图鉴。你可以再次挑战，或返回调查图选择新的场地与路线。</p>
-                {newlyUnlockedScenes.length > 0 && (
-                  <div className="field-access-unlocked" role="status">
-                    <span>NEW FIELD ACCESS</span>
-                    <strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong>
-                    <small>新的调查区已加入远征图</small>
-                  </div>
-                )}
-                <div className="completion-actions">
-                  <button className="primary-action" onClick={restart}>再次远征</button>
-                  <button className="secondary-action" onClick={returnToAtlas}>返回调查图</button>
-                </div>
-              </div>
-            )}
+                  <button onClick={() => buyUpgrade(upgrade.id)} disabled={maxed || profile.coins < cost}><UiIcon name="skill-upgrade" />{maxed ? "已满级" : `${cost}`}</button>
+                </article>
+              );
+            })}
           </div>
         </section>
+      )}
 
-        <aside className="mission-panel" aria-label="任务和技能">
-          <section className="mission-ticket">
-            <div className="ticket-heading">
-              <span>ACTIVE ORDER</span>
-              <b>{profile.routesCompleted.includes(currentRoute.id) ? "ROUTE CLEARED" : `NO. ${String(profile.totalMerges + 1).padStart(4, "0")}`}</b>
-            </div>
-            {orders.length > 0 ? (
-              <div className={`order-list${orders.length > 1 ? " has-multiple" : ""}`}>
-                {orders.map((order, index) => (
-                  <div className="order-target" key={order.id}>
-                    <PalMark tier={order.pal} />
-                    <div>
-                      <small>{orders.length > 1 ? `订单 ${String.fromCharCode(65 + index)}` : "将目标推入顶部终端"}</small>
-                      <h2>{order.pal.displayName}</h2>
-                      <p>{order.pal.epithet}</p>
-                    </div>
-                    <strong className="reward">+{order.reward}</strong>
+      {screen === "archive" && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>PAL ARCHIVE</span><h1>帕鲁图鉴</h1></div>
+            <div className="page-counter">{profile.discoveredPalIds.length}<small> / {palCatalog.length}</small></div>
+          </header>
+          <div className="archive-progress" aria-label={`已收录 ${profile.discoveredPalIds.length} / ${palCatalog.length}`}>
+            <span><i style={{ transform: `scaleX(${profile.discoveredPalIds.length / palCatalog.length})` }} /></span>
+            <small>在合成场发现帕鲁，点亮完整生态图鉴。</small>
+          </div>
+          <ol className="archive-grid">
+            {palCatalog.map((pal) => {
+              const discovered = discoveredPalIds.has(pal.id);
+              const routeNames = archiveRoutesByPalId.get(pal.id) ?? [];
+              return (
+                <li className={discovered ? "is-discovered" : "is-unknown"} key={pal.id}>
+                  <span>NO.{palDexNumbers[pal.id] ?? "---"}</span>
+                  <div className="archive-portrait" style={{ "--pal-color": pal.color, "--pal-accent": pal.accent } as CSSProperties}>
+                    <img src={discovered ? `/assets/pals/${pal.id}/portrait.png` : "/assets/ui/unknown-pal.svg"} alt={discovered ? pal.displayName : "未知帕鲁"} loading="lazy" />
                   </div>
-                ))}
-              </div>
-            ) : <p>正在接收任务……</p>}
-          </section>
+                  <h3>{discovered ? pal.displayName : "未知帕鲁"}</h3>
+                  <p>{discovered ? routeNames[0] ?? pal.epithet : "继续探索"}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
-          <section className="next-specimen">
-            <div>
-              <span className="section-kicker">NEXT SPECIMEN</span>
-              <h2>下一只</h2>
-            </div>
-            {nextPal && <div className="next-row"><PalMark tier={nextPal} /><strong>{nextPal.displayName}</strong></div>}
-            <button className="text-action" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"}>
-              重抽 · {rerollCost(profile)} 金币
-            </button>
-          </section>
-
-          <section className="skill-rack">
-            <div className="section-kicker">FIELD EQUIPMENT</div>
-            <h2>场地技能</h2>
-            <button onClick={() => sessionRef.current?.useMagnet()} disabled={phase !== "playing" || magnetCooldown > 0}>
-              <span className="skill-glyph">⌁</span>
-              <span><b>同类磁吸</b><small>拉近附近同阶帕鲁</small></span>
-              <em>{magnetCooldown > 0 ? `${magnetCooldown}s` : "就绪"}</em>
-            </button>
-            <button onClick={() => sessionRef.current?.useShake()} disabled={phase !== "playing" || shakeCooldown > 0}>
-              <span className="skill-glyph">≋</span>
-              <span><b>场地震荡</b><small>重新打散拥挤棋盘</small></span>
-              <em>{shakeCooldown > 0 ? `${shakeCooldown}s` : "就绪"}</em>
-            </button>
-          </section>
-
-          <div className="operator-note">
-            <span>{modifierLabel(currentScene)}</span>
-            <p>{currentScene.description}</p>
+      {screen === "routes" && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>MERGE ARCHIVE</span><h1>合成路径</h1></div>
+            <div className="page-counter">{routes.filter((route) => route.tiers.some((tier) => discoveredPalIds.has(tier.palId))).length}<small> / {routes.length}</small></div>
+          </header>
+          <p className="page-intro">每条路线只显示你已经发现的帕鲁，继续合成可逐步点亮完整路径。</p>
+          <div className="route-archive-list">
+            {routes.map((route) => {
+              const foundCount = route.tiers.filter((tier) => discoveredPalIds.has(tier.palId)).length;
+              return (
+                <article key={route.id}>
+                  <div className="section-heading"><div><span>{route.difficulty.toUpperCase()}</span><h2>{route.displayName}</h2></div><small>{foundCount}/{route.tiers.length}</small></div>
+                  <ol>
+                    {route.tiers.map((tier, index) => (
+                      <li className={discoveredPalIds.has(tier.palId) ? "is-found" : ""} key={`${route.id}:${tier.palId}`}>
+                        <PalPortrait tier={tier} size="small" unknown={!discoveredPalIds.has(tier.palId)} />
+                        <small>{discoveredPalIds.has(tier.palId) ? tier.displayName : "???"}</small>
+                        {index < route.tiers.length - 1 && <i>›</i>}
+                      </li>
+                    ))}
+                  </ol>
+                </article>
+              );
+            })}
           </div>
-        </aside>
-      </section>
+        </section>
+      )}
 
-      {drawer && <button className="drawer-scrim" aria-label="关闭侧栏" onClick={closeDrawer} />}
-      {drawer && <aside className="bureau-drawer is-open" aria-label={drawer === "research" ? "研究台" : drawer === "archive" ? "帕鲁图鉴" : "游戏设置"}>
-        <div className="drawer-heading">
-          <div>
-            <span>{drawer === "research" ? "BUREAU RESEARCH" : drawer === "archive" ? "SPECIMEN ARCHIVE" : "FIELD PREFERENCES"}</span>
-            <h2>{drawer === "research" ? "永久研究台" : drawer === "archive" ? "帕鲁调查图鉴" : "调查设置"}</h2>
+      {screen === "guide" && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>HOW TO PLAY</span><h1>玩法说明</h1></div>
+            <div className="page-counter">?</div>
+          </header>
+          <div className="guide-hero"><PalPortrait tier={currentRoute.tiers[0]} size="large" /><div><span>一分钟上手</span><h2>投掷相同帕鲁<br />合成更高阶伙伴</h2></div></div>
+          <div className="guide-steps">
+            <article><b>01</b><div><h3>瞄准投掷</h3><p>按住棋盘拖动方向，松手后帕鲁球会从发射台进入场地。</p></div></article>
+            <article><b>02</b><div><h3>碰撞合成</h3><p>两只同路线、同等级帕鲁稳定接触后，会合成下一阶帕鲁。</p></div></article>
+            <article><b>03</b><div><h3>完成订单</h3><p>把目标帕鲁送入顶部终端，赚取金币并解锁更多地图。</p></div></article>
+            <article><b>04</b><div><h3>善用技能</h3><p>发射台两侧技能可整理场地；阴影完全消退时即可再次使用。</p></div></article>
+            <article><b>05</b><div><h3>获得金币并升级</h3><p>完成订单和合成会获得金币。前往功能台升级技能、收益与发射冷却，让后续远征更轻松。</p></div></article>
           </div>
-          <button onClick={closeDrawer} aria-label="关闭">×</button>
-        </div>
+          <section className="guide-note"><span>地图机制</span><p>海流、摩擦、脉冲与祝福会改变每局节奏。进入地图前可查看当前环境效果。</p></section>
+        </section>
+      )}
 
-        {drawer === "research" && (
-          <div className="research-content">
-            <div className="research-ledger">
-              <div><small>研究等级</small><strong>R{researchRank(profile)}</strong></div>
-              <div><small>调查金币</small><strong>{profile.coins}</strong></div>
-              <div><small>完成订单</small><strong>{profile.ordersCompleted}</strong></div>
-              <div><small>收录帕鲁</small><strong>{profile.discoveredPalIds.length}</strong></div>
-            </div>
-            <p className="drawer-intro">升级对所有场地和路线永久生效。完成订单与首次完成路线可以获得更多调查金币。</p>
-            <div className="upgrade-list">
-              {upgrades.map((upgrade) => {
-                const level = profile.upgrades[upgrade.id];
-                const maxed = level >= upgrade.maxLevel;
-                const cost = upgradeCost(upgrade, level);
-                return (
-                  <article className="upgrade-row" key={upgrade.id}>
-                    <div className="upgrade-index">{String(upgrades.indexOf(upgrade) + 1).padStart(2, "0")}</div>
-                    <div>
-                      <span>{upgrade.eyebrow}</span>
-                      <h3>{upgrade.name}</h3>
-                      <p>{upgrade.description}</p>
-                      <div className="level-pips" aria-label={`${level} / ${upgrade.maxLevel} 级`}>
-                        {Array.from({ length: upgrade.maxLevel }, (_, index) => <i className={index < level ? "is-filled" : ""} key={index} />)}
-                      </div>
-                    </div>
-                    <button onClick={() => buyUpgrade(upgrade.id)} disabled={maxed || profile.coins < cost}>
-                      {maxed ? "已完成" : `${cost} 金币`}
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {drawer === "archive" && (
-          <div className="archive-content">
-            <div className="archive-progress" aria-label={`已收录 ${profile.discoveredPalIds.length} / ${palCatalog.length}`}>
-              <div>
-                <small>ARCHIVE COVERAGE</small>
-                <strong>{String(profile.discoveredPalIds.length).padStart(2, "0")}<em> / {String(palCatalog.length).padStart(2, "0")}</em></strong>
-              </div>
-              <span><i style={{ transform: `scaleX(${profile.discoveredPalIds.length / palCatalog.length})` }} /></span>
-            </div>
-            <p className="drawer-intro">帕鲁首次从球中出现或完成合成后即写入档案。未知记录保留轮廓和路线线索，不提前公开名称。</p>
-            <ol className="archive-ledger">
-              {palCatalog.map((pal, index) => {
-                const discovered = discoveredPalIds.has(pal.id);
-                const routeNames = archiveRoutesByPalId.get(pal.id) ?? [];
-                return (
-                  <li className={discovered ? "is-discovered" : "is-unknown"} key={pal.id}>
-                    <span className="archive-number">PC-{String(index + 1).padStart(3, "0")}</span>
-                    <div className="archive-portrait" style={{ "--pal-color": pal.color, "--pal-accent": pal.accent } as CSSProperties}>
-                      <img src={`/assets/pals/${pal.id}/portrait.png`} alt="" loading="lazy" />
-                    </div>
-                    <div className="archive-identity">
-                      <span>{discovered ? pal.epithet : "未确认生态记录"}</span>
-                      <h3>{discovered ? pal.displayName : "未知帕鲁"}</h3>
-                      <p>{routeNames.join(" · ")}</p>
-                    </div>
-                    <div className="archive-rarity" aria-label={discovered ? `${pal.gameplay.rarity} 星稀有度` : "稀有度未知"}>
-                      {Array.from({ length: 5 }, (_, rarityIndex) => <i className={discovered && rarityIndex < pal.gameplay.rarity ? "is-filled" : ""} key={rarityIndex} />)}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        )}
-
-        {drawer === "settings" && (
+      {screen === "settings" && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>PREFERENCES</span><h1>设置</h1></div>
+            <div className="page-counter page-counter--icon"><UiIcon name="settings" /></div>
+          </header>
+          <p className="page-intro">反馈与辅助设置会立即生效，并保存在本机。</p>
           <div className="settings-content">
-            <p className="drawer-intro">反馈设置会立即生效，并随调查员档案保存在本机。</p>
             {([
               ["soundEnabled", "合成音效", "投掷、合成、订单与完成提示音"],
               ["hapticsEnabled", "触觉反馈", "支持设备上的短促震动反馈"],
-              ["reducedMotion", "减少动态效果", "关闭非必要的进入与循环动画"],
-              ["highContrast", "高对比模式", "强化文字、边界与交互控件的对比度"],
-              ["developerHud", "开发诊断 HUD", "显示 FPS、物理耗时、刚体、Draw Calls 与 RNG 状态"],
+              ["reducedMotion", "减少动态效果", "关闭非必要的循环动画"],
+              ["highContrast", "高对比模式", "强化文字和交互控件对比度"],
+              ["developerHud", "开发诊断 HUD", "显示性能与物理诊断数据"],
             ] as const).map(([key, label, description]) => (
               <label className="setting-row" key={key}>
                 <span><strong>{label}</strong><small>{description}</small></span>
@@ -573,13 +523,157 @@ function App() {
                 <i aria-hidden="true" />
               </label>
             ))}
-            <div className="tutorial-reset">
-              <span><strong>新手调查指南</strong><small>重新显示投掷、合成、订单与技能清单</small></span>
-              <button onClick={restartTutorial}>重新开始</button>
-            </div>
+            <div className="tutorial-reset"><span><strong>新手引导</strong><small>重新显示局内操作提示</small></span><button onClick={restartTutorial}>重新开始</button></div>
           </div>
-        )}
-      </aside>}
+        </section>
+      )}
+
+      {screen === "dev" && import.meta.env.DEV && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>DEVELOPMENT</span><h1>DEV 工具</h1></div>
+            <div className="page-counter">DEV</div>
+          </header>
+          <p className="page-intro">这些操作只在 Vite DEV 环境中显示，并会立即写入本机玩家数据。</p>
+          <div className="dev-actions">
+            <button onClick={resetPlayerData}>一键清空玩家数据</button>
+            <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
+            <button onClick={() => applyDevProfile({ completedSceneIds: scenes.map((scene) => scene.id) })}>一键解锁全地图</button>
+            <button onClick={() => applyDevProfile({ coins: 9999 })}>获得 9999 金币</button>
+            <button onClick={() => applyDevProfile({ upgrades: Object.fromEntries(upgrades.map((upgrade) => [upgrade.id, upgrade.maxLevel])) as typeof profile.upgrades })}>一键解锁全技能</button>
+          </div>
+        </section>
+      )}
+
+      {screen === "game" && (
+        <section className="game-screen" aria-label={`${currentScene.displayName}合成场`}>
+          <div className="game-frame">
+            <GameBoard
+              key={`${currentScene.id}:${currentRoute.id}:${sessionEpoch}`}
+              scene={currentScene}
+              route={currentRoute}
+              contentVersion={runtimeContent.contentVersion}
+              seed={selection.seed}
+              onSessionReady={handleSessionReady}
+            />
+
+            <header className="game-top-hud">
+              <div className="game-coin"><UiIcon name="coin" /><strong>{profile.coins}</strong></div>
+              <div className="game-order">
+                {orders[0] ? <PalPortrait tier={orders[0].pal} size="small" /> : <i />}
+                <span><small>订单 {ordersCompletedThisRun}/{targetOrders}</small><strong>{orders[0]?.pal.displayName ?? "接收中"}</strong></span>
+                {orders[0] && <b><UiIcon name="order-complete" />+{orders[0].reward}</b>}
+              </div>
+              <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
+            </header>
+
+            {combo > 1 && <div className="combo-badge">{combo} COMBO</div>}
+
+            <button className="route-panel-trigger" onClick={() => setRoutePanelOpen((open) => !open)} aria-expanded={routePanelOpen}>
+              <UiIcon name="merge-path" />
+            </button>
+
+            {routePanelOpen && (
+              <aside className="route-panel" aria-label="本局合成路径">
+                <div><span>{currentRoute.displayName}</span><button onClick={() => setRoutePanelOpen(false)} aria-label="关闭合成路径">×</button></div>
+                <ol>
+                  {currentRoute.tiers.map((tier, index) => (
+                    <li className={isTierDiscovered(tier, discoveredPalIds) ? "is-found" : ""} key={tier.palId}>
+                      <PalPortrait tier={tier} size="small" unknown={!isTierDiscovered(tier, discoveredPalIds)} />
+                      <small>T{tier.tier}</small>
+                      {index < currentRoute.tiers.length - 1 && <i>›</i>}
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+            )}
+
+            <div className="launcher-dock" aria-label="发射台与技能">
+              <button
+                className="skill-button"
+                onClick={() => sessionRef.current?.useMagnet()}
+                disabled={phase !== "playing" || magnetCooldown > 0}
+                aria-label={magnetCooldown > 0 ? `同类磁吸冷却剩余 ${magnetCooldown} 秒` : "使用同类磁吸"}
+              >
+                <span className="skill-icon"><UiIcon name="skill-magnet" /></span>
+                <i className="cooldown-shade" style={{ transform: `scaleY(${magnetCooldown / magnetCooldownTotal})` }} />
+              </button>
+
+              <div className="launcher-core">
+                <UiIcon name="launcher" />
+                {nextPal && <PalPortrait tier={nextPal} size="medium" />}
+                <span className="launcher-cooldown" style={{ opacity: throwCooldown > 0 ? 1 : 0 }}>冷却 {throwCooldown.toFixed(1)}s</span>
+                <button className="launcher-reroll" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"} aria-label={`切换下一个弹射目标，消耗 ${rerollCost(profile)} 金币`}>
+                  <UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small>
+                </button>
+              </div>
+
+              <button
+                className="skill-button"
+                onClick={() => sessionRef.current?.useShake()}
+                disabled={phase !== "playing" || shakeCooldown > 0}
+                aria-label={shakeCooldown > 0 ? `场地震荡冷却剩余 ${shakeCooldown} 秒` : "使用场地震荡"}
+              >
+                <span className="skill-icon"><UiIcon name="skill-shockwave" /></span>
+                <i className="cooldown-shade" style={{ transform: `scaleY(${shakeCooldown / shakeCooldownTotal})` }} />
+              </button>
+            </div>
+
+            {phase === "playing" && !tutorialComplete(profile) && !profile.tutorial.dismissed && (
+              <div className="tutorial-nudge"><img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" /><span>{tutorialHint}</span><button onClick={dismissTutorial}>×</button></div>
+            )}
+            {toast && phase === "playing" && <div className="game-toast" key={toast}>{toast}</div>}
+
+            {profile.settings.developerHud && (
+              <aside className="debug-panel" aria-label="开发诊断数据">
+                <div className="debug-heading"><span>DIAGNOSTICS</span><b>{debug.fps} FPS</b></div>
+                <p>{debug.activeBodies} BODIES · {debug.drawCalls} DRAWS · {debug.physicsMs}ms</p>
+                <p>{debug.layoutId} · {debug.routeId}</p>
+              </aside>
+            )}
+
+            {phase === "paused" && (
+              <div className="game-overlay pause-overlay">
+                <div><span className="eyebrow">远征暂停</span><h2>{confirmRestart ? "确认重新挑战？" : currentScene.displayName}</h2><p>{confirmRestart ? "当前棋盘会被清空，但本局已经获得的金币会保留。" : "当前棋盘已经保存。"}</p>
+                  {confirmRestart ? <>
+                    <button className="primary-action" onClick={restart}>确认重来</button>
+                    <button className="secondary-action" onClick={() => setConfirmRestart(false)}>取消</button>
+                  </> : <>
+                    <button className="primary-action" onClick={togglePause}>继续游戏</button>
+                    <button className="secondary-action" onClick={() => setConfirmRestart(true)}>重新挑战</button>
+                    <button className="secondary-action" onClick={returnToAtlas}>返回地图</button>
+                    <button className="text-action" onClick={returnHome}>返回主界面</button>
+                  </>}
+                </div>
+              </div>
+            )}
+
+            {phase === "celebrating" && (
+              <div className="victory-celebration" role="status" aria-label="远征胜利">
+                <div className="victory-rays" /><img src={`/assets/pals/${heroPal.palId}/portrait.png`} alt={heroPal.displayName} /><span>远征胜利</span><strong>VICTORY!</strong>
+              </div>
+            )}
+
+            {phase === "completed" && (
+              <div className="game-overlay complete-overlay">
+                <PalPortrait tier={heroPal} size="large" />
+                <span className="eyebrow">远征完成</span><h2>{currentScene.displayName}</h2>
+                <p>{currentScene.campaign.victoryStory}</p>
+                {newlyUnlockedScenes.length > 0 && <div className="field-access-unlocked"><span>新地图开放</span><strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong></div>}
+                <section className="run-summary" aria-label="本局总结">
+                  <div><span>完成订单</span><strong>{completionSummary.ordersCompleted}</strong></div><div><span>获得金币</span><strong>{completionSummary.coinsEarned}</strong></div>
+                  <ul>{currentRoute.tiers.map((tier) => {
+                    const count = completionSummary.mergeCounts[tier.palId] ?? 0;
+                    return count > 0 ? <li key={tier.palId}><PalPortrait tier={tier} size="small" /><span>{tier.displayName}</span><b>×{count}</b></li> : null;
+                  })}</ul>
+                </section>
+                <div className="completion-actions"><button className="primary-action" onClick={advanceToNextMap}>{currentScene.id === mainlineScenes[mainlineScenes.length - 1]?.id ? "返回主界面" : "进行下一个地图"}</button><button className="secondary-action" onClick={restart}>再玩一次</button><button className="secondary-action" onClick={returnToAtlas}>选择地图</button></div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

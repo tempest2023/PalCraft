@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Bodies, Composite, Engine, Events, type IEventCollision } from "matter-js";
+import { Bodies, Body, Composite, Engine, Events, type IEventCollision } from "matter-js";
 import { getSensorZone } from "../content/sceneCompiler";
 import { sceneLayouts } from "../content/sceneLayouts";
 import { SceneSensorTracker } from "./sceneSensors";
@@ -29,7 +29,7 @@ describe("scene sensor tracker", () => {
     Engine.update(engine, 1000 / 60);
     expect(tracker.occupants(zone.id)).toContain("pal-test");
 
-    entity.position.x = 40;
+    Body.setPosition(entity, { x: 40, y: 300 });
     Engine.update(engine, 1000 / 60);
     expect(tracker.occupants(zone.id)).not.toContain("pal-test");
   });

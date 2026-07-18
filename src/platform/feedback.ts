@@ -1,6 +1,6 @@
 import type { PlayerSettings } from "../persistence/profile";
-
-export type FeedbackCue = "throw" | "open" | "merge" | "order" | "skill" | "complete" | "error";
+import type { FeedbackCue } from "../game/ports";
+import type { GameEvent } from "../game/domain";
 
 const cueNotes: Record<FeedbackCue, { frequency: number; duration: number; gain: number; vibration?: number }> = {
   throw: { frequency: 220, duration: 0.08, gain: 0.025, vibration: 12 },
@@ -38,5 +38,19 @@ export function emitFeedback(cue: FeedbackCue, settings: PlayerSettings) {
   if (settings.soundEnabled) playTone(cue);
   if (settings.hapticsEnabled && typeof navigator !== "undefined" && "vibrate" in navigator) {
     navigator.vibrate(cueNotes[cue].vibration ?? 12);
+  }
+}
+
+export function feedbackCueForEvent(event: GameEvent): FeedbackCue | null {
+  switch (event.type) {
+    case "ball.thrown": return "throw";
+    case "pal.spawned": return "open";
+    case "pal.merged": return event.terminal ? "complete" : "merge";
+    case "order.completed": return "order";
+    case "skill.used":
+    case "next.rerolled": return "skill";
+    case "board.overloaded": return "error";
+    case "session.started":
+    case "run.completed": return null;
   }
 }

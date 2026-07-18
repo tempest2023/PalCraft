@@ -1,5 +1,6 @@
 import { routes, scenes } from "../src/content/gameContent";
 import { simulateBalanceMatrix } from "../src/simulation/balanceSimulation";
+import { balanceConfig } from "../src/content/balanceConfig";
 
 function readNumberArgument(name: string, fallback: number) {
   const index = Bun.argv.indexOf(name);
@@ -31,8 +32,8 @@ if (Bun.argv.includes("--json")) {
   })));
 }
 
-const failed = summaries.filter((summary) => summary.completionRate < 0.9);
+const failed = summaries.filter((summary) => summary.completionRate < balanceConfig.contentGate.minimumCompletionRate);
 if (failed.length > 0) {
-  console.error(`Balance gate failed: ${failed.length} scene/layout/route combinations completed fewer than 90% of runs.`);
+  console.error(`Balance gate failed: ${failed.length} scene/layout/route combinations completed fewer than ${Math.round(balanceConfig.contentGate.minimumCompletionRate * 100)}% of runs.`);
   process.exitCode = 1;
 }

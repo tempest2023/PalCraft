@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { palCatalog } from "../src/content/palCatalog";
+import { SourcePalSnapshotSchema } from "../src/content/sourceSchemas";
 
 const wikiFilesBySpeciesId: Record<string, [icon: string, fallback: string]> = {
   lamball: ["Lamball icon.png", "Lamball.png"],
@@ -75,6 +76,25 @@ for (const page of pages) {
     selectedPages.set(candidate.speciesId, { page, priority: candidate.priority });
   }
 }
+const capturedAt = new Date().toISOString();
+const sourceSnapshot = SourcePalSnapshotSchema.parse({
+  schemaVersion: 1,
+  provider: "pal-wiki",
+  capturedAt,
+  records: [...selectedPages.entries()].map(([speciesId, { page }]) => {
+    const image = page.imageinfo![0];
+    return {
+      provider: "pal-wiki",
+      sourceId: page.title,
+      mappedSpeciesId: speciesId,
+      snapshotVersion: image.sha1,
+      displayName: palCatalog.find((pal) => pal.id === speciesId)?.displayName,
+      sourceUrl: image.descriptionurl,
+      assetUrl: image.url,
+      raw: { timestamp: image.timestamp, title: page.title },
+    };
+  }),
+});
 const temporaryDirectory = await mkdtemp(join(tmpdir(), "palcraft-wiki-assets-"));
 
 try {
@@ -88,11 +108,16 @@ try {
     if (!imageResponse.ok) throw new Error(`Failed to download ${page.title}: ${imageResponse.status}`);
     await writeFile(join(speciesDirectory, "portrait.png"), new Uint8Array(await imageResponse.arrayBuffer()));
     await writeFile(join(speciesDirectory, "source.json"), JSON.stringify({
+      provider: "pal-wiki",
+      sourceId: page.title,
+      mappedSpeciesId: speciesId,
       upstreamPath: image.descriptionurl,
       upstreamVersion: image.sha1,
       upstreamTimestamp: image.timestamp,
     }, null, 2));
   }
+
+  await writeFile(join(temporaryDirectory, "source-snapshot.json"), `${JSON.stringify(sourceSnapshot, null, 2)}\n`);
 
   const downloaded = await Array.fromAsync(new Bun.Glob("*/portrait.png").scan({ cwd: temporaryDirectory }));
   if (downloaded.length !== palCatalog.length) {

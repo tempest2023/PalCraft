@@ -4,11 +4,14 @@ import { palCatalog } from "../src/content/palCatalog";
 import { compileRouteAuthoring, generateRouteCandidates } from "../src/content/routeCompiler";
 import { generatedRouteTemplates } from "../src/content/routeTemplates";
 import { canonicalJson } from "../src/content/canonicalJson";
+import { ContentReportSchema } from "../src/content/contentReport";
 import { RuntimeContentSchema } from "../src/content/runtimeContent";
 import { inspectGlb, inspectGltfJson, modelBudgetErrors } from "../src/content/modelInspector";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { imageSize } from "image-size";
+import { balanceConfig } from "../src/content/balanceConfig";
+import { simulateBalanceMatrix } from "../src/simulation/balanceSimulation";
 
 const errors: string[] = [];
 const routeIds = new Set<string>();
@@ -46,9 +49,6 @@ for (const route of gameContent.routes) {
   const expectedTiers = Array.from({ length: route.tiers.length }, (_, index) => index + 1);
   if (route.tiers.some((tier, index) => tier.tier !== expectedTiers[index])) {
     errors.push(`Route ${route.id} has non-contiguous tiers`);
-  }
-  if (route.tiers[route.tiers.length - 1]?.displayName !== "空涡龙") {
-    errors.push(`Route ${route.id} does not end with Jetragon`);
   }
   if (!route.tiers.some((tier) => tier.spawnWeight > 0)) {
     errors.push(`Route ${route.id} has no spawnable tier`);
@@ -129,6 +129,22 @@ if (await assetManifestFile.exists()) {
       }
     }
   }
+} else errors.push("Asset manifest is missing");
+
+const contentReportFile = Bun.file(resolve("public/content/content-report.json"));
+if (!await contentReportFile.exists()) {
+  errors.push("Content report is missing");
+} else {
+  const parsedReport = ContentReportSchema.safeParse(await contentReportFile.json());
+  if (!parsedReport.success) errors.push(`Content report is invalid: ${parsedReport.error.message}`);
+  else {
+    if (parsedReport.data.contentVersion !== gameContent.version) errors.push("Content report version does not match game content");
+    if (parsedReport.data.routes.length !== gameContent.routes.length) errors.push("Content report is missing routes");
+    if (parsedReport.data.scenes.length !== gameContent.scenes.length) errors.push("Content report is missing scenes");
+    for (const route of parsedReport.data.routes) {
+      if (route.assetCoverage.available !== route.assetCoverage.required) errors.push(`Content report route ${route.id} has incomplete asset coverage`);
+    }
+  }
 }
 
 const textureAtlasPath = resolve("public/assets/pals/texture-atlas.json");
@@ -180,7 +196,7 @@ for (const scene of gameContent.scenes) {
   if (!scene.approvedRouteIds.includes(scene.recommendedRouteId)) {
     errors.push(`Scene ${scene.id} recommends a route outside its approved pool`);
   }
-  if (scene.unlock.minCompletedRoutes > gameContent.routes.length) {
+  if (scene.campaign.available && scene.unlock.minCompletedRoutes > gameContent.routes.length) {
     errors.push(`Scene ${scene.id} requires more completed routes than the catalog contains`);
   }
   if (scene.unlock.minBestTier > maximumRouteTier) {
@@ -202,7 +218,25 @@ for (const scene of gameContent.scenes) {
   }
 }
 
-if (!gameContent.scenes.some((scene) => scene.unlock.minCompletedRoutes === 0 && scene.unlock.minBestTier === 1)) {
+const balanceGate = balanceConfig.contentGate;
+const balanceSummaries = simulateBalanceMatrix(
+  gameContent.routes,
+  gameContent.scenes.filter((scene) => scene.campaign.available),
+  balanceGate.runsPerCombination,
+  0x50414c,
+);
+for (const summary of balanceSummaries) {
+  const label = `${summary.sceneId}/${summary.layoutId}/${summary.routeId}`;
+  if (summary.completionRate < balanceGate.minimumCompletionRate) errors.push(`Balance ${label} completion rate is too low`);
+  if (summary.averageSeconds > balanceGate.maximumAverageSeconds) errors.push(`Balance ${label} average completion time is too high`);
+  if (summary.averageCoins < balanceGate.minimumAverageCoins || summary.averageCoins > balanceGate.maximumAverageCoins) {
+    errors.push(`Balance ${label} average coins are outside the configured range`);
+  }
+  if (summary.overloadRunRate > balanceGate.maximumOverloadRunRate) errors.push(`Balance ${label} overload rate is too high`);
+  if (summary.peakEntities > balanceGate.maximumPeakEntities) errors.push(`Balance ${label} peak entities exceed the configured range`);
+}
+
+if (!gameContent.scenes.some((scene) => scene.campaign.available && scene.unlock.minCompletedRoutes === 0 && scene.unlock.minBestTier === 1)) {
   errors.push("At least one scene must be available to a new profile");
 }
 
@@ -213,6 +247,7 @@ let progressionChanged = true;
 while (progressionChanged) {
   progressionChanged = false;
   for (const scene of gameContent.scenes) {
+    if (!scene.campaign.available) continue;
     if (reachableSceneIds.has(scene.id)) continue;
     if (scene.unlock.minCompletedRoutes > reachableRouteIds.size || scene.unlock.minBestTier > reachableBestTier) continue;
     reachableSceneIds.add(scene.id);
@@ -225,7 +260,21 @@ while (progressionChanged) {
   }
 }
 for (const scene of gameContent.scenes) {
-  if (!reachableSceneIds.has(scene.id)) errors.push(`Scene ${scene.id} is unreachable from a new profile`);
+  if (scene.campaign.available && !reachableSceneIds.has(scene.id)) errors.push(`Scene ${scene.id} is unreachable from a new profile`);
+}
+
+const mainlineScenes = gameContent.scenes.filter((scene) => scene.campaign.kind === "mainline");
+if (mainlineScenes.length !== 10) errors.push("Campaign must contain exactly ten mainline scenes");
+for (const scene of mainlineScenes) {
+  if (scene.approvedRouteIds.length !== 1) errors.push(`Mainline scene ${scene.id} must own exactly one route`);
+}
+if (mainlineScenes[8]?.recommendedRouteId) {
+  const route = gameContent.routes.find((candidate) => candidate.id === mainlineScenes[8].recommendedRouteId);
+  if (route?.tiers[route.tiers.length - 1]?.palId !== "jetragon") errors.push("The ninth mainline route must end with Jetragon");
+}
+if (mainlineScenes[9]?.recommendedRouteId) {
+  const route = gameContent.routes.find((candidate) => candidate.id === mainlineScenes[9].recommendedRouteId);
+  if (route?.tiers[route.tiers.length - 1]?.palId !== "xenolord") errors.push("The tenth mainline route must end with Xenolord");
 }
 
 if (errors.length) {
@@ -236,6 +285,7 @@ if (errors.length) {
 console.log(`Content ${gameContent.version} validated`);
 console.log(`Routes: ${gameContent.routes.length} · Scenes: ${gameContent.scenes.length} · Layouts: ${gameContent.scenes.reduce((sum, scene) => sum + scene.layoutVariants.length, 0)}`);
 console.log(`Pal authoring records: ${palCatalog.length} · Generated templates: ${generatedRouteTemplates.length}`);
+console.log(`Balance gate: ${balanceSummaries.length} combinations × ${balanceGate.runsPerCombination} deterministic runs`);
 for (const scene of gameContent.scenes) {
   console.log(`- ${scene.displayName}: ${scene.modifier.type} · ${scene.layoutVariants.length} layouts · ${scene.approvedRouteIds.length} routes`);
 }

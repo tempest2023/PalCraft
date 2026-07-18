@@ -14,6 +14,7 @@ export const PalTierSchema = z.object({
   restitution: z.number().min(0).max(1),
   spawnWeight: z.number().min(0),
   deliveryValue: z.number().int().min(0),
+  rarity: z.number().int().min(1).max(5),
 });
 
 export const RouteSchema = z.object({
@@ -22,6 +23,8 @@ export const RouteSchema = z.object({
   description: z.string().min(1),
   sceneTags: z.array(z.string()).min(1),
   difficulty: z.enum(["easy", "normal", "hard"]),
+  difficultyScore: z.number().nonnegative(),
+  rewardMultiplier: z.number().positive(),
   tiers: z.array(PalTierSchema).min(3),
 });
 
@@ -115,6 +118,15 @@ export const SceneSchema = z.object({
   unlock: SceneUnlockSchema,
   approvedRouteIds: z.array(z.string()).min(1),
   recommendedRouteId: z.string().min(1),
+  campaign: z.object({
+    kind: z.enum(["mainline", "dlc"]),
+    order: z.number().int().positive(),
+    sphereAsset: z.string().regex(/^[a-z0-9-]+$/),
+    targetOrders: z.number().int().positive(),
+    story: z.string().min(1),
+    victoryStory: z.string().min(1),
+    available: z.boolean().default(true),
+  }),
   palette: z.object({
     sky: z.string(),
     ground: z.string(),

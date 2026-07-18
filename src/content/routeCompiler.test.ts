@@ -12,11 +12,13 @@ describe("route authoring compiler", () => {
       "pengullet",
       "chillette",
       "dinossom",
-      "astegon",
-      "jetragon",
+      "azurobe",
+      "mammorest",
     ]);
     expect(dragonRoute.tiers.map((tier) => tier.renderDiameter)).toEqual([64, 76, 90, 108, 130, 156, 188]);
     expect(dragonRoute.tiers.map((tier) => tier.deliveryValue)).toEqual([8, 18, 38, 78, 160, 340, 888]);
+    expect(dragonRoute.difficultyScore).toBe(0.85);
+    expect(dragonRoute.rewardMultiplier).toBe(0.92);
   });
 
   it("generates deterministic candidates from the same template and seed", () => {

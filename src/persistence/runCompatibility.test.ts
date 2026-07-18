@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { gameContent } from "../content/gameContent";
+import { RunSaveSchema } from "./runSave";
+import { reconcileRunSave } from "./runCompatibility";
+
+const savedRun = RunSaveSchema.parse({
+  schemaVersion: 5,
+  contentVersion: "content-older",
+  sceneId: "wind-island",
+  layoutVariantId: "layout-removed",
+  routeId: "wind-island-route",
+  rngState: 42,
+  tick: 300,
+  nextTier: 1,
+  orders: [{ tier: 2, reward: 18 }],
+  highestTier: 3,
+  magnetCooldownTicks: 0,
+  shakeCooldownTicks: 0,
+  entities: [{ tier: 1, x: 360, y: 500, velocityX: 0, velocityY: 0, angle: 0, angularVelocity: 0 }],
+  updatedAt: 1,
+});
+
+describe("run/content compatibility", () => {
+  it("updates compatible content IDs and falls back from a removed layout", () => {
+    const reconciled = reconcileRunSave(savedRun, {
+      contentVersion: gameContent.version,
+      routes: gameContent.routes,
+      scenes: gameContent.scenes,
+    });
+    expect(reconciled?.contentVersion).toBe(gameContent.version);
+    expect(reconciled?.layoutVariantId).toBe("meadow-open");
+    expect(reconciled?.entities[0].rewardMultiplier).toBe(1);
+  });
+
+  it("abandons only a run whose route can no longer be resolved", () => {
+    expect(reconcileRunSave({ ...savedRun, routeId: "removed-route" }, {
+      contentVersion: gameContent.version,
+      routes: gameContent.routes,
+      scenes: gameContent.scenes,
+    })).toBeNull();
+  });
+});

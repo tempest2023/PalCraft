@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GameCommandSchema, GameEventJournal, GameEventSchema, formatGameEvent } from "./domain";
+import { feedbackCueForEvent } from "../platform/feedback";
 
 describe("game domain boundary", () => {
   it("rejects malformed UI commands before they reach physics", () => {
@@ -15,5 +16,11 @@ describe("game domain boundary", () => {
     expect(journal.snapshot().map((event) => event.tick)).toEqual([2, 3]);
     expect(formatGameEvent(latest)).toBe("skill:magnet");
     expect(GameEventSchema.safeParse({ type: "order.completed", tick: -1 }).success).toBe(false);
+  });
+
+  it("maps domain facts to platform feedback outside the rule branches", () => {
+    expect(feedbackCueForEvent({ type: "pal.merged", tick: 2, fromTier: 2, toTier: 3, combo: 1, terminal: false })).toBe("merge");
+    expect(feedbackCueForEvent({ type: "pal.merged", tick: 3, fromTier: 6, toTier: 7, combo: 2, terminal: true })).toBe("complete");
+    expect(feedbackCueForEvent({ type: "run.completed", tick: 3, routeId: "dragon-ascent", elapsedTicks: 300 })).toBeNull();
   });
 });

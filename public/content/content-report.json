@@ -1,0 +1,774 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "content-0.7.0",
+  "generatedAt": "2026-07-18T05:44:09.521Z",
+  "routes": [
+    {
+      "id": "wind-island-route",
+      "displayName": "风岛森语",
+      "difficulty": "easy",
+      "difficultyScore": 0.85,
+      "rewardMultiplier": 0.92,
+      "sceneTags": [
+        "nature",
+        "starter",
+        "ground"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "mammorest",
+      "palIds": [
+        "lamball",
+        "cattiva",
+        "pengullet",
+        "chillette",
+        "dinossom",
+        "azurobe",
+        "mammorest"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "bamboo-valley-route",
+      "displayName": "翠竹灵踪",
+      "difficulty": "easy",
+      "difficultyScore": 0.85,
+      "rewardMultiplier": 0.92,
+      "sceneTags": [
+        "nature",
+        "flying"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "dinossom",
+      "palIds": [
+        "chikipi",
+        "lifmunk",
+        "gumoss",
+        "daedream",
+        "galeclaw",
+        "chillette",
+        "dinossom"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "tide-islands-route",
+      "displayName": "万潮之路",
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "sceneTags": [
+        "water",
+        "flying",
+        "dragon"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jormuntide",
+      "palIds": [
+        "fuack",
+        "teafant",
+        "pengullet",
+        "celaray",
+        "surfent",
+        "azurobe",
+        "jormuntide"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "obsidian-route",
+      "displayName": "黑曜龙脉",
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "sceneTags": [
+        "fire",
+        "dark",
+        "ancient"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "astegon",
+      "palIds": [
+        "lifmunk",
+        "gumoss",
+        "daedream",
+        "tombat",
+        "menasting",
+        "ragnahawk",
+        "astegon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "sandstone-route",
+      "displayName": "砂海遗民",
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "sceneTags": [
+        "ground",
+        "electric",
+        "ancient"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "menasting",
+      "palIds": [
+        "chikipi",
+        "cattiva",
+        "lifmunk",
+        "gumoss",
+        "tombat",
+        "beakon",
+        "menasting"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "silver-snow-route",
+      "displayName": "极霜天路",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "ice",
+        "flying"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "frostallion",
+      "palIds": [
+        "pengullet",
+        "teafant",
+        "chillette",
+        "galeclaw",
+        "nitewing",
+        "beakon",
+        "frostallion"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "sakura-island-route",
+      "displayName": "樱火巡礼",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "nature",
+        "summer",
+        "fire"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "ragnahawk",
+      "palIds": [
+        "chikipi",
+        "lifmunk",
+        "cattiva",
+        "galeclaw",
+        "nitewing",
+        "dinossom",
+        "ragnahawk"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "fallen-realm-route",
+      "displayName": "天坠回响",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "dark",
+        "electric",
+        "ancient"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "astegon",
+      "palIds": [
+        "lifmunk",
+        "daedream",
+        "galeclaw",
+        "tombat",
+        "beakon",
+        "menasting",
+        "astegon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "sunshine-route",
+      "displayName": "天阳飞升",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "flying",
+        "legendary",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "jetragon",
+      "palIds": [
+        "chikipi",
+        "galeclaw",
+        "nitewing",
+        "beakon",
+        "ragnahawk",
+        "frostallion",
+        "jetragon"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    },
+    {
+      "id": "world-tree-route",
+      "displayName": "终星树冠",
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "sceneTags": [
+        "dark",
+        "dragon",
+        "legendary",
+        "endgame"
+      ],
+      "tierCount": 7,
+      "terminalPalId": "xenolord",
+      "palIds": [
+        "lifmunk",
+        "daedream",
+        "tombat",
+        "menasting",
+        "astegon",
+        "jetragon",
+        "xenolord"
+      ],
+      "renderDiameters": [
+        64,
+        76,
+        90,
+        108,
+        130,
+        156,
+        188
+      ],
+      "collisionRadii": [
+        28,
+        33,
+        39,
+        46,
+        56,
+        67,
+        81
+      ],
+      "deliveryValues": [
+        8,
+        18,
+        38,
+        78,
+        160,
+        340,
+        888
+      ],
+      "spawnWeights": [
+        62,
+        28,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "assetCoverage": {
+        "available": 7,
+        "required": 7
+      },
+      "warnings": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "wind-island",
+      "displayName": "风起之岛",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "wind-island-route"
+      ],
+      "modifierType": "surface-friction"
+    },
+    {
+      "id": "bamboo-valley",
+      "displayName": "翠竹溪谷",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "bamboo-valley-route"
+      ],
+      "modifierType": "flow-zone"
+    },
+    {
+      "id": "tide-islands",
+      "displayName": "潮风群岛",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "tide-islands-route"
+      ],
+      "modifierType": "flow-zone"
+    },
+    {
+      "id": "obsidian-wastes",
+      "displayName": "黑曜焦土",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "obsidian-route"
+      ],
+      "modifierType": "impulse-zone"
+    },
+    {
+      "id": "sandstone-plateau",
+      "displayName": "砂岩台地",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "sandstone-route"
+      ],
+      "modifierType": "surface-friction"
+    },
+    {
+      "id": "silver-snow",
+      "displayName": "白银雪山",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "silver-snow-route"
+      ],
+      "modifierType": "surface-friction"
+    },
+    {
+      "id": "sakura-island",
+      "displayName": "樱花岛",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "sakura-island-route"
+      ],
+      "modifierType": "reward-zone"
+    },
+    {
+      "id": "fallen-realm",
+      "displayName": "天坠之地",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "fallen-realm-route"
+      ],
+      "modifierType": "impulse-zone"
+    },
+    {
+      "id": "sunshine-realm",
+      "displayName": "天阳乡",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "sunshine-route"
+      ],
+      "modifierType": "reward-zone"
+    },
+    {
+      "id": "world-tree",
+      "displayName": "世界树",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "modifierType": "reward-zone"
+    },
+    {
+      "id": "wildlife-sanctuary-1",
+      "displayName": "第一禁猎区",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "modifierType": "reward-zone"
+    },
+    {
+      "id": "wildlife-sanctuary-2",
+      "displayName": "第二禁猎区",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "modifierType": "reward-zone"
+    },
+    {
+      "id": "wildlife-sanctuary-3",
+      "displayName": "第三禁猎区",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "modifierType": "reward-zone"
+    },
+    {
+      "id": "oil-rig",
+      "displayName": "海上勘探油田",
+      "layouts": 2,
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "modifierType": "reward-zone"
+    }
+  ]
+}

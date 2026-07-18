@@ -1,5 +1,7 @@
 import type { Profile, UpgradeId } from "../persistence/profile";
 import type { SceneDefinition } from "./schemas";
+import { z } from "zod";
+import { balanceConfig } from "./balanceConfig";
 
 export interface UpgradeDefinition {
   id: UpgradeId;
@@ -12,65 +14,145 @@ export interface UpgradeDefinition {
 
 export const upgrades: readonly UpgradeDefinition[] = [
   {
-    id: "archive-desk",
-    name: "双轨档案台",
-    eyebrow: "ORDER CAPACITY",
-    description: "同时接收两份订单，让棋盘上的不同阶位都有交付目标。",
-    maxLevel: 1,
-    baseCost: 80,
-  },
-  {
     id: "field-capacitor",
     name: "场域电容",
     eyebrow: "EQUIPMENT RECOVERY",
     description: "每级缩短磁吸与震荡技能的冷却时间。",
-    maxLevel: 3,
-    baseCost: 70,
+    maxLevel: 5,
+    baseCost: 320,
   },
   {
     id: "trade-ledger",
     name: "协会账簿",
     eyebrow: "ORDER REWARD",
     description: "每级提高 10% 的订单调查金币收益。",
-    maxLevel: 3,
-    baseCost: 90,
+    maxLevel: 5,
+    baseCost: 360,
   },
   {
     id: "signal-lens",
     name: "讯号棱镜",
     eyebrow: "REROLL COST",
     description: "每级降低下一只帕鲁的重抽费用。",
-    maxLevel: 3,
-    baseCost: 55,
+    maxLevel: 5,
+    baseCost: 260,
+  },
+  {
+    id: "magnet-coil",
+    name: "磁吸线圈",
+    eyebrow: "MAGNET RANGE",
+    description: "每级扩大同类磁吸的检测范围，满级覆盖整个合成场。",
+    maxLevel: 5,
+    baseCost: 300,
+  },
+  {
+    id: "shake-amplifier",
+    name: "震荡增幅器",
+    eyebrow: "SHAKE FORCE",
+    description: "每级提高震荡技能随机施加的最小与最大外力。",
+    maxLevel: 5,
+    baseCost: 300,
+  },
+  {
+    id: "launcher-cooler",
+    name: "发射台冷却器",
+    eyebrow: "LAUNCH RECOVERY",
+    description: "每级缩短投射冷却，满级只需 0.1 秒。",
+    maxLevel: 5,
+    baseCost: 340,
   },
 ] as const;
 
-export function upgradeCost(definition: UpgradeDefinition, currentLevel: number) {
-  return Math.round(definition.baseCost * (1 + currentLevel * 0.85));
+const SkillDefinitionSchema = z.object({
+  id: z.enum(["magnet", "shake", "reroll"]),
+  displayName: z.string().min(1),
+  upgradeId: z.enum(["field-capacitor", "signal-lens"]),
+  maxUpgradeLevel: z.number().int().nonnegative(),
+  cooldown: z.object({
+    baseTicks: z.number().int().positive(),
+    minimumTicks: z.number().int().nonnegative(),
+    reductionPerLevel: z.number().int().nonnegative(),
+  }).optional(),
+  cost: z.object({
+    baseCoins: z.number().int().nonnegative(),
+    minimumCoins: z.number().int().nonnegative(),
+    reductionPerLevel: z.number().int().nonnegative(),
+  }).optional(),
+}).refine((skill) => skill.cooldown || skill.cost, { message: "A skill needs a cooldown, a cost, or both" });
+
+const SkillCatalogSchema = z.array(SkillDefinitionSchema).length(3).superRefine((skills, context) => {
+  if (new Set(skills.map((skill) => skill.id)).size !== skills.length) {
+    context.addIssue({ code: "custom", message: "Skill IDs must be unique" });
+  }
+});
+
+export const skillDefinitions = SkillCatalogSchema.parse([
+  {
+    id: "magnet",
+    displayName: "同类磁吸",
+    upgradeId: "field-capacitor",
+    maxUpgradeLevel: 5,
+    cooldown: { baseTicks: 720, minimumTicks: 300, reductionPerLevel: 84 },
+  },
+  {
+    id: "shake",
+    displayName: "场地震荡",
+    upgradeId: "field-capacitor",
+    maxUpgradeLevel: 5,
+    cooldown: { baseTicks: 900, minimumTicks: 360, reductionPerLevel: 108 },
+  },
+  {
+    id: "reroll",
+    displayName: "讯号重抽",
+    upgradeId: "signal-lens",
+    maxUpgradeLevel: 5,
+    cost: { baseCoins: 24, minimumCoins: 4, reductionPerLevel: 4 },
+  },
+]);
+
+function skillDefinition(id: (typeof skillDefinitions)[number]["id"]) {
+  const definition = skillDefinitions.find((skill) => skill.id === id);
+  if (!definition) throw new Error(`Missing skill definition: ${id}`);
+  return definition;
 }
 
-export function orderSlotCount(profile: Profile) {
-  return profile.upgrades["archive-desk"] > 0 ? 2 : 1;
+export function upgradeCost(definition: UpgradeDefinition, currentLevel: number) {
+  return Math.round(definition.baseCost * (1 + currentLevel * balanceConfig.economy.upgradeCostGrowthPerLevel));
 }
 
 export function orderRewardMultiplier(profile: Profile) {
-  return 1 + profile.upgrades["trade-ledger"] * 0.1;
+  return 1 + profile.upgrades["trade-ledger"] * balanceConfig.economy.orderRewardPerLedgerLevel;
 }
 
 export function rerollCost(profile: Profile) {
-  return Math.max(5, 15 - profile.upgrades["signal-lens"] * 3);
+  const definition = skillDefinition("reroll");
+  const cost = definition.cost!;
+  return Math.max(cost.minimumCoins, cost.baseCoins - profile.upgrades[definition.upgradeId] * cost.reductionPerLevel);
 }
 
 export function magnetCooldownTicks(profile: Profile) {
-  return Math.max(360, 720 - profile.upgrades["field-capacitor"] * 90);
+  const definition = skillDefinition("magnet");
+  const cooldown = definition.cooldown!;
+  return Math.max(cooldown.minimumTicks, cooldown.baseTicks - profile.upgrades[definition.upgradeId] * cooldown.reductionPerLevel);
 }
 
 export function shakeCooldownTicks(profile: Profile) {
-  return Math.max(540, 900 - profile.upgrades["field-capacitor"] * 90);
+  const definition = skillDefinition("shake");
+  const cooldown = definition.cooldown!;
+  return Math.max(cooldown.minimumTicks, cooldown.baseTicks - profile.upgrades[definition.upgradeId] * cooldown.reductionPerLevel);
 }
 
-export function researchRank(profile: Profile) {
-  return 1 + profile.routesCompleted.length * 2 + Object.values(profile.upgrades).reduce((sum, level) => sum + level, 0);
+export function magnetDetectionRange(profile: Profile) {
+  return [82, 130, 220, 360, 680, 1400][profile.upgrades["magnet-coil"]] ?? 82;
+}
+
+export function shakeForceRange(profile: Profile) {
+  const max = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06][profile.upgrades["shake-amplifier"]] ?? 0.01;
+  return { min: 0, max };
+}
+
+export function launcherCooldownTicks(profile: Profile) {
+  return Math.max(6, 180 - profile.upgrades["launcher-cooler"] * 35);
 }
 
 export interface SceneUnlockProgress {

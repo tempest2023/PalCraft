@@ -22,7 +22,7 @@ function layout(
     launcher: { x: launcherX, y: 1036 },
     staticBodies,
     sensorZones: [
-      { id: `${id}-delivery`, kind: "delivery", geometry: rectangle(360, 76, 220, 84) },
+      { id: `${id}-delivery`, kind: "delivery", geometry: rectangle(360, 80, 692, 132) },
       { id: `${id}-danger`, kind: "danger", geometry: rectangle(360, 96, 652, 124) },
       { id: modifierZoneId, kind: "modifier", geometry: modifierGeometry },
     ],
@@ -46,6 +46,14 @@ const shelf = (id: string, x: number, y: number, width: number, angle: number, c
 });
 
 export const sceneLayouts: Record<string, LayoutVariant[]> = {
+  "bamboo-valley": [
+    layout("bamboo-open", "翠竹溪谷", "bamboo-breeze", rectangle(360, 560, 520, 210)),
+    layout("bamboo-grove", "竹影回廊", "bamboo-breeze", rectangle(360, 560, 500, 220), [shelf("west-bamboo", 205, 710, 132, -0.32, "accent"), shelf("east-bamboo", 515, 690, 132, 0.32, "accent")], 346),
+  ],
+  "sunshine-realm": [
+    layout("sunshine-open", "天阳圣境", "solar-blessing", circle(360, 500, 136)),
+    layout("sunshine-gates", "日轮门廊", "solar-blessing", circle(360, 510, 148), [shelf("west-sun-gate", 198, 700, 142, -0.4, "accent"), shelf("east-sun-gate", 522, 700, 142, 0.4, "accent")], 374),
+  ],
   "verdant-basin": [
     layout("meadow-open", "开阔草甸", "meadow-main", rectangle(360, 570, 520, 260)),
     layout("meadow-stones", "溪石草甸", "meadow-main", rectangle(360, 570, 500, 250), [rock("west-moss-stone", 188, 742, 28), rock("east-moss-stone", 524, 668, 34)], 332),

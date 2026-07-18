@@ -18,6 +18,6 @@ describe("specimen archive", () => {
 
   it("indexes shared terminal Pals without duplicate route names", () => {
     const index = indexRouteNamesByPalId([dragonRoute, skyRoute]);
-    expect(index.get("jetragon")).toEqual([dragonRoute.displayName, skyRoute.displayName]);
+    expect(index.get("pengullet")).toEqual([dragonRoute.displayName, skyRoute.displayName]);
   });
 });

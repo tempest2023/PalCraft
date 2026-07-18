@@ -2,16 +2,14 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "./App.css";
 import { loadRuntimeContent } from "./content/runtimeContent";
-import { gameContent } from "./content/gameContent";
 import { hydratePlatformPersistence } from "./persistence/bootstrap";
 
 async function bootstrap() {
   const [, runtimeContent] = await Promise.all([hydratePlatformPersistence(), loadRuntimeContent()]);
-  if (runtimeContent.contentVersion !== gameContent.version) throw new Error("Runtime content version does not match the application");
   const { default: App } = await import("./App");
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <React.StrictMode>
-      <App />
+      <App runtimeContent={runtimeContent} />
     </React.StrictMode>,
   );
 }

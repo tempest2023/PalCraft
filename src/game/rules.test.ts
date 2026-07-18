@@ -9,20 +9,23 @@ import {
 } from "../content/gameContent";
 import {
   magnetCooldownTicks,
+  launcherCooldownTicks,
   orderRewardMultiplier,
-  orderSlotCount,
   rerollCost,
+  shakeForceRange,
   upgradeCost,
   upgrades,
+  skillDefinitions,
 } from "../content/progression";
-import { chooseSpawnTier, getNextTier, orderReward, xorshift32 } from "./rules";
+import { chooseSpawnTier, getNextTier, isMergeContactEligible, orderReward, orderTierForIndex, xorshift32 } from "./rules";
+import { balanceConfig } from "../content/balanceConfig";
 import { defaultProfile, migrateProfile, recordTutorialEvent, tutorialComplete } from "../persistence/profile";
 import { migrateRunSave, RunSaveSchema } from "../persistence/runSave";
 
 describe("PalCraft content", () => {
-  it("keeps route tiers continuous and ends with Jetragon", () => {
+  it("keeps route tiers continuous and ends with the grassland boss", () => {
     expect(dragonRoute.tiers.map((tier) => tier.tier)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(dragonRoute.tiers[dragonRoute.tiers.length - 1]?.palId).toBe("jetragon");
+    expect(dragonRoute.tiers[dragonRoute.tiers.length - 1]?.palId).toBe("mammorest");
   });
 
   it("links the grassland scene to an approved route", () => {
@@ -31,14 +34,16 @@ describe("PalCraft content", () => {
   });
 
   it("ships every planned biome as validated scene content", () => {
-    expect(scenes.map((scene) => scene.displayName)).toEqual([
-      "风起草原",
-      "远洋潮庭",
-      "赤沙遗迹",
-      "霜封雪山",
-      "灼热火山",
+    expect(scenes.filter((scene) => scene.campaign.kind === "mainline").map((scene) => scene.displayName)).toEqual([
+      "风起之岛",
+      "翠竹溪谷",
+      "潮风群岛",
+      "黑曜焦土",
+      "砂岩台地",
+      "白银雪山",
+      "樱花岛",
       "天坠之地",
-      "天阳岛",
+      "天阳乡",
       "世界树",
     ]);
     expect(new Set(scenes.map((scene) => scene.modifier.type))).toEqual(new Set([
@@ -49,11 +54,12 @@ describe("PalCraft content", () => {
     ]));
   });
 
-  it("keeps every route continuous and ending at Jetragon", () => {
+  it("keeps every map on one continuous seven-tier route", () => {
     for (const route of routes) {
       expect(route.tiers.map((tier) => tier.tier)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-      expect(route.tiers[route.tiers.length - 1].displayName).toBe("空涡龙");
     }
+    expect(routes[8].tiers[routes[8].tiers.length - 1]?.displayName).toBe("空涡龙");
+    expect(routes[9].tiers[routes[9].tiers.length - 1]?.displayName).toBe("枯星龙");
   });
 
   it("resolves every scene route reference and recommended route", () => {
@@ -81,6 +87,13 @@ describe("game rules", () => {
     expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(48);
   });
 
+  it("requires a gentle collision or sustained contact before merging", () => {
+    const rules = balanceConfig.mergeRules;
+    expect(isMergeContactEligible(4, 0, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(true);
+    expect(isMergeContactEligible(18, rules.sustainedContactTicks - 1, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(false);
+    expect(isMergeContactEligible(18, rules.sustainedContactTicks, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(true);
+  });
+
   it("replays the same random sequence from the same seed", () => {
     const first = xorshift32(42);
     const second = xorshift32(42);
@@ -93,7 +106,7 @@ describe("game rules", () => {
 
   it("validates the minimal run state needed to rebuild Matter bodies", () => {
     const parsed = RunSaveSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       contentVersion: gameContent.version,
       sceneId: "verdant-basin",
       layoutVariantId: "meadow-open",
@@ -142,7 +155,7 @@ describe("game rules", () => {
       }],
       updatedAt: 1,
     });
-    expect(migrated?.schemaVersion).toBe(4);
+    expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.layoutVariantId).toBe("legacy-default");
     expect(migrated?.orders).toEqual([{ tier: 2, reward: 0 }]);
     expect(migrated?.entities[0].velocityY).toBe(-2);
@@ -162,10 +175,20 @@ describe("game rules", () => {
       highestTier: 2,
       magnetCooldownTicks: 0,
       shakeCooldownTicks: 0,
-      entities: [],
+      entities: [{
+        tier: 1,
+        x: 360,
+        y: 480,
+        velocityX: 0,
+        velocityY: 0,
+        angle: 0,
+        angularVelocity: 0,
+      }],
       updatedAt: 1,
     });
     expect(migrated?.orders[0].reward).toBe(37);
+    expect(migrated?.schemaVersion).toBe(5);
+    expect(migrated?.entities[0].rewardMultiplier).toBe(1);
   });
 
   it("migrates v1 profiles into the permanent research model", () => {
@@ -179,7 +202,7 @@ describe("game rules", () => {
     });
     expect(migrated.schemaVersion).toBe(3);
     expect(migrated.coins).toBe(125);
-    expect(migrated.upgrades["archive-desk"]).toBe(0);
+    expect(migrated.upgrades["launcher-cooler"]).toBe(0);
     expect(migrated.settings.soundEnabled).toBe(true);
     expect(migrated.recentRouteIds).toEqual([]);
   });
@@ -203,17 +226,31 @@ describe("game rules", () => {
     const upgraded = {
       ...structuredClone(defaultProfile),
       upgrades: {
-        "archive-desk": 1 as const,
         "field-capacitor": 2,
         "trade-ledger": 3,
         "signal-lens": 2,
+        "magnet-coil": 2,
+        "shake-amplifier": 2,
+        "launcher-cooler": 2,
       },
     };
-    expect(orderSlotCount(upgraded)).toBe(2);
     expect(orderRewardMultiplier(upgraded)).toBeCloseTo(1.3);
-    expect(rerollCost(upgraded)).toBe(9);
-    expect(magnetCooldownTicks(upgraded)).toBe(540);
-    expect(upgradeCost(upgrades[0], 0)).toBe(80);
+    expect(rerollCost(upgraded)).toBe(16);
+    expect(magnetCooldownTicks(upgraded)).toBe(552);
+    expect(launcherCooldownTicks(upgraded)).toBe(110);
+    expect(shakeForceRange(upgraded)).toEqual({ min: 0, max: 0.03 });
+    expect(upgradeCost(upgrades[0], 0)).toBe(320);
+    expect(skillDefinitions.map((skill) => skill.id)).toEqual(["magnet", "shake", "reroll"]);
+  });
+
+  it("progresses orders through the fixed T3-T7 schedule", () => {
+    expect(Array.from({ length: 16 }, (_, index) => orderTierForIndex(index))).toEqual([
+      3, 3, 3, 3, 3,
+      4, 4, 4, 4,
+      5, 5, 5,
+      6, 6,
+      7, 7,
+    ]);
   });
 
   it("tracks tutorial objectives independently of completion order", () => {
