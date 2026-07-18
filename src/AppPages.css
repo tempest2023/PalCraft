@@ -44,6 +44,7 @@
   text-align: right;
 }
 .page-counter small { color: rgb(23 54 40 / 42%); font-size: 11px; }
+.page-counter--icon { width: 48px; height: 48px; padding: 5px; }
 
 .selected-biome {
   position: relative;
@@ -195,7 +196,7 @@
 }
 .research-ledger div + div { border-left: 1px solid rgb(255 246 216 / 16%); }
 .research-ledger small, .research-ledger strong { display: block; text-align: center; }
-.research-ledger .ui-icon { width: 27px; height: 27px; margin: 0 auto 3px; }
+.research-ledger .ui-icon { width: 48px; height: 48px; margin: 0 auto 5px; }
 .research-ledger small { color: rgb(255 246 216 / 58%); font-size: 8px; }
 .research-ledger strong { margin-top: 4px; font-family: "Lilita One", sans-serif; font-size: 24px; }
 .upgrade-list { padding: 0 16px; display: grid; gap: 11px; }
@@ -269,7 +270,7 @@
 .archive-grid .archive-portrait img { width: 96%; height: 96%; }
 .archive-grid h3 { margin: 0; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .archive-grid p { margin: 2px 0 0; overflow: hidden; color: rgb(23 54 40 / 48%); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-.archive-grid .is-unknown img { opacity: .18; filter: grayscale(1) brightness(.5); }
+.archive-grid .is-unknown img { opacity: .82; }
 .archive-portrait {
   position: relative;
   display: grid;

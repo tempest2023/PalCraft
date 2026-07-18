@@ -6,9 +6,9 @@ import { reconcileRunSave } from "./runCompatibility";
 const savedRun = RunSaveSchema.parse({
   schemaVersion: 5,
   contentVersion: "content-older",
-  sceneId: "verdant-basin",
+  sceneId: "wind-island",
   layoutVariantId: "layout-removed",
-  routeId: "dragon-ascent",
+  routeId: "wind-island-route",
   rngState: 42,
   tick: 300,
   nextTier: 1,

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="未知帕鲁">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#233d36"/>
+      <stop offset="1" stop-color="#111f1b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="116" fill="url(#bg)" stroke="#f3d875" stroke-width="10" stroke-dasharray="16 10"/>
+  <path d="M72 176c6-35 25-55 56-55s50 20 56 55v24H72z" fill="#416057"/>
+  <circle cx="128" cy="91" r="48" fill="#416057"/>
+  <path d="M91 62 72 30l44 20m49 12 19-32-44 20" fill="#416057" stroke="#416057" stroke-width="12" stroke-linejoin="round"/>
+  <text x="128" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="78" font-weight="900" fill="#fff3c4">?</text>
+</svg>

@@ -1,21 +1,19 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "content-0.6.0",
+  "contentVersion": "content-0.7.0",
   "routes": [
     {
-      "id": "dragon-ascent",
-      "displayName": "龙脉远征",
-      "description": "从草原伙伴一路合成至传说中的空涡龙。",
+      "id": "wind-island-route",
+      "displayName": "风岛森语",
+      "description": "从初识的草原伙伴一路成长，唤醒守望风起之岛的森猛犸。",
       "sceneTags": [
         "nature",
         "starter",
-        "dragon",
-        "fire",
-        "endgame"
+        "ground"
       ],
-      "difficulty": "normal",
-      "difficultyScore": 1,
-      "rewardMultiplier": 1,
+      "difficulty": "easy",
+      "difficultyScore": 0.85,
+      "rewardMultiplier": 0.92,
       "tiers": [
         {
           "tier": 1,
@@ -26,7 +24,7 @@
           "accent": "#9b7a66",
           "renderDiameter": 64,
           "collisionRadius": 28,
-          "density": 0.0018,
+          "density": 0.001692,
           "frictionAir": 0.034,
           "restitution": 0.47,
           "spawnWeight": 62,
@@ -40,6 +38,259 @@
           "epithet": "粉爪游侠",
           "color": "#ef9da8",
           "accent": "#873f59",
+          "renderDiameter": 76,
+          "collisionRadius": 33,
+          "density": 0.0020304,
+          "frictionAir": 0.032,
+          "restitution": 0.425,
+          "spawnWeight": 28,
+          "deliveryValue": 18,
+          "rarity": 1
+        },
+        {
+          "tier": 3,
+          "palId": "pengullet",
+          "displayName": "企丸丸",
+          "epithet": "水蓝先锋",
+          "color": "#74c8df",
+          "accent": "#285a79",
+          "renderDiameter": 90,
+          "collisionRadius": 39,
+          "density": 0.0023688,
+          "frictionAir": 0.030000000000000002,
+          "restitution": 0.38,
+          "spawnWeight": 10,
+          "deliveryValue": 38,
+          "rarity": 1
+        },
+        {
+          "tier": 4,
+          "palId": "chillette",
+          "displayName": "疾旋鼬",
+          "epithet": "冰风长尾",
+          "color": "#8fe0dc",
+          "accent": "#3c7fa1",
+          "renderDiameter": 108,
+          "collisionRadius": 46,
+          "density": 0.0027071999999999995,
+          "frictionAir": 0.028000000000000004,
+          "restitution": 0.33499999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 78,
+          "rarity": 2
+        },
+        {
+          "tier": 5,
+          "palId": "dinossom",
+          "displayName": "花冠龙",
+          "epithet": "森野龙裔",
+          "color": "#8fcf75",
+          "accent": "#446f3e",
+          "renderDiameter": 130,
+          "collisionRadius": 56,
+          "density": 0.0030456,
+          "frictionAir": 0.026000000000000002,
+          "restitution": 0.29,
+          "spawnWeight": 0,
+          "deliveryValue": 160,
+          "rarity": 3
+        },
+        {
+          "tier": 6,
+          "palId": "azurobe",
+          "displayName": "碧海龙",
+          "epithet": "深蓝歌者",
+          "color": "#6b8fd0",
+          "accent": "#3a4a7c",
+          "renderDiameter": 156,
+          "collisionRadius": 67,
+          "density": 0.003384,
+          "frictionAir": 0.024,
+          "restitution": 0.245,
+          "spawnWeight": 0,
+          "deliveryValue": 340,
+          "rarity": 4
+        },
+        {
+          "tier": 7,
+          "palId": "mammorest",
+          "displayName": "森猛犸",
+          "epithet": "草原的古老守望者",
+          "color": "#66894f",
+          "accent": "#d5c568",
+          "renderDiameter": 188,
+          "collisionRadius": 81,
+          "density": 0.0037224,
+          "frictionAir": 0.022000000000000002,
+          "restitution": 0.19999999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 888,
+          "rarity": 5
+        }
+      ]
+    },
+    {
+      "id": "bamboo-valley-route",
+      "displayName": "翠竹灵踪",
+      "description": "沿竹影寻找溪谷守护者，让自然系伙伴完成第一次真正的远征。",
+      "sceneTags": [
+        "nature",
+        "flying"
+      ],
+      "difficulty": "easy",
+      "difficultyScore": 0.85,
+      "rewardMultiplier": 0.92,
+      "tiers": [
+        {
+          "tier": 1,
+          "palId": "chikipi",
+          "displayName": "皮皮鸡",
+          "epithet": "草羽学徒",
+          "color": "#f3dfb5",
+          "accent": "#b8784d",
+          "renderDiameter": 64,
+          "collisionRadius": 28,
+          "density": 0.001692,
+          "frictionAir": 0.034,
+          "restitution": 0.47,
+          "spawnWeight": 62,
+          "deliveryValue": 8,
+          "rarity": 1
+        },
+        {
+          "tier": 2,
+          "palId": "lifmunk",
+          "displayName": "翠叶鼠",
+          "epithet": "遗迹拾荒者",
+          "color": "#8ecb68",
+          "accent": "#426e42",
+          "renderDiameter": 76,
+          "collisionRadius": 33,
+          "density": 0.0020304,
+          "frictionAir": 0.032,
+          "restitution": 0.425,
+          "spawnWeight": 28,
+          "deliveryValue": 18,
+          "rarity": 1
+        },
+        {
+          "tier": 3,
+          "palId": "gumoss",
+          "displayName": "玉藻狐",
+          "epithet": "苔原幻影",
+          "color": "#8fba73",
+          "accent": "#536642",
+          "renderDiameter": 90,
+          "collisionRadius": 39,
+          "density": 0.0023688,
+          "frictionAir": 0.030000000000000002,
+          "restitution": 0.38,
+          "spawnWeight": 10,
+          "deliveryValue": 38,
+          "rarity": 1
+        },
+        {
+          "tier": 4,
+          "palId": "daedream",
+          "displayName": "寐魔",
+          "epithet": "幽光梦行",
+          "color": "#8d78ad",
+          "accent": "#43395d",
+          "renderDiameter": 108,
+          "collisionRadius": 46,
+          "density": 0.0027071999999999995,
+          "frictionAir": 0.028000000000000004,
+          "restitution": 0.33499999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 78,
+          "rarity": 2
+        },
+        {
+          "tier": 5,
+          "palId": "galeclaw",
+          "displayName": "疾风隼",
+          "epithet": "追风利爪",
+          "color": "#d9cec1",
+          "accent": "#685d5a",
+          "renderDiameter": 130,
+          "collisionRadius": 56,
+          "density": 0.0030456,
+          "frictionAir": 0.026000000000000002,
+          "restitution": 0.29,
+          "spawnWeight": 0,
+          "deliveryValue": 160,
+          "rarity": 2
+        },
+        {
+          "tier": 6,
+          "palId": "chillette",
+          "displayName": "疾旋鼬",
+          "epithet": "冰风长尾",
+          "color": "#8fe0dc",
+          "accent": "#3c7fa1",
+          "renderDiameter": 156,
+          "collisionRadius": 67,
+          "density": 0.003384,
+          "frictionAir": 0.024,
+          "restitution": 0.245,
+          "spawnWeight": 0,
+          "deliveryValue": 340,
+          "rarity": 2
+        },
+        {
+          "tier": 7,
+          "palId": "dinossom",
+          "displayName": "花冠龙",
+          "epithet": "森野龙裔",
+          "color": "#8fcf75",
+          "accent": "#446f3e",
+          "renderDiameter": 188,
+          "collisionRadius": 81,
+          "density": 0.0037224,
+          "frictionAir": 0.022000000000000002,
+          "restitution": 0.19999999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 888,
+          "rarity": 3
+        }
+      ]
+    },
+    {
+      "id": "tide-islands-route",
+      "displayName": "万潮之路",
+      "description": "跨过群岛与深蓝海沟，最终与万潮之主海誓龙会合。",
+      "sceneTags": [
+        "water",
+        "flying",
+        "dragon"
+      ],
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "tiers": [
+        {
+          "tier": 1,
+          "palId": "fuack",
+          "displayName": "冲浪鸭",
+          "epithet": "蓝浪新手",
+          "color": "#6bbfe0",
+          "accent": "#2d5d87",
+          "renderDiameter": 64,
+          "collisionRadius": 28,
+          "density": 0.0018,
+          "frictionAir": 0.034,
+          "restitution": 0.47,
+          "spawnWeight": 62,
+          "deliveryValue": 8,
+          "rarity": 1
+        },
+        {
+          "tier": 2,
+          "palId": "teafant",
+          "displayName": "壶小象",
+          "epithet": "清泉幼象",
+          "color": "#8bcad7",
+          "accent": "#4d7c8f",
           "renderDiameter": 76,
           "collisionRadius": 33,
           "density": 0.00216,
@@ -67,11 +318,11 @@
         },
         {
           "tier": 4,
-          "palId": "chillette",
-          "displayName": "疾旋鼬",
-          "epithet": "冰风长尾",
-          "color": "#8fe0dc",
-          "accent": "#3c7fa1",
+          "palId": "celaray",
+          "displayName": "滑水蛇",
+          "epithet": "潮面飞行",
+          "color": "#85d3c7",
+          "accent": "#347b75",
           "renderDiameter": 108,
           "collisionRadius": 46,
           "density": 0.0028799999999999997,
@@ -83,11 +334,11 @@
         },
         {
           "tier": 5,
-          "palId": "dinossom",
-          "displayName": "花冠龙",
-          "epithet": "森野龙裔",
-          "color": "#8fcf75",
-          "accent": "#446f3e",
+          "palId": "surfent",
+          "displayName": "覆海龙",
+          "epithet": "碧潮长躯",
+          "color": "#559ebc",
+          "accent": "#285069",
           "renderDiameter": 130,
           "collisionRadius": 56,
           "density": 0.00324,
@@ -99,11 +350,11 @@
         },
         {
           "tier": 6,
-          "palId": "astegon",
-          "displayName": "魔渊龙",
-          "epithet": "深渊重翼",
-          "color": "#57536f",
-          "accent": "#d16a72",
+          "palId": "azurobe",
+          "displayName": "碧海龙",
+          "epithet": "深蓝歌者",
+          "color": "#6b8fd0",
+          "accent": "#3a4a7c",
           "renderDiameter": 156,
           "collisionRadius": 67,
           "density": 0.0036,
@@ -111,15 +362,15 @@
           "restitution": 0.245,
           "spawnWeight": 0,
           "deliveryValue": 340,
-          "rarity": 5
+          "rarity": 4
         },
         {
           "tier": 7,
-          "palId": "jetragon",
-          "displayName": "空涡龙",
-          "epithet": "天穹终点",
-          "color": "#d9d5c9",
-          "accent": "#e9684a",
+          "palId": "jormuntide",
+          "displayName": "海誓龙",
+          "epithet": "万潮之主",
+          "color": "#365f76",
+          "accent": "#d0b465",
           "renderDiameter": 188,
           "collisionRadius": 81,
           "density": 0.00396,
@@ -132,19 +383,144 @@
       ]
     },
     {
-      "id": "skyward-flight",
-      "displayName": "长空巡游",
-      "description": "轻盈的飞行伙伴拥有更高弹性，也更容易被场地气流改变方向。",
+      "id": "obsidian-route",
+      "displayName": "黑曜龙脉",
+      "description": "穿过灼热裂隙与黑曜矿脉，追寻沉睡在地心的魔渊龙。",
       "sceneTags": [
-        "flying",
-        "ice",
-        "water",
-        "ancient",
-        "endgame"
+        "fire",
+        "dark",
+        "ancient"
       ],
-      "difficulty": "hard",
-      "difficultyScore": 1.2,
-      "rewardMultiplier": 1.18,
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
+      "tiers": [
+        {
+          "tier": 1,
+          "palId": "lifmunk",
+          "displayName": "翠叶鼠",
+          "epithet": "遗迹拾荒者",
+          "color": "#8ecb68",
+          "accent": "#426e42",
+          "renderDiameter": 64,
+          "collisionRadius": 28,
+          "density": 0.0018,
+          "frictionAir": 0.034,
+          "restitution": 0.47,
+          "spawnWeight": 62,
+          "deliveryValue": 8,
+          "rarity": 1
+        },
+        {
+          "tier": 2,
+          "palId": "gumoss",
+          "displayName": "玉藻狐",
+          "epithet": "苔原幻影",
+          "color": "#8fba73",
+          "accent": "#536642",
+          "renderDiameter": 76,
+          "collisionRadius": 33,
+          "density": 0.00216,
+          "frictionAir": 0.032,
+          "restitution": 0.425,
+          "spawnWeight": 28,
+          "deliveryValue": 18,
+          "rarity": 1
+        },
+        {
+          "tier": 3,
+          "palId": "daedream",
+          "displayName": "寐魔",
+          "epithet": "幽光梦行",
+          "color": "#8d78ad",
+          "accent": "#43395d",
+          "renderDiameter": 90,
+          "collisionRadius": 39,
+          "density": 0.00252,
+          "frictionAir": 0.030000000000000002,
+          "restitution": 0.38,
+          "spawnWeight": 10,
+          "deliveryValue": 38,
+          "rarity": 2
+        },
+        {
+          "tier": 4,
+          "palId": "tombat",
+          "displayName": "猫蝠怪",
+          "epithet": "暗夜巡游",
+          "color": "#5c6d92",
+          "accent": "#353655",
+          "renderDiameter": 108,
+          "collisionRadius": 46,
+          "density": 0.0028799999999999997,
+          "frictionAir": 0.028000000000000004,
+          "restitution": 0.33499999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 78,
+          "rarity": 3
+        },
+        {
+          "tier": 5,
+          "palId": "menasting",
+          "displayName": "冥铠蝎",
+          "epithet": "黑甲遗民",
+          "color": "#4d5962",
+          "accent": "#b85e64",
+          "renderDiameter": 130,
+          "collisionRadius": 56,
+          "density": 0.00324,
+          "frictionAir": 0.026000000000000002,
+          "restitution": 0.29,
+          "spawnWeight": 0,
+          "deliveryValue": 160,
+          "rarity": 4
+        },
+        {
+          "tier": 6,
+          "palId": "ragnahawk",
+          "displayName": "燧火鸟",
+          "epithet": "赤焰远翼",
+          "color": "#d97957",
+          "accent": "#663c47",
+          "renderDiameter": 156,
+          "collisionRadius": 67,
+          "density": 0.0036,
+          "frictionAir": 0.024,
+          "restitution": 0.245,
+          "spawnWeight": 0,
+          "deliveryValue": 340,
+          "rarity": 4
+        },
+        {
+          "tier": 7,
+          "palId": "astegon",
+          "displayName": "魔渊龙",
+          "epithet": "深渊重翼",
+          "color": "#57536f",
+          "accent": "#d16a72",
+          "renderDiameter": 188,
+          "collisionRadius": 81,
+          "density": 0.00396,
+          "frictionAir": 0.022000000000000002,
+          "restitution": 0.19999999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 888,
+          "rarity": 5
+        }
+      ]
+    },
+    {
+      "id": "sandstone-route",
+      "displayName": "砂海遗民",
+      "description": "在风蚀台地收集失落讯号，找到守卫古代遗迹的冥铠蝎。",
+      "sceneTags": [
+        "ground",
+        "electric",
+        "ancient"
+      ],
+      "difficulty": "normal",
+      "difficultyScore": 1,
+      "rewardMultiplier": 1,
       "tiers": [
         {
           "tier": 1,
@@ -155,135 +531,133 @@
           "accent": "#b8784d",
           "renderDiameter": 64,
           "collisionRadius": 28,
-          "density": 0.0014759999999999999,
+          "density": 0.0018,
           "frictionAir": 0.034,
-          "restitution": 0.5499999999999999,
+          "restitution": 0.47,
           "spawnWeight": 62,
           "deliveryValue": 8,
           "rarity": 1
         },
         {
           "tier": 2,
-          "palId": "galeclaw",
-          "displayName": "疾风隼",
-          "epithet": "追风利爪",
-          "color": "#d9cec1",
-          "accent": "#685d5a",
+          "palId": "cattiva",
+          "displayName": "捣蛋猫",
+          "epithet": "粉爪游侠",
+          "color": "#ef9da8",
+          "accent": "#873f59",
           "renderDiameter": 76,
           "collisionRadius": 33,
-          "density": 0.0017712,
+          "density": 0.00216,
           "frictionAir": 0.032,
-          "restitution": 0.505,
+          "restitution": 0.425,
           "spawnWeight": 28,
           "deliveryValue": 18,
-          "rarity": 2
+          "rarity": 1
         },
         {
           "tier": 3,
-          "palId": "nitewing",
-          "displayName": "天擒鸟",
-          "epithet": "夜空猎手",
-          "color": "#8ba7c2",
-          "accent": "#3f4a6d",
+          "palId": "lifmunk",
+          "displayName": "翠叶鼠",
+          "epithet": "遗迹拾荒者",
+          "color": "#8ecb68",
+          "accent": "#426e42",
           "renderDiameter": 90,
           "collisionRadius": 39,
-          "density": 0.0020664,
+          "density": 0.00252,
           "frictionAir": 0.030000000000000002,
-          "restitution": 0.46,
+          "restitution": 0.38,
           "spawnWeight": 10,
           "deliveryValue": 38,
-          "rarity": 2
+          "rarity": 1
         },
         {
           "tier": 4,
+          "palId": "gumoss",
+          "displayName": "玉藻狐",
+          "epithet": "苔原幻影",
+          "color": "#8fba73",
+          "accent": "#536642",
+          "renderDiameter": 108,
+          "collisionRadius": 46,
+          "density": 0.0028799999999999997,
+          "frictionAir": 0.028000000000000004,
+          "restitution": 0.33499999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 78,
+          "rarity": 1
+        },
+        {
+          "tier": 5,
+          "palId": "tombat",
+          "displayName": "猫蝠怪",
+          "epithet": "暗夜巡游",
+          "color": "#5c6d92",
+          "accent": "#353655",
+          "renderDiameter": 130,
+          "collisionRadius": 56,
+          "density": 0.00324,
+          "frictionAir": 0.026000000000000002,
+          "restitution": 0.29,
+          "spawnWeight": 0,
+          "deliveryValue": 160,
+          "rarity": 3
+        },
+        {
+          "tier": 6,
           "palId": "beakon",
           "displayName": "迅雷鸟",
           "epithet": "雷羽破空",
           "color": "#e9ce52",
           "accent": "#3d5263",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
-          "density": 0.0023615999999999997,
-          "frictionAir": 0.028000000000000004,
-          "restitution": 0.415,
+          "renderDiameter": 156,
+          "collisionRadius": 67,
+          "density": 0.0036,
+          "frictionAir": 0.024,
+          "restitution": 0.245,
           "spawnWeight": 0,
-          "deliveryValue": 78,
+          "deliveryValue": 340,
           "rarity": 3
         },
         {
-          "tier": 5,
-          "palId": "ragnahawk",
-          "displayName": "燧火鸟",
-          "epithet": "赤焰远翼",
-          "color": "#d97957",
-          "accent": "#663c47",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
-          "density": 0.0026567999999999995,
-          "frictionAir": 0.026000000000000002,
-          "restitution": 0.37,
-          "spawnWeight": 0,
-          "deliveryValue": 160,
-          "rarity": 4
-        },
-        {
-          "tier": 6,
-          "palId": "frostallion",
-          "displayName": "唤冬兽",
-          "epithet": "极霜天骑",
-          "color": "#cfeaf0",
-          "accent": "#6388a7",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
-          "density": 0.0029519999999999998,
-          "frictionAir": 0.024,
-          "restitution": 0.325,
-          "spawnWeight": 0,
-          "deliveryValue": 340,
-          "rarity": 5
-        },
-        {
           "tier": 7,
-          "palId": "jetragon",
-          "displayName": "空涡龙",
-          "epithet": "长空霸主",
-          "color": "#d9d5c9",
-          "accent": "#e9684a",
+          "palId": "menasting",
+          "displayName": "冥铠蝎",
+          "epithet": "黑甲遗民",
+          "color": "#4d5962",
+          "accent": "#b85e64",
           "renderDiameter": 188,
           "collisionRadius": 81,
-          "density": 0.0032472,
+          "density": 0.00396,
           "frictionAir": 0.022000000000000002,
-          "restitution": 0.27999999999999997,
+          "restitution": 0.19999999999999996,
           "spawnWeight": 0,
           "deliveryValue": 888,
-          "rarity": 5
+          "rarity": 4
         }
       ]
     },
     {
-      "id": "ocean-current",
-      "displayName": "潮汐谱系",
-      "description": "沿着浅海、巨浪与深蓝龙影前进，在海流中保持合成路线。",
+      "id": "silver-snow-route",
+      "displayName": "极霜天路",
+      "description": "攀上白银雪线，在疾风与冰脊之间迎接唤冬兽。",
       "sceneTags": [
-        "water",
-        "summer",
-        "nature",
-        "endgame"
+        "ice",
+        "flying"
       ],
-      "difficulty": "normal",
-      "difficultyScore": 1,
-      "rewardMultiplier": 1,
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
       "tiers": [
         {
           "tier": 1,
-          "palId": "fuack",
-          "displayName": "冲浪鸭",
-          "epithet": "蓝浪新手",
-          "color": "#6bbfe0",
-          "accent": "#2d5d87",
+          "palId": "pengullet",
+          "displayName": "企丸丸",
+          "epithet": "水蓝先锋",
+          "color": "#74c8df",
+          "accent": "#285a79",
           "renderDiameter": 64,
           "collisionRadius": 28,
-          "density": 0.001908,
+          "density": 0.002016,
           "frictionAir": 0.034,
           "restitution": 0.43999999999999995,
           "spawnWeight": 62,
@@ -299,7 +673,7 @@
           "accent": "#4d7c8f",
           "renderDiameter": 76,
           "collisionRadius": 33,
-          "density": 0.0022896,
+          "density": 0.0024192000000000003,
           "frictionAir": 0.032,
           "restitution": 0.395,
           "spawnWeight": 28,
@@ -308,14 +682,14 @@
         },
         {
           "tier": 3,
-          "palId": "celaray",
-          "displayName": "滑水蛇",
-          "epithet": "潮面飞行",
-          "color": "#85d3c7",
-          "accent": "#347b75",
+          "palId": "chillette",
+          "displayName": "疾旋鼬",
+          "epithet": "冰风长尾",
+          "color": "#8fe0dc",
+          "accent": "#3c7fa1",
           "renderDiameter": 90,
           "collisionRadius": 39,
-          "density": 0.0026712000000000003,
+          "density": 0.0028224000000000005,
           "frictionAir": 0.030000000000000002,
           "restitution": 0.35,
           "spawnWeight": 10,
@@ -324,62 +698,62 @@
         },
         {
           "tier": 4,
-          "palId": "surfent",
-          "displayName": "覆海龙",
-          "epithet": "碧潮长躯",
-          "color": "#559ebc",
-          "accent": "#285069",
+          "palId": "galeclaw",
+          "displayName": "疾风隼",
+          "epithet": "追风利爪",
+          "color": "#d9cec1",
+          "accent": "#685d5a",
           "renderDiameter": 108,
           "collisionRadius": 46,
-          "density": 0.0030528,
+          "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
           "spawnWeight": 0,
           "deliveryValue": 78,
-          "rarity": 3
+          "rarity": 2
         },
         {
           "tier": 5,
-          "palId": "azurobe",
-          "displayName": "碧海龙",
-          "epithet": "深蓝歌者",
-          "color": "#6b8fd0",
-          "accent": "#3a4a7c",
+          "palId": "nitewing",
+          "displayName": "天擒鸟",
+          "epithet": "夜空猎手",
+          "color": "#8ba7c2",
+          "accent": "#3f4a6d",
           "renderDiameter": 130,
           "collisionRadius": 56,
-          "density": 0.0034343999999999998,
+          "density": 0.0036288,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.26,
           "spawnWeight": 0,
           "deliveryValue": 160,
-          "rarity": 4
+          "rarity": 2
         },
         {
           "tier": 6,
-          "palId": "jormuntide",
-          "displayName": "海誓龙",
-          "epithet": "万潮之主",
-          "color": "#365f76",
-          "accent": "#d0b465",
+          "palId": "beakon",
+          "displayName": "迅雷鸟",
+          "epithet": "雷羽破空",
+          "color": "#e9ce52",
+          "accent": "#3d5263",
           "renderDiameter": 156,
           "collisionRadius": 67,
-          "density": 0.003816,
+          "density": 0.004032,
           "frictionAir": 0.024,
           "restitution": 0.215,
           "spawnWeight": 0,
           "deliveryValue": 340,
-          "rarity": 5
+          "rarity": 3
         },
         {
           "tier": 7,
-          "palId": "jetragon",
-          "displayName": "空涡龙",
-          "epithet": "越海天穹",
-          "color": "#d9d5c9",
-          "accent": "#e9684a",
+          "palId": "frostallion",
+          "displayName": "唤冬兽",
+          "epithet": "极霜天骑",
+          "color": "#cfeaf0",
+          "accent": "#6388a7",
           "renderDiameter": 188,
           "collisionRadius": 81,
-          "density": 0.0041976,
+          "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16999999999999996,
           "spawnWeight": 0,
@@ -389,17 +763,140 @@
       ]
     },
     {
-      "id": "ancient-echo",
-      "displayName": "遗迹回响",
-      "description": "从微光精灵到远古巨龙，路线更重、更拥挤，但订单价值更高。",
+      "id": "sakura-island-route",
+      "displayName": "樱火巡礼",
+      "description": "追随花瓣与暖风越过岛屿，让燧火鸟点燃通往天坠之地的航标。",
       "sceneTags": [
-        "ground",
+        "nature",
+        "summer",
+        "fire"
+      ],
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
+      "tiers": [
+        {
+          "tier": 1,
+          "palId": "chikipi",
+          "displayName": "皮皮鸡",
+          "epithet": "草羽学徒",
+          "color": "#f3dfb5",
+          "accent": "#b8784d",
+          "renderDiameter": 64,
+          "collisionRadius": 28,
+          "density": 0.002016,
+          "frictionAir": 0.034,
+          "restitution": 0.43999999999999995,
+          "spawnWeight": 62,
+          "deliveryValue": 8,
+          "rarity": 1
+        },
+        {
+          "tier": 2,
+          "palId": "lifmunk",
+          "displayName": "翠叶鼠",
+          "epithet": "遗迹拾荒者",
+          "color": "#8ecb68",
+          "accent": "#426e42",
+          "renderDiameter": 76,
+          "collisionRadius": 33,
+          "density": 0.0024192000000000003,
+          "frictionAir": 0.032,
+          "restitution": 0.395,
+          "spawnWeight": 28,
+          "deliveryValue": 18,
+          "rarity": 1
+        },
+        {
+          "tier": 3,
+          "palId": "cattiva",
+          "displayName": "捣蛋猫",
+          "epithet": "粉爪游侠",
+          "color": "#ef9da8",
+          "accent": "#873f59",
+          "renderDiameter": 90,
+          "collisionRadius": 39,
+          "density": 0.0028224000000000005,
+          "frictionAir": 0.030000000000000002,
+          "restitution": 0.35,
+          "spawnWeight": 10,
+          "deliveryValue": 38,
+          "rarity": 1
+        },
+        {
+          "tier": 4,
+          "palId": "galeclaw",
+          "displayName": "疾风隼",
+          "epithet": "追风利爪",
+          "color": "#d9cec1",
+          "accent": "#685d5a",
+          "renderDiameter": 108,
+          "collisionRadius": 46,
+          "density": 0.0032256,
+          "frictionAir": 0.028000000000000004,
+          "restitution": 0.30499999999999994,
+          "spawnWeight": 0,
+          "deliveryValue": 78,
+          "rarity": 2
+        },
+        {
+          "tier": 5,
+          "palId": "nitewing",
+          "displayName": "天擒鸟",
+          "epithet": "夜空猎手",
+          "color": "#8ba7c2",
+          "accent": "#3f4a6d",
+          "renderDiameter": 130,
+          "collisionRadius": 56,
+          "density": 0.0036288,
+          "frictionAir": 0.026000000000000002,
+          "restitution": 0.26,
+          "spawnWeight": 0,
+          "deliveryValue": 160,
+          "rarity": 2
+        },
+        {
+          "tier": 6,
+          "palId": "dinossom",
+          "displayName": "花冠龙",
+          "epithet": "森野龙裔",
+          "color": "#8fcf75",
+          "accent": "#446f3e",
+          "renderDiameter": 156,
+          "collisionRadius": 67,
+          "density": 0.004032,
+          "frictionAir": 0.024,
+          "restitution": 0.215,
+          "spawnWeight": 0,
+          "deliveryValue": 340,
+          "rarity": 3
+        },
+        {
+          "tier": 7,
+          "palId": "ragnahawk",
+          "displayName": "燧火鸟",
+          "epithet": "赤焰远翼",
+          "color": "#d97957",
+          "accent": "#663c47",
+          "renderDiameter": 188,
+          "collisionRadius": 81,
+          "density": 0.0044352,
+          "frictionAir": 0.022000000000000002,
+          "restitution": 0.16999999999999996,
+          "spawnWeight": 0,
+          "deliveryValue": 888,
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "fallen-realm-route",
+      "displayName": "天坠回响",
+      "description": "调查破碎晶簇中的远古脉冲，直面重新苏醒的魔渊龙。",
+      "sceneTags": [
         "dark",
         "electric",
-        "ancient",
-        "legendary",
-        "fire",
-        "endgame"
+        "ancient"
       ],
       "difficulty": "hard",
       "difficultyScore": 1.2,
@@ -414,41 +911,41 @@
           "accent": "#426e42",
           "renderDiameter": 64,
           "collisionRadius": 28,
-          "density": 0.002196,
+          "density": 0.002016,
           "frictionAir": 0.034,
-          "restitution": 0.38999999999999996,
+          "restitution": 0.43999999999999995,
           "spawnWeight": 62,
           "deliveryValue": 8,
           "rarity": 1
         },
         {
           "tier": 2,
-          "palId": "gumoss",
-          "displayName": "玉藻狐",
-          "epithet": "苔原幻影",
-          "color": "#8fba73",
-          "accent": "#536642",
-          "renderDiameter": 76,
-          "collisionRadius": 33,
-          "density": 0.0026352,
-          "frictionAir": 0.032,
-          "restitution": 0.345,
-          "spawnWeight": 28,
-          "deliveryValue": 18,
-          "rarity": 1
-        },
-        {
-          "tier": 3,
           "palId": "daedream",
           "displayName": "寐魔",
           "epithet": "幽光梦行",
           "color": "#8d78ad",
           "accent": "#43395d",
+          "renderDiameter": 76,
+          "collisionRadius": 33,
+          "density": 0.0024192000000000003,
+          "frictionAir": 0.032,
+          "restitution": 0.395,
+          "spawnWeight": 28,
+          "deliveryValue": 18,
+          "rarity": 2
+        },
+        {
+          "tier": 3,
+          "palId": "galeclaw",
+          "displayName": "疾风隼",
+          "epithet": "追风利爪",
+          "color": "#d9cec1",
+          "accent": "#685d5a",
           "renderDiameter": 90,
           "collisionRadius": 39,
-          "density": 0.0030744,
+          "density": 0.0028224000000000005,
           "frictionAir": 0.030000000000000002,
-          "restitution": 0.3,
+          "restitution": 0.35,
           "spawnWeight": 10,
           "deliveryValue": 38,
           "rarity": 2
@@ -462,57 +959,57 @@
           "accent": "#353655",
           "renderDiameter": 108,
           "collisionRadius": 46,
-          "density": 0.0035135999999999995,
+          "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
-          "restitution": 0.25499999999999995,
+          "restitution": 0.30499999999999994,
           "spawnWeight": 0,
           "deliveryValue": 78,
           "rarity": 3
         },
         {
           "tier": 5,
+          "palId": "beakon",
+          "displayName": "迅雷鸟",
+          "epithet": "雷羽破空",
+          "color": "#e9ce52",
+          "accent": "#3d5263",
+          "renderDiameter": 130,
+          "collisionRadius": 56,
+          "density": 0.0036288,
+          "frictionAir": 0.026000000000000002,
+          "restitution": 0.26,
+          "spawnWeight": 0,
+          "deliveryValue": 160,
+          "rarity": 3
+        },
+        {
+          "tier": 6,
           "palId": "menasting",
           "displayName": "冥铠蝎",
           "epithet": "黑甲遗民",
           "color": "#4d5962",
           "accent": "#b85e64",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
-          "density": 0.003952799999999999,
-          "frictionAir": 0.026000000000000002,
-          "restitution": 0.20999999999999996,
+          "renderDiameter": 156,
+          "collisionRadius": 67,
+          "density": 0.004032,
+          "frictionAir": 0.024,
+          "restitution": 0.215,
           "spawnWeight": 0,
-          "deliveryValue": 160,
+          "deliveryValue": 340,
           "rarity": 4
         },
         {
-          "tier": 6,
+          "tier": 7,
           "palId": "astegon",
           "displayName": "魔渊龙",
-          "epithet": "地心守望",
+          "epithet": "深渊重翼",
           "color": "#57536f",
           "accent": "#d16a72",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
-          "density": 0.004392,
-          "frictionAir": 0.024,
-          "restitution": 0.16499999999999998,
-          "spawnWeight": 0,
-          "deliveryValue": 340,
-          "rarity": 5
-        },
-        {
-          "tier": 7,
-          "palId": "jetragon",
-          "displayName": "空涡龙",
-          "epithet": "远古终焉",
-          "color": "#d9d5c9",
-          "accent": "#e9684a",
           "renderDiameter": 188,
           "collisionRadius": 81,
-          "density": 0.0048312,
+          "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
-          "restitution": 0.16,
+          "restitution": 0.16999999999999996,
           "spawnWeight": 0,
           "deliveryValue": 888,
           "rarity": 5
@@ -520,15 +1017,12 @@
       ]
     },
     {
-      "id": "stormborne-evolution",
-      "displayName": "雷云进化",
-      "description": "从轻盈飞禽进入暗夜雷云，最终以远古电能唤醒空涡龙。",
+      "id": "sunshine-route",
+      "displayName": "天阳飞升",
+      "description": "穿越浮空圣境的光之航道，终于与传说中的空涡龙并肩。",
       "sceneTags": [
-        "electric",
-        "dark",
-        "ancient",
         "flying",
-        "ground",
+        "legendary",
         "endgame"
       ],
       "difficulty": "hard",
@@ -544,9 +1038,9 @@
           "accent": "#b8784d",
           "renderDiameter": 64,
           "collisionRadius": 28,
-          "density": 0.001944,
+          "density": 0.002016,
           "frictionAir": 0.034,
-          "restitution": 0.5,
+          "restitution": 0.43999999999999995,
           "spawnWeight": 62,
           "deliveryValue": 8,
           "rarity": 1
@@ -560,89 +1054,89 @@
           "accent": "#685d5a",
           "renderDiameter": 76,
           "collisionRadius": 33,
-          "density": 0.0023328000000000003,
+          "density": 0.0024192000000000003,
           "frictionAir": 0.032,
-          "restitution": 0.45499999999999996,
+          "restitution": 0.395,
           "spawnWeight": 28,
           "deliveryValue": 18,
           "rarity": 2
         },
         {
           "tier": 3,
-          "palId": "daedream",
-          "displayName": "寐魔",
-          "epithet": "幽光梦行",
-          "color": "#8d78ad",
-          "accent": "#43395d",
+          "palId": "nitewing",
+          "displayName": "天擒鸟",
+          "epithet": "夜空猎手",
+          "color": "#8ba7c2",
+          "accent": "#3f4a6d",
           "renderDiameter": 90,
           "collisionRadius": 39,
-          "density": 0.0027216000000000002,
+          "density": 0.0028224000000000005,
           "frictionAir": 0.030000000000000002,
-          "restitution": 0.41000000000000003,
+          "restitution": 0.35,
           "spawnWeight": 10,
           "deliveryValue": 38,
           "rarity": 2
         },
         {
           "tier": 4,
-          "palId": "tombat",
-          "displayName": "猫蝠怪",
-          "epithet": "暗夜巡游",
-          "color": "#5c6d92",
-          "accent": "#353655",
+          "palId": "beakon",
+          "displayName": "迅雷鸟",
+          "epithet": "雷羽破空",
+          "color": "#e9ce52",
+          "accent": "#3d5263",
           "renderDiameter": 108,
           "collisionRadius": 46,
-          "density": 0.0031104,
+          "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
-          "restitution": 0.365,
+          "restitution": 0.30499999999999994,
           "spawnWeight": 0,
           "deliveryValue": 78,
           "rarity": 3
         },
         {
           "tier": 5,
-          "palId": "beakon",
-          "displayName": "迅雷鸟",
-          "epithet": "雷云先驱",
-          "color": "#e9ce52",
-          "accent": "#3d5263",
+          "palId": "ragnahawk",
+          "displayName": "燧火鸟",
+          "epithet": "赤焰远翼",
+          "color": "#d97957",
+          "accent": "#663c47",
           "renderDiameter": 130,
           "collisionRadius": 56,
-          "density": 0.0034992,
+          "density": 0.0036288,
           "frictionAir": 0.026000000000000002,
-          "restitution": 0.31999999999999995,
+          "restitution": 0.26,
           "spawnWeight": 0,
           "deliveryValue": 160,
-          "rarity": 3
+          "rarity": 4
         },
         {
           "tier": 6,
-          "palId": "menasting",
-          "displayName": "冥铠蝎",
-          "epithet": "黑甲遗民",
-          "color": "#4d5962",
-          "accent": "#b85e64",
+          "palId": "frostallion",
+          "displayName": "唤冬兽",
+          "epithet": "极霜天骑",
+          "color": "#cfeaf0",
+          "accent": "#6388a7",
           "renderDiameter": 156,
           "collisionRadius": 67,
-          "density": 0.003888,
+          "density": 0.004032,
           "frictionAir": 0.024,
-          "restitution": 0.275,
+          "restitution": 0.215,
           "spawnWeight": 0,
           "deliveryValue": 340,
-          "rarity": 4
+          "rarity": 5
         },
         {
           "tier": 7,
           "palId": "jetragon",
           "displayName": "空涡龙",
-          "epithet": "天穹电核",
+          "epithet": "天穹终点",
           "color": "#d9d5c9",
           "accent": "#e9684a",
           "renderDiameter": 188,
           "collisionRadius": 81,
-          "density": 0.0042768,
+          "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
-          "restitution": 0.22999999999999995,
+          "restitution": 0.16999999999999996,
           "spawnWeight": 0,
           "deliveryValue": 888,
           "rarity": 5
@@ -650,129 +1144,127 @@
       ]
     },
     {
-      "id": "wild-tide-symbiosis",
-      "displayName": "森潮共生",
-      "description": "水岸生灵与林间飞影交汇，沿岛链和深海巨兽合成至空涡龙。",
+      "id": "world-tree-route",
+      "displayName": "终星树冠",
+      "description": "登上世界树冠层，在群星阴影中挑战隐藏的最终首领枯星龙。",
       "sceneTags": [
-        "water",
-        "nature",
-        "summer",
-        "flying",
+        "dark",
         "dragon",
+        "legendary",
         "endgame"
       ],
-      "difficulty": "normal",
-      "difficultyScore": 1,
-      "rewardMultiplier": 1,
+      "difficulty": "hard",
+      "difficultyScore": 1.2,
+      "rewardMultiplier": 1.18,
       "tiers": [
         {
           "tier": 1,
-          "palId": "fuack",
-          "displayName": "冲浪鸭",
-          "epithet": "蓝浪新手",
-          "color": "#6bbfe0",
-          "accent": "#2d5d87",
+          "palId": "lifmunk",
+          "displayName": "翠叶鼠",
+          "epithet": "遗迹拾荒者",
+          "color": "#8ecb68",
+          "accent": "#426e42",
           "renderDiameter": 64,
           "collisionRadius": 28,
-          "density": 0.001764,
+          "density": 0.002016,
           "frictionAir": 0.034,
-          "restitution": 0.49,
+          "restitution": 0.43999999999999995,
           "spawnWeight": 62,
           "deliveryValue": 8,
           "rarity": 1
         },
         {
           "tier": 2,
-          "palId": "galeclaw",
-          "displayName": "疾风隼",
-          "epithet": "林海巡风",
-          "color": "#d9cec1",
-          "accent": "#685d5a",
+          "palId": "daedream",
+          "displayName": "寐魔",
+          "epithet": "幽光梦行",
+          "color": "#8d78ad",
+          "accent": "#43395d",
           "renderDiameter": 76,
           "collisionRadius": 33,
-          "density": 0.0021168,
+          "density": 0.0024192000000000003,
           "frictionAir": 0.032,
-          "restitution": 0.445,
+          "restitution": 0.395,
           "spawnWeight": 28,
           "deliveryValue": 18,
           "rarity": 2
         },
         {
           "tier": 3,
-          "palId": "teafant",
-          "displayName": "壶小象",
-          "epithet": "清泉幼象",
-          "color": "#8bcad7",
-          "accent": "#4d7c8f",
+          "palId": "tombat",
+          "displayName": "猫蝠怪",
+          "epithet": "暗夜巡游",
+          "color": "#5c6d92",
+          "accent": "#353655",
           "renderDiameter": 90,
           "collisionRadius": 39,
-          "density": 0.0024696,
+          "density": 0.0028224000000000005,
           "frictionAir": 0.030000000000000002,
-          "restitution": 0.4,
+          "restitution": 0.35,
           "spawnWeight": 10,
           "deliveryValue": 38,
-          "rarity": 1
-        },
-        {
-          "tier": 4,
-          "palId": "surfent",
-          "displayName": "覆海龙",
-          "epithet": "碧潮长躯",
-          "color": "#559ebc",
-          "accent": "#285069",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
-          "density": 0.0028223999999999996,
-          "frictionAir": 0.028000000000000004,
-          "restitution": 0.355,
-          "spawnWeight": 0,
-          "deliveryValue": 78,
           "rarity": 3
         },
         {
-          "tier": 5,
-          "palId": "azurobe",
-          "displayName": "碧海龙",
-          "epithet": "深蓝歌者",
-          "color": "#6b8fd0",
-          "accent": "#3a4a7c",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
-          "density": 0.0031752,
-          "frictionAir": 0.026000000000000002,
-          "restitution": 0.31,
+          "tier": 4,
+          "palId": "menasting",
+          "displayName": "冥铠蝎",
+          "epithet": "黑甲遗民",
+          "color": "#4d5962",
+          "accent": "#b85e64",
+          "renderDiameter": 108,
+          "collisionRadius": 46,
+          "density": 0.0032256,
+          "frictionAir": 0.028000000000000004,
+          "restitution": 0.30499999999999994,
           "spawnWeight": 0,
-          "deliveryValue": 160,
+          "deliveryValue": 78,
           "rarity": 4
         },
         {
+          "tier": 5,
+          "palId": "astegon",
+          "displayName": "魔渊龙",
+          "epithet": "深渊重翼",
+          "color": "#57536f",
+          "accent": "#d16a72",
+          "renderDiameter": 130,
+          "collisionRadius": 56,
+          "density": 0.0036288,
+          "frictionAir": 0.026000000000000002,
+          "restitution": 0.26,
+          "spawnWeight": 0,
+          "deliveryValue": 160,
+          "rarity": 5
+        },
+        {
           "tier": 6,
-          "palId": "jormuntide",
-          "displayName": "海誓龙",
-          "epithet": "万潮之主",
-          "color": "#365f76",
-          "accent": "#d0b465",
+          "palId": "jetragon",
+          "displayName": "空涡龙",
+          "epithet": "天穹终点",
+          "color": "#d9d5c9",
+          "accent": "#e9684a",
           "renderDiameter": 156,
           "collisionRadius": 67,
-          "density": 0.003528,
+          "density": 0.004032,
           "frictionAir": 0.024,
-          "restitution": 0.265,
+          "restitution": 0.215,
           "spawnWeight": 0,
           "deliveryValue": 340,
           "rarity": 5
         },
         {
           "tier": 7,
-          "palId": "jetragon",
-          "displayName": "空涡龙",
-          "epithet": "森潮天穹",
-          "color": "#d9d5c9",
-          "accent": "#e9684a",
+          "palId": "xenolord",
+          "displayName": "枯星龙",
+          "epithet": "终星的灾厄",
+          "color": "#77748d",
+          "accent": "#d367b5",
           "renderDiameter": 188,
           "collisionRadius": 81,
-          "density": 0.0038808,
+          "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
-          "restitution": 0.21999999999999995,
+          "restitution": 0.16999999999999996,
           "spawnWeight": 0,
           "deliveryValue": 888,
           "rarity": 5
@@ -782,24 +1274,32 @@
   ],
   "scenes": [
     {
-      "id": "verdant-basin",
-      "displayName": "风起草原",
-      "subtitle": "世界树南麓 · 01号合成场",
-      "description": "标准摩擦与开阔草地，适合熟悉投掷和合成。",
+      "id": "wind-island",
+      "displayName": "风起之岛",
+      "subtitle": "帕洛斯群岛 · 主线 01",
+      "description": "开阔草场适合熟悉投掷与合成。",
       "biomeTags": [
         "nature",
-        "starter"
+        "starter",
+        "ground"
       ],
       "unlock": {
         "minCompletedRoutes": 0,
         "minBestTier": 1
       },
       "approvedRouteIds": [
-        "dragon-ascent",
-        "skyward-flight",
-        "wild-tide-symbiosis"
+        "wind-island-route"
       ],
-      "recommendedRouteId": "dragon-ascent",
+      "recommendedRouteId": "wind-island-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 1,
+        "sphereAsset": "basic",
+        "targetOrders": 15,
+        "story": "你与捣蛋猫在一艘失控的小艇上醒来。远处的世界树闪着微光，而岛上的森猛犸正守着第一枚远征徽记。成为帕鲁训练师的旅程，从风起之岛开始。",
+        "victoryStory": "森猛犸认可了你的合成技巧，并用巨足踏开通往北方的石门。竹叶从门后飘来，翠竹溪谷已经开放。",
+        "available": true
+      },
       "palette": {
         "sky": "#d8edc4",
         "ground": "#7daa5d",
@@ -811,29 +1311,8 @@
           "kind": "disc",
           "count": 18,
           "size": [
-            18,
-            48
-          ],
-          "region": {
-            "x": [
-              0.02,
-              0.98
-            ],
-            "y": [
-              0.72,
-              0.98
-            ]
-          },
-          "colorRole": "boundary",
-          "opacity": 0.2,
-          "rotation": 0
-        },
-        {
-          "kind": "bar",
-          "count": 14,
-          "size": [
-            10,
-            24
+            8,
+            36
           ],
           "region": {
             "x": [
@@ -841,13 +1320,55 @@
               0.97
             ],
             "y": [
-              0.12,
-              0.92
+              0.08,
+              0.94
             ]
           },
           "colorRole": "accent",
-          "opacity": 0.12,
-          "rotation": 1.5
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
         }
       ],
       "defaultLayoutVariantId": "meadow-open",
@@ -983,24 +1504,269 @@
       }
     },
     {
-      "id": "azure-current",
-      "displayName": "远洋潮庭",
-      "subtitle": "群岛外海 · 02号合成场",
-      "description": "横向海流周期改变帕鲁轨迹，轻型路线尤其敏感。",
+      "id": "bamboo-valley",
+      "displayName": "翠竹溪谷",
+      "subtitle": "竹影水道 · 主线 02",
+      "description": "竹林气流轻轻修正帕鲁的移动方向。",
       "biomeTags": [
-        "water",
+        "nature",
         "flying"
       ],
       "unlock": {
-        "minCompletedRoutes": 0,
-        "minBestTier": 3
+        "minCompletedRoutes": 1,
+        "minBestTier": 1
       },
       "approvedRouteIds": [
-        "ocean-current",
-        "skyward-flight",
-        "wild-tide-symbiosis"
+        "bamboo-valley-route"
       ],
-      "recommendedRouteId": "ocean-current",
+      "recommendedRouteId": "bamboo-valley-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 2,
+        "sphereAsset": "mega",
+        "targetOrders": 15,
+        "story": "溪谷的竹林被异常气流困住。你与捣蛋猫沿水声前进，寻找能够重新引导季风的花冠龙。",
+        "victoryStory": "花冠龙让枯萎的竹海重新抽芽，一条顺流而下的水路显现，直通潮风群岛。",
+        "available": true
+      },
+      "palette": {
+        "sky": "#cfe8b8",
+        "ground": "#6fa56a",
+        "boundary": "#245944",
+        "accent": "#d7cf63"
+      },
+      "visualLayers": [
+        {
+          "kind": "disc",
+          "count": 18,
+          "size": [
+            8,
+            36
+          ],
+          "region": {
+            "x": [
+              0.03,
+              0.97
+            ],
+            "y": [
+              0.08,
+              0.94
+            ]
+          },
+          "colorRole": "accent",
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
+        }
+      ],
+      "defaultLayoutVariantId": "bamboo-open",
+      "layoutVariants": [
+        {
+          "id": "bamboo-open",
+          "displayName": "翠竹溪谷",
+          "weight": 0.56,
+          "launcher": {
+            "x": 360,
+            "y": 1036
+          },
+          "staticBodies": [],
+          "sensorZones": [
+            {
+              "id": "bamboo-open-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "bamboo-open-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "bamboo-breeze",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 560,
+                "width": 520,
+                "height": 210,
+                "angle": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "bamboo-grove",
+          "displayName": "竹影回廊",
+          "weight": 0.44,
+          "launcher": {
+            "x": 346,
+            "y": 1036
+          },
+          "staticBodies": [
+            {
+              "id": "west-bamboo",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 205,
+                "y": 710,
+                "width": 132,
+                "height": 18,
+                "angle": -0.32
+              },
+              "colorRole": "accent",
+              "friction": 0.12,
+              "restitution": 0.58
+            },
+            {
+              "id": "east-bamboo",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 515,
+                "y": 690,
+                "width": 132,
+                "height": 18,
+                "angle": 0.32
+              },
+              "colorRole": "accent",
+              "friction": 0.12,
+              "restitution": 0.58
+            }
+          ],
+          "sensorZones": [
+            {
+              "id": "bamboo-grove-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "bamboo-grove-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "bamboo-breeze",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 560,
+                "width": 500,
+                "height": 220,
+                "angle": 0
+              }
+            }
+          ]
+        }
+      ],
+      "modifier": {
+        "type": "flow-zone",
+        "zoneId": "bamboo-breeze",
+        "label": "竹林季风",
+        "strength": 0.72,
+        "direction": [
+          0.35,
+          -0.15
+        ],
+        "alternateDirection": false
+      }
+    },
+    {
+      "id": "tide-islands",
+      "displayName": "潮风群岛",
+      "subtitle": "外海群岛 · 主线 03",
+      "description": "横向海流周期改变帕鲁轨迹。",
+      "biomeTags": [
+        "water",
+        "flying",
+        "dragon"
+      ],
+      "unlock": {
+        "minCompletedRoutes": 2,
+        "minBestTier": 1
+      },
+      "approvedRouteIds": [
+        "tide-islands-route"
+      ],
+      "recommendedRouteId": "tide-islands-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 3,
+        "sphereAsset": "giga",
+        "targetOrders": 15,
+        "story": "海图被潮水撕成碎片，海誓龙的低鸣却从每一座岛下传来。只有完成群岛订单，才能让航路再次连成一线。",
+        "victoryStory": "海誓龙托起沉没的航标，黑色火山在西方露出轮廓。下一站是遍布熔岩的黑曜焦土。",
+        "available": true
+      },
       "palette": {
         "sky": "#c8e8e2",
         "ground": "#69aeb1",
@@ -1009,11 +1775,32 @@
       },
       "visualLayers": [
         {
-          "kind": "bar",
+          "kind": "disc",
           "count": 18,
           "size": [
-            18,
-            46
+            8,
+            36
+          ],
+          "region": {
+            "x": [
+              0.03,
+              0.97
+            ],
+            "y": [
+              0.08,
+              0.94
+            ]
+          },
+          "colorRole": "accent",
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
           ],
           "region": {
             "x": [
@@ -1021,34 +1808,34 @@
               0.96
             ],
             "y": [
-              0.18,
-              0.92
+              0.46,
+              0.96
             ]
           },
-          "colorRole": "accent",
+          "colorRole": "boundary",
           "opacity": 0.16,
-          "rotation": 0
+          "rotation": 0.7
         },
         {
-          "kind": "disc",
-          "count": 14,
+          "kind": "diamond",
+          "count": 10,
           "size": [
             4,
-            14
+            12
           ],
           "region": {
             "x": [
-              0.06,
-              0.94
+              0.05,
+              0.95
             ],
             "y": [
-              0.12,
+              0.1,
               0.9
             ]
           },
           "colorRole": "sky",
-          "opacity": 0.28,
-          "rotation": 0
+          "opacity": 0.2,
+          "rotation": 0.78
         }
       ],
       "defaultLayoutVariantId": "tidal-open",
@@ -1188,24 +1975,264 @@
       }
     },
     {
-      "id": "sunscorched-ruins",
-      "displayName": "赤沙遗迹",
-      "subtitle": "沙丘腹地 · 03号合成场",
-      "description": "粗粝沙带显著减速，重型路线需要更精确的力量控制。",
+      "id": "obsidian-wastes",
+      "displayName": "黑曜焦土",
+      "subtitle": "熔岩环带 · 主线 04",
+      "description": "热浪脉冲会定时打散中央拥堵。",
       "biomeTags": [
-        "ground",
-        "fire"
+        "fire",
+        "dark",
+        "ancient"
       ],
       "unlock": {
-        "minCompletedRoutes": 1,
+        "minCompletedRoutes": 3,
         "minBestTier": 1
       },
       "approvedRouteIds": [
-        "ancient-echo",
-        "dragon-ascent",
-        "stormborne-evolution"
+        "obsidian-route"
       ],
-      "recommendedRouteId": "ancient-echo",
+      "recommendedRouteId": "obsidian-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 4,
+        "sphereAsset": "tera",
+        "targetOrders": 15,
+        "story": "魔渊龙沉睡在焦土下方，失控的地热正在吞没营地。你必须在喷发前重启古代冷却塔。",
+        "victoryStory": "魔渊龙收拢黑翼，焦土的震动终于平息。火山灰散去后，南方的砂岩台地露出古老阶梯。",
+        "available": true
+      },
+      "palette": {
+        "sky": "#d6b19a",
+        "ground": "#765249",
+        "boundary": "#382f31",
+        "accent": "#ef8d52"
+      },
+      "visualLayers": [
+        {
+          "kind": "disc",
+          "count": 18,
+          "size": [
+            8,
+            36
+          ],
+          "region": {
+            "x": [
+              0.03,
+              0.97
+            ],
+            "y": [
+              0.08,
+              0.94
+            ]
+          },
+          "colorRole": "accent",
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
+        }
+      ],
+      "defaultLayoutVariantId": "crater-open",
+      "layoutVariants": [
+        {
+          "id": "crater-open",
+          "displayName": "主熔岩口",
+          "weight": 0.56,
+          "launcher": {
+            "x": 360,
+            "y": 1036
+          },
+          "staticBodies": [],
+          "sensorZones": [
+            {
+              "id": "crater-open-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "crater-open-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "thermal-vent",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 620,
+                "radius": 116
+              }
+            }
+          ]
+        },
+        {
+          "id": "crater-spines",
+          "displayName": "黑岩裂谷",
+          "weight": 0.44,
+          "launcher": {
+            "x": 340,
+            "y": 1036
+          },
+          "staticBodies": [
+            {
+              "id": "west-basalt",
+              "geometry": {
+                "shape": "circle",
+                "x": 198,
+                "y": 756,
+                "radius": 34
+              },
+              "colorRole": "boundary",
+              "friction": 0.18,
+              "restitution": 0.52
+            },
+            {
+              "id": "east-basalt",
+              "geometry": {
+                "shape": "circle",
+                "x": 522,
+                "y": 700,
+                "radius": 38
+              },
+              "colorRole": "boundary",
+              "friction": 0.18,
+              "restitution": 0.52
+            }
+          ],
+          "sensorZones": [
+            {
+              "id": "crater-spines-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "crater-spines-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "thermal-vent",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 610,
+                "radius": 126
+              }
+            }
+          ]
+        }
+      ],
+      "modifier": {
+        "type": "impulse-zone",
+        "zoneId": "thermal-vent",
+        "label": "热浪喷口",
+        "activationMessage": "火山喷口释放热浪",
+        "strength": 1.2,
+        "direction": [
+          0,
+          -1
+        ],
+        "intervalTicks": 240,
+        "alternateDirection": false
+      }
+    },
+    {
+      "id": "sandstone-plateau",
+      "displayName": "砂岩台地",
+      "subtitle": "风蚀高原 · 主线 05",
+      "description": "粗粝沙带会显著减慢移动。",
+      "biomeTags": [
+        "ground",
+        "electric",
+        "ancient"
+      ],
+      "unlock": {
+        "minCompletedRoutes": 4,
+        "minBestTier": 1
+      },
+      "approvedRouteIds": [
+        "sandstone-route"
+      ],
+      "recommendedRouteId": "sandstone-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 5,
+        "sphereAsset": "master",
+        "targetOrders": 16,
+        "story": "协会留下的讯号塔被砂暴掩埋，冥铠蝎守着唯一完好的能源核心。这里开始，远征订单将更加严苛。",
+        "victoryStory": "讯号塔重新点亮，来自北境的求救声穿过沙暴。白银雪山的冰层正在异常崩裂。",
+        "available": true
+      },
       "palette": {
         "sky": "#efd7a5",
         "ground": "#c79357",
@@ -1215,45 +2242,66 @@
       "visualLayers": [
         {
           "kind": "disc",
-          "count": 12,
+          "count": 18,
           "size": [
-            44,
-            110
+            8,
+            36
           ],
           "region": {
             "x": [
-              0,
-              1
+              0.03,
+              0.97
             ],
             "y": [
-              0.7,
-              1
+              0.08,
+              0.94
             ]
           },
           "colorRole": "accent",
-          "opacity": 0.13,
+          "opacity": 0.18,
           "rotation": 0
         },
         {
           "kind": "bar",
-          "count": 10,
+          "count": 12,
           "size": [
-            14,
-            34
+            12,
+            42
           ],
           "region": {
             "x": [
-              0.08,
-              0.92
+              0.04,
+              0.96
             ],
             "y": [
-              0.12,
-              0.72
+              0.46,
+              0.96
             ]
           },
           "colorRole": "boundary",
-          "opacity": 0.13,
-          "rotation": 0
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
         }
       ],
       "defaultLayoutVariantId": "dune-open",
@@ -1393,24 +2441,31 @@
       }
     },
     {
-      "id": "frostbound-slope",
-      "displayName": "霜封雪山",
-      "subtitle": "北境雪线 · 04号合成场",
-      "description": "中央冰面降低空气阻力，碰撞后的滑行距离更远。",
+      "id": "silver-snow",
+      "displayName": "白银雪山",
+      "subtitle": "北境雪线 · 主线 06",
+      "description": "低摩擦冰面让碰撞后的滑行更远。",
       "biomeTags": [
         "ice",
         "flying"
       ],
       "unlock": {
-        "minCompletedRoutes": 1,
-        "minBestTier": 4
+        "minCompletedRoutes": 5,
+        "minBestTier": 1
       },
       "approvedRouteIds": [
-        "skyward-flight",
-        "dragon-ascent",
-        "stormborne-evolution"
+        "silver-snow-route"
       ],
-      "recommendedRouteId": "skyward-flight",
+      "recommendedRouteId": "silver-snow-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 6,
+        "sphereAsset": "legend",
+        "targetOrders": 16,
+        "story": "唤冬兽的长鸣令整座雪山结冰。你要在银白风暴中修复观测站，并找出气候失控的原因。",
+        "victoryStory": "唤冬兽踏碎了封住山口的冰墙，暖风带来第一片樱花。樱花岛正在海雾中等待。",
+        "available": true
+      },
       "palette": {
         "sky": "#dce9e8",
         "ground": "#9cbfc5",
@@ -1419,16 +2474,16 @@
       },
       "visualLayers": [
         {
-          "kind": "diamond",
-          "count": 28,
+          "kind": "disc",
+          "count": 18,
           "size": [
-            3,
-            10
+            8,
+            36
           ],
           "region": {
             "x": [
-              0.04,
-              0.96
+              0.03,
+              0.97
             ],
             "y": [
               0.08,
@@ -1436,15 +2491,15 @@
             ]
           },
           "colorRole": "accent",
-          "opacity": 0.32,
-          "rotation": 0.78
+          "opacity": 0.18,
+          "rotation": 0
         },
         {
           "kind": "bar",
-          "count": 10,
+          "count": 12,
           "size": [
-            18,
-            48
+            12,
+            42
           ],
           "region": {
             "x": [
@@ -1452,13 +2507,34 @@
               0.96
             ],
             "y": [
-              0.2,
-              0.85
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
             ]
           },
           "colorRole": "sky",
-          "opacity": 0.24,
-          "rotation": -0.15
+          "opacity": 0.2,
+          "rotation": 0.78
         }
       ],
       "defaultLayoutVariantId": "ice-open",
@@ -1598,79 +2674,108 @@
       }
     },
     {
-      "id": "ember-crater",
-      "displayName": "灼热火山",
-      "subtitle": "熔岩环带 · 05号合成场",
-      "description": "喷口定时释放向上的热浪脉冲，打散中央拥堵。",
+      "id": "sakura-island",
+      "displayName": "樱花岛",
+      "subtitle": "花霞群岛 · 主线 07",
+      "description": "日照区会提高区域内的订单收益。",
       "biomeTags": [
-        "fire",
-        "dragon"
+        "nature",
+        "summer",
+        "fire"
       ],
       "unlock": {
-        "minCompletedRoutes": 2,
-        "minBestTier": 5
+        "minCompletedRoutes": 6,
+        "minBestTier": 1
       },
       "approvedRouteIds": [
-        "dragon-ascent",
-        "ancient-echo",
-        "stormborne-evolution"
+        "sakura-island-route"
       ],
-      "recommendedRouteId": "dragon-ascent",
+      "recommendedRouteId": "sakura-island-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 7,
+        "sphereAsset": "ultimate",
+        "targetOrders": 17,
+        "story": "岛上的花期被燧火鸟困在同一天。你与捣蛋猫追随花瓣，寻找通往天空裂隙的航标。",
+        "victoryStory": "燧火鸟点燃花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
+        "available": true
+      },
       "palette": {
-        "sky": "#d6b19a",
-        "ground": "#765249",
-        "boundary": "#382f31",
-        "accent": "#ef8d52"
+        "sky": "#f2d4dd",
+        "ground": "#8fbb72",
+        "boundary": "#4f5860",
+        "accent": "#ef9fb4"
       },
       "visualLayers": [
         {
-          "kind": "diamond",
-          "count": 20,
+          "kind": "disc",
+          "count": 18,
           "size": [
-            4,
-            13
+            8,
+            36
           ],
           "region": {
             "x": [
-              0.06,
-              0.94
+              0.03,
+              0.97
             ],
             "y": [
-              0.14,
-              0.92
+              0.08,
+              0.94
             ]
           },
           "colorRole": "accent",
-          "opacity": 0.34,
+          "opacity": 0.18,
           "rotation": 0
         },
         {
           "kind": "bar",
           "count": 12,
           "size": [
-            16,
+            12,
             42
           ],
           "region": {
             "x": [
-              0.08,
-              0.92
+              0.04,
+              0.96
             ],
             "y": [
-              0.52,
-              0.95
+              0.46,
+              0.96
             ]
           },
           "colorRole": "boundary",
-          "opacity": 0.36,
+          "opacity": 0.16,
           "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
         }
       ],
-      "defaultLayoutVariantId": "crater-open",
+      "defaultLayoutVariantId": "sun-open",
       "layoutVariants": [
         {
-          "id": "crater-open",
-          "displayName": "主熔岩口",
+          "id": "sun-open",
+          "displayName": "日照花庭",
           "weight": 0.56,
           "launcher": {
             "x": 360,
@@ -1679,7 +2784,7 @@
           "staticBodies": [],
           "sensorZones": [
             {
-              "id": "crater-open-delivery",
+              "id": "sun-open-delivery",
               "kind": "delivery",
               "geometry": {
                 "shape": "rectangle",
@@ -1691,7 +2796,7 @@
               }
             },
             {
-              "id": "crater-open-danger",
+              "id": "sun-open-danger",
               "kind": "danger",
               "geometry": {
                 "shape": "rectangle",
@@ -1703,54 +2808,54 @@
               }
             },
             {
-              "id": "thermal-vent",
+              "id": "sun-blessing",
               "kind": "modifier",
               "geometry": {
                 "shape": "circle",
                 "x": 360,
-                "y": 620,
-                "radius": 116
+                "y": 500,
+                "radius": 128
               }
             }
           ]
         },
         {
-          "id": "crater-spines",
-          "displayName": "黑岩裂谷",
+          "id": "sun-groves",
+          "displayName": "花木岛径",
           "weight": 0.44,
           "launcher": {
-            "x": 340,
+            "x": 350,
             "y": 1036
           },
           "staticBodies": [
             {
-              "id": "west-basalt",
+              "id": "west-grove",
               "geometry": {
                 "shape": "circle",
-                "x": 198,
-                "y": 756,
-                "radius": 34
+                "x": 178,
+                "y": 720,
+                "radius": 30
               },
-              "colorRole": "boundary",
+              "colorRole": "accent",
               "friction": 0.18,
               "restitution": 0.52
             },
             {
-              "id": "east-basalt",
+              "id": "east-grove",
               "geometry": {
                 "shape": "circle",
-                "x": 522,
-                "y": 700,
-                "radius": 38
+                "x": 542,
+                "y": 652,
+                "radius": 32
               },
-              "colorRole": "boundary",
+              "colorRole": "accent",
               "friction": 0.18,
               "restitution": 0.52
             }
           ],
           "sensorZones": [
             {
-              "id": "crater-spines-delivery",
+              "id": "sun-groves-delivery",
               "kind": "delivery",
               "geometry": {
                 "shape": "rectangle",
@@ -1762,7 +2867,7 @@
               }
             },
             {
-              "id": "crater-spines-danger",
+              "id": "sun-groves-danger",
               "kind": "danger",
               "geometry": {
                 "shape": "rectangle",
@@ -1774,52 +2879,53 @@
               }
             },
             {
-              "id": "thermal-vent",
+              "id": "sun-blessing",
               "kind": "modifier",
               "geometry": {
                 "shape": "circle",
                 "x": 360,
-                "y": 610,
-                "radius": 126
+                "y": 510,
+                "radius": 138
               }
             }
           ]
         }
       ],
       "modifier": {
-        "type": "impulse-zone",
-        "zoneId": "thermal-vent",
-        "label": "热浪喷口",
-        "activationMessage": "火山喷口释放热浪",
-        "strength": 1.2,
-        "direction": [
-          0,
-          -1
-        ],
-        "intervalTicks": 240,
+        "type": "reward-zone",
+        "zoneId": "sun-blessing",
+        "label": "樱光祝福",
+        "strength": 1.15,
         "alternateDirection": false
       }
     },
     {
       "id": "fallen-realm",
       "displayName": "天坠之地",
-      "subtitle": "晶簇断层 · 06号合成场",
-      "description": "远古能量以固定节拍横扫场地，方向随周期反转。",
+      "subtitle": "晶簇断层 · 主线 08",
+      "description": "远古能量会按固定节拍横扫场地。",
       "biomeTags": [
         "dark",
         "electric",
         "ancient"
       ],
       "unlock": {
-        "minCompletedRoutes": 3,
-        "minBestTier": 6
+        "minCompletedRoutes": 7,
+        "minBestTier": 1
       },
       "approvedRouteIds": [
-        "ancient-echo",
-        "skyward-flight",
-        "stormborne-evolution"
+        "fallen-realm-route"
       ],
-      "recommendedRouteId": "ancient-echo",
+      "recommendedRouteId": "fallen-realm-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 8,
+        "sphereAsset": "exotic",
+        "targetOrders": 17,
+        "story": "漂浮大陆的古代装置仍在运转，脉冲把帕鲁推向断崖。所有线索都指向更高处的天阳乡。",
+        "victoryStory": "魔渊龙击碎了失控的脉冲核心，金色升降台从遗迹深处升起，带你前往天阳乡。",
+        "available": true
+      },
       "palette": {
         "sky": "#cfc8d8",
         "ground": "#77758d",
@@ -1828,11 +2934,11 @@
       },
       "visualLayers": [
         {
-          "kind": "diamond",
-          "count": 22,
+          "kind": "disc",
+          "count": 18,
           "size": [
-            10,
-            32
+            8,
+            36
           ],
           "region": {
             "x": [
@@ -1840,34 +2946,55 @@
               0.97
             ],
             "y": [
-              0.1,
+              0.08,
               0.94
             ]
           },
           "colorRole": "accent",
-          "opacity": 0.22,
-          "rotation": 0.78
+          "opacity": 0.18,
+          "rotation": 0
         },
         {
           "kind": "bar",
-          "count": 9,
+          "count": 12,
           "size": [
-            20,
-            52
+            12,
+            42
           ],
           "region": {
             "x": [
-              0.06,
-              0.94
+              0.04,
+              0.96
             ],
             "y": [
-              0.18,
-              0.82
+              0.46,
+              0.96
             ]
           },
           "colorRole": "boundary",
-          "opacity": 0.24,
-          "rotation": -0.55
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
         }
       ],
       "defaultLayoutVariantId": "pulse-open",
@@ -2009,80 +3136,108 @@
       }
     },
     {
-      "id": "sunlit-island",
-      "displayName": "天阳岛",
-      "subtitle": "日照群岛 · 07号合成场",
-      "description": "中央日照区提升订单收益，鼓励主动整理高阶帕鲁。",
+      "id": "sunshine-realm",
+      "displayName": "天阳乡",
+      "subtitle": "浮空圣境 · 主线 09",
+      "description": "强烈日照会强化订单区域。",
       "biomeTags": [
-        "summer",
-        "nature",
-        "water"
+        "flying",
+        "legendary",
+        "endgame"
       ],
       "unlock": {
-        "minCompletedRoutes": 4,
-        "minBestTier": 6
+        "minCompletedRoutes": 8,
+        "minBestTier": 1
       },
       "approvedRouteIds": [
-        "ocean-current",
-        "dragon-ascent",
-        "wild-tide-symbiosis"
+        "sunshine-route"
       ],
-      "recommendedRouteId": "ocean-current",
+      "recommendedRouteId": "sunshine-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 9,
+        "sphereAsset": "ancient-1",
+        "targetOrders": 18,
+        "story": "天阳乡悬在云海尽头，空涡龙守护着通往世界树的最后一道天空之门。",
+        "victoryStory": "空涡龙承认了你的训练师资格，并愿意载你飞越风暴。世界树的树冠终于触手可及。",
+        "available": true
+      },
       "palette": {
         "sky": "#f1dfb6",
-        "ground": "#8fbb72",
-        "boundary": "#416455",
-        "accent": "#efb86b"
+        "ground": "#a9b96d",
+        "boundary": "#4c5f55",
+        "accent": "#f1b95b"
       },
       "visualLayers": [
         {
           "kind": "disc",
-          "count": 22,
+          "count": 18,
           "size": [
-            5,
-            18
+            8,
+            36
           ],
           "region": {
             "x": [
-              0.06,
-              0.94
+              0.03,
+              0.97
             ],
             "y": [
               0.08,
-              0.9
+              0.94
             ]
           },
           "colorRole": "accent",
-          "opacity": 0.27,
+          "opacity": 0.18,
           "rotation": 0
         },
         {
-          "kind": "diamond",
-          "count": 18,
+          "kind": "bar",
+          "count": 12,
           "size": [
-            4,
-            11
+            12,
+            42
           ],
           "region": {
             "x": [
-              0.08,
-              0.92
+              0.04,
+              0.96
             ],
             "y": [
-              0.12,
-              0.92
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
             ]
           },
           "colorRole": "sky",
-          "opacity": 0.38,
+          "opacity": 0.2,
           "rotation": 0.78
         }
       ],
-      "defaultLayoutVariantId": "sun-open",
+      "defaultLayoutVariantId": "sunshine-open",
       "layoutVariants": [
         {
-          "id": "sun-open",
-          "displayName": "日照花庭",
+          "id": "sunshine-open",
+          "displayName": "天阳圣境",
           "weight": 0.56,
           "launcher": {
             "x": 360,
@@ -2091,7 +3246,7 @@
           "staticBodies": [],
           "sensorZones": [
             {
-              "id": "sun-open-delivery",
+              "id": "sunshine-open-delivery",
               "kind": "delivery",
               "geometry": {
                 "shape": "rectangle",
@@ -2103,7 +3258,7 @@
               }
             },
             {
-              "id": "sun-open-danger",
+              "id": "sunshine-open-danger",
               "kind": "danger",
               "geometry": {
                 "shape": "rectangle",
@@ -2115,54 +3270,58 @@
               }
             },
             {
-              "id": "sun-blessing",
+              "id": "solar-blessing",
               "kind": "modifier",
               "geometry": {
                 "shape": "circle",
                 "x": 360,
                 "y": 500,
-                "radius": 128
+                "radius": 136
               }
             }
           ]
         },
         {
-          "id": "sun-groves",
-          "displayName": "花木岛径",
+          "id": "sunshine-gates",
+          "displayName": "日轮门廊",
           "weight": 0.44,
           "launcher": {
-            "x": 350,
+            "x": 374,
             "y": 1036
           },
           "staticBodies": [
             {
-              "id": "west-grove",
+              "id": "west-sun-gate",
               "geometry": {
-                "shape": "circle",
-                "x": 178,
-                "y": 720,
-                "radius": 30
+                "shape": "rectangle",
+                "x": 198,
+                "y": 700,
+                "width": 142,
+                "height": 18,
+                "angle": -0.4
               },
               "colorRole": "accent",
-              "friction": 0.18,
-              "restitution": 0.52
+              "friction": 0.12,
+              "restitution": 0.58
             },
             {
-              "id": "east-grove",
+              "id": "east-sun-gate",
               "geometry": {
-                "shape": "circle",
-                "x": 542,
-                "y": 652,
-                "radius": 32
+                "shape": "rectangle",
+                "x": 522,
+                "y": 700,
+                "width": 142,
+                "height": 18,
+                "angle": 0.4
               },
               "colorRole": "accent",
-              "friction": 0.18,
-              "restitution": 0.52
+              "friction": 0.12,
+              "restitution": 0.58
             }
           ],
           "sensorZones": [
             {
-              "id": "sun-groves-delivery",
+              "id": "sunshine-gates-delivery",
               "kind": "delivery",
               "geometry": {
                 "shape": "rectangle",
@@ -2174,7 +3333,7 @@
               }
             },
             {
-              "id": "sun-groves-danger",
+              "id": "sunshine-gates-danger",
               "kind": "danger",
               "geometry": {
                 "shape": "rectangle",
@@ -2186,13 +3345,13 @@
               }
             },
             {
-              "id": "sun-blessing",
+              "id": "solar-blessing",
               "kind": "modifier",
               "geometry": {
                 "shape": "circle",
                 "x": 360,
                 "y": 510,
-                "radius": 138
+                "radius": 148
               }
             }
           ]
@@ -2200,35 +3359,40 @@
       ],
       "modifier": {
         "type": "reward-zone",
-        "zoneId": "sun-blessing",
-        "label": "日照祝福",
-        "strength": 1.15,
+        "zoneId": "solar-blessing",
+        "label": "天阳祝福",
+        "strength": 1.32,
         "alternateDirection": false
       }
     },
     {
-      "id": "world-tree-crown",
+      "id": "world-tree",
       "displayName": "世界树",
-      "subtitle": "世界树冠层 · 08号合成场",
-      "description": "高风险终局调查区，祝福区提高订单价值并汇集全部路线。",
+      "subtitle": "树冠禁域 · 主线 10",
+      "description": "最终调查区汇集了最危险的环境变化。",
       "biomeTags": [
-        "nature",
+        "dark",
+        "dragon",
         "legendary",
         "endgame"
       ],
       "unlock": {
-        "minCompletedRoutes": 5,
-        "minBestTier": 7
+        "minCompletedRoutes": 9,
+        "minBestTier": 1
       },
       "approvedRouteIds": [
-        "dragon-ascent",
-        "skyward-flight",
-        "ocean-current",
-        "ancient-echo",
-        "stormborne-evolution",
-        "wild-tide-symbiosis"
+        "world-tree-route"
       ],
-      "recommendedRouteId": "dragon-ascent",
+      "recommendedRouteId": "world-tree-route",
+      "campaign": {
+        "kind": "mainline",
+        "order": 10,
+        "sphereAsset": "ancient-2",
+        "targetOrders": 18,
+        "story": "树冠深处没有庆典，只有来自群星之外的枯星龙。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
+        "victoryStory": "枯星龙的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
+        "available": true
+      },
       "palette": {
         "sky": "#d9e8ca",
         "ground": "#5f8a62",
@@ -2237,46 +3401,67 @@
       },
       "visualLayers": [
         {
-          "kind": "bar",
+          "kind": "disc",
           "count": 18,
           "size": [
-            22,
-            60
+            8,
+            36
           ],
           "region": {
             "x": [
-              0.02,
-              0.98
+              0.03,
+              0.97
             ],
             "y": [
-              0.56,
-              0.98
-            ]
-          },
-          "colorRole": "boundary",
-          "opacity": 0.34,
-          "rotation": 1.2
-        },
-        {
-          "kind": "disc",
-          "count": 20,
-          "size": [
-            14,
-            46
-          ],
-          "region": {
-            "x": [
-              0.02,
-              0.98
-            ],
-            "y": [
-              0.05,
-              0.42
+              0.08,
+              0.94
             ]
           },
           "colorRole": "accent",
           "opacity": 0.18,
           "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
         }
       ],
       "defaultLayoutVariantId": "canopy-open",
@@ -2410,7 +3595,931 @@
         "strength": 1.42,
         "alternateDirection": false
       }
+    },
+    {
+      "id": "wildlife-sanctuary-1",
+      "displayName": "第一禁猎区",
+      "subtitle": "DLC 远征 · 敬请期待",
+      "description": "禁猎区调查许可尚未开放",
+      "biomeTags": [
+        "dark",
+        "dragon",
+        "legendary",
+        "endgame"
+      ],
+      "unlock": {
+        "minCompletedRoutes": 64,
+        "minBestTier": 1
+      },
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "recommendedRouteId": "world-tree-route",
+      "campaign": {
+        "kind": "dlc",
+        "order": 11,
+        "sphereAsset": "ancient-2",
+        "targetOrders": 18,
+        "story": "第一禁猎区的远征档案尚未解密。",
+        "victoryStory": "第一禁猎区将在后续远征资料片中开放。",
+        "available": false
+      },
+      "palette": {
+        "sky": "#aeb9b0",
+        "ground": "#66736a",
+        "boundary": "#303b35",
+        "accent": "#b6aa74"
+      },
+      "visualLayers": [
+        {
+          "kind": "disc",
+          "count": 18,
+          "size": [
+            8,
+            36
+          ],
+          "region": {
+            "x": [
+              0.03,
+              0.97
+            ],
+            "y": [
+              0.08,
+              0.94
+            ]
+          },
+          "colorRole": "accent",
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
+        }
+      ],
+      "defaultLayoutVariantId": "canopy-open",
+      "layoutVariants": [
+        {
+          "id": "canopy-open",
+          "displayName": "树冠圣域",
+          "weight": 0.56,
+          "launcher": {
+            "x": 360,
+            "y": 1036
+          },
+          "staticBodies": [],
+          "sensorZones": [
+            {
+              "id": "canopy-open-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-open-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 500,
+                "radius": 132
+              }
+            }
+          ]
+        },
+        {
+          "id": "canopy-roots",
+          "displayName": "古根回廊",
+          "weight": 0.44,
+          "launcher": {
+            "x": 370,
+            "y": 1036
+          },
+          "staticBodies": [
+            {
+              "id": "west-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 196,
+                "y": 714,
+                "width": 146,
+                "height": 18,
+                "angle": -0.38
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            },
+            {
+              "id": "east-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 524,
+                "y": 666,
+                "width": 154,
+                "height": 18,
+                "angle": 0.34
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            }
+          ],
+          "sensorZones": [
+            {
+              "id": "canopy-roots-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-roots-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 512,
+                "radius": 144
+              }
+            }
+          ]
+        }
+      ],
+      "modifier": {
+        "type": "reward-zone",
+        "zoneId": "canopy-blessing",
+        "label": "未开放区域",
+        "strength": 1,
+        "alternateDirection": false
+      }
+    },
+    {
+      "id": "wildlife-sanctuary-2",
+      "displayName": "第二禁猎区",
+      "subtitle": "DLC 远征 · 敬请期待",
+      "description": "高危生态调查内容",
+      "biomeTags": [
+        "dark",
+        "dragon",
+        "legendary",
+        "endgame"
+      ],
+      "unlock": {
+        "minCompletedRoutes": 64,
+        "minBestTier": 1
+      },
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "recommendedRouteId": "world-tree-route",
+      "campaign": {
+        "kind": "dlc",
+        "order": 12,
+        "sphereAsset": "ancient-2",
+        "targetOrders": 18,
+        "story": "第二禁猎区的远征档案尚未解密。",
+        "victoryStory": "第二禁猎区将在后续远征资料片中开放。",
+        "available": false
+      },
+      "palette": {
+        "sky": "#aeb9b0",
+        "ground": "#66736a",
+        "boundary": "#303b35",
+        "accent": "#b6aa74"
+      },
+      "visualLayers": [
+        {
+          "kind": "disc",
+          "count": 18,
+          "size": [
+            8,
+            36
+          ],
+          "region": {
+            "x": [
+              0.03,
+              0.97
+            ],
+            "y": [
+              0.08,
+              0.94
+            ]
+          },
+          "colorRole": "accent",
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
+        }
+      ],
+      "defaultLayoutVariantId": "canopy-open",
+      "layoutVariants": [
+        {
+          "id": "canopy-open",
+          "displayName": "树冠圣域",
+          "weight": 0.56,
+          "launcher": {
+            "x": 360,
+            "y": 1036
+          },
+          "staticBodies": [],
+          "sensorZones": [
+            {
+              "id": "canopy-open-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-open-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 500,
+                "radius": 132
+              }
+            }
+          ]
+        },
+        {
+          "id": "canopy-roots",
+          "displayName": "古根回廊",
+          "weight": 0.44,
+          "launcher": {
+            "x": 370,
+            "y": 1036
+          },
+          "staticBodies": [
+            {
+              "id": "west-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 196,
+                "y": 714,
+                "width": 146,
+                "height": 18,
+                "angle": -0.38
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            },
+            {
+              "id": "east-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 524,
+                "y": 666,
+                "width": 154,
+                "height": 18,
+                "angle": 0.34
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            }
+          ],
+          "sensorZones": [
+            {
+              "id": "canopy-roots-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-roots-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 512,
+                "radius": 144
+              }
+            }
+          ]
+        }
+      ],
+      "modifier": {
+        "type": "reward-zone",
+        "zoneId": "canopy-blessing",
+        "label": "未开放区域",
+        "strength": 1,
+        "alternateDirection": false
+      }
+    },
+    {
+      "id": "wildlife-sanctuary-3",
+      "displayName": "第三禁猎区",
+      "subtitle": "DLC 远征 · 敬请期待",
+      "description": "传说帕鲁保护区域",
+      "biomeTags": [
+        "dark",
+        "dragon",
+        "legendary",
+        "endgame"
+      ],
+      "unlock": {
+        "minCompletedRoutes": 64,
+        "minBestTier": 1
+      },
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "recommendedRouteId": "world-tree-route",
+      "campaign": {
+        "kind": "dlc",
+        "order": 13,
+        "sphereAsset": "ancient-2",
+        "targetOrders": 18,
+        "story": "第三禁猎区的远征档案尚未解密。",
+        "victoryStory": "第三禁猎区将在后续远征资料片中开放。",
+        "available": false
+      },
+      "palette": {
+        "sky": "#aeb9b0",
+        "ground": "#66736a",
+        "boundary": "#303b35",
+        "accent": "#b6aa74"
+      },
+      "visualLayers": [
+        {
+          "kind": "disc",
+          "count": 18,
+          "size": [
+            8,
+            36
+          ],
+          "region": {
+            "x": [
+              0.03,
+              0.97
+            ],
+            "y": [
+              0.08,
+              0.94
+            ]
+          },
+          "colorRole": "accent",
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
+        }
+      ],
+      "defaultLayoutVariantId": "canopy-open",
+      "layoutVariants": [
+        {
+          "id": "canopy-open",
+          "displayName": "树冠圣域",
+          "weight": 0.56,
+          "launcher": {
+            "x": 360,
+            "y": 1036
+          },
+          "staticBodies": [],
+          "sensorZones": [
+            {
+              "id": "canopy-open-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-open-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 500,
+                "radius": 132
+              }
+            }
+          ]
+        },
+        {
+          "id": "canopy-roots",
+          "displayName": "古根回廊",
+          "weight": 0.44,
+          "launcher": {
+            "x": 370,
+            "y": 1036
+          },
+          "staticBodies": [
+            {
+              "id": "west-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 196,
+                "y": 714,
+                "width": 146,
+                "height": 18,
+                "angle": -0.38
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            },
+            {
+              "id": "east-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 524,
+                "y": 666,
+                "width": 154,
+                "height": 18,
+                "angle": 0.34
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            }
+          ],
+          "sensorZones": [
+            {
+              "id": "canopy-roots-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-roots-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 512,
+                "radius": 144
+              }
+            }
+          ]
+        }
+      ],
+      "modifier": {
+        "type": "reward-zone",
+        "zoneId": "canopy-blessing",
+        "label": "未开放区域",
+        "strength": 1,
+        "alternateDirection": false
+      }
+    },
+    {
+      "id": "oil-rig",
+      "displayName": "海上勘探油田",
+      "subtitle": "DLC 远征 · 敬请期待",
+      "description": "海上设施远征内容",
+      "biomeTags": [
+        "dark",
+        "dragon",
+        "legendary",
+        "endgame"
+      ],
+      "unlock": {
+        "minCompletedRoutes": 64,
+        "minBestTier": 1
+      },
+      "approvedRouteIds": [
+        "world-tree-route"
+      ],
+      "recommendedRouteId": "world-tree-route",
+      "campaign": {
+        "kind": "dlc",
+        "order": 14,
+        "sphereAsset": "ancient-2",
+        "targetOrders": 18,
+        "story": "海上勘探油田的远征档案尚未解密。",
+        "victoryStory": "海上勘探油田将在后续远征资料片中开放。",
+        "available": false
+      },
+      "palette": {
+        "sky": "#aeb9b0",
+        "ground": "#66736a",
+        "boundary": "#303b35",
+        "accent": "#b6aa74"
+      },
+      "visualLayers": [
+        {
+          "kind": "disc",
+          "count": 18,
+          "size": [
+            8,
+            36
+          ],
+          "region": {
+            "x": [
+              0.03,
+              0.97
+            ],
+            "y": [
+              0.08,
+              0.94
+            ]
+          },
+          "colorRole": "accent",
+          "opacity": 0.18,
+          "rotation": 0
+        },
+        {
+          "kind": "bar",
+          "count": 12,
+          "size": [
+            12,
+            42
+          ],
+          "region": {
+            "x": [
+              0.04,
+              0.96
+            ],
+            "y": [
+              0.46,
+              0.96
+            ]
+          },
+          "colorRole": "boundary",
+          "opacity": 0.16,
+          "rotation": 0.7
+        },
+        {
+          "kind": "diamond",
+          "count": 10,
+          "size": [
+            4,
+            12
+          ],
+          "region": {
+            "x": [
+              0.05,
+              0.95
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "colorRole": "sky",
+          "opacity": 0.2,
+          "rotation": 0.78
+        }
+      ],
+      "defaultLayoutVariantId": "canopy-open",
+      "layoutVariants": [
+        {
+          "id": "canopy-open",
+          "displayName": "树冠圣域",
+          "weight": 0.56,
+          "launcher": {
+            "x": 360,
+            "y": 1036
+          },
+          "staticBodies": [],
+          "sensorZones": [
+            {
+              "id": "canopy-open-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-open-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 500,
+                "radius": 132
+              }
+            }
+          ]
+        },
+        {
+          "id": "canopy-roots",
+          "displayName": "古根回廊",
+          "weight": 0.44,
+          "launcher": {
+            "x": 370,
+            "y": 1036
+          },
+          "staticBodies": [
+            {
+              "id": "west-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 196,
+                "y": 714,
+                "width": 146,
+                "height": 18,
+                "angle": -0.38
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            },
+            {
+              "id": "east-root",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 524,
+                "y": 666,
+                "width": 154,
+                "height": 18,
+                "angle": 0.34
+              },
+              "colorRole": "boundary",
+              "friction": 0.12,
+              "restitution": 0.58
+            }
+          ],
+          "sensorZones": [
+            {
+              "id": "canopy-roots-delivery",
+              "kind": "delivery",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 80,
+                "width": 692,
+                "height": 132,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-roots-danger",
+              "kind": "danger",
+              "geometry": {
+                "shape": "rectangle",
+                "x": 360,
+                "y": 96,
+                "width": 652,
+                "height": 124,
+                "angle": 0
+              }
+            },
+            {
+              "id": "canopy-blessing",
+              "kind": "modifier",
+              "geometry": {
+                "shape": "circle",
+                "x": 360,
+                "y": 512,
+                "radius": 144
+              }
+            }
+          ]
+        }
+      ],
+      "modifier": {
+        "type": "reward-zone",
+        "zoneId": "canopy-blessing",
+        "label": "未开放区域",
+        "strength": 1,
+        "alternateDirection": false
+      }
     }
   ],
-  "contentHash": "7ef6a33a7cc25ac7a1bb57660282c2d776881eef0187e9d41b0323ba37c4ed27"
+  "contentHash": "72a73de2e58ee2792e0f0807d0fcc998c2c47da6d13bf8aa8c2b256539fc59ff"
 }

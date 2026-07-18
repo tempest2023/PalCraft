@@ -28,6 +28,10 @@ export const RunSaveSchema = z.object({
   nextTier: z.number().int().positive(),
   orders: z.array(SavedOrderSchema).min(1).max(2),
   highestTier: z.number().int().positive(),
+  ordersCompletedThisRun: z.number().int().nonnegative().default(0),
+  coinsEarnedThisRun: z.number().int().nonnegative().default(0),
+  mergeCounts: z.record(z.string(), z.number().int().nonnegative()).default({}),
+  throwCooldownTicks: z.number().int().nonnegative().default(0),
   magnetCooldownTicks: z.number().int().nonnegative(),
   shakeCooldownTicks: z.number().int().nonnegative(),
   entities: z.array(SavedPalSchema).max(100),
@@ -99,6 +103,10 @@ export function migrateRunSave(input: unknown): RunSave | null {
       ...rest,
       schemaVersion: 5,
       orders: orderTiers.map((tier) => ({ tier, reward: 0 })),
+      ordersCompletedThisRun: 0,
+      coinsEarnedThisRun: 0,
+      mergeCounts: {},
+      throwCooldownTicks: 0,
     };
   }
   const legacyV2 = LegacyRunSaveV2Schema.safeParse(input);
@@ -109,6 +117,10 @@ export function migrateRunSave(input: unknown): RunSave | null {
       schemaVersion: 5,
       layoutVariantId: "legacy-default",
       orders: orderTiers.map((tier) => ({ tier, reward: 0 })),
+      ordersCompletedThisRun: 0,
+      coinsEarnedThisRun: 0,
+      mergeCounts: {},
+      throwCooldownTicks: 0,
     };
   }
   const legacy = LegacyRunSaveSchema.safeParse(input);
@@ -124,6 +136,10 @@ export function migrateRunSave(input: unknown): RunSave | null {
     nextTier: legacy.data.nextTier,
     orders: [{ tier: legacy.data.orderTier, reward: 0 }],
     highestTier: legacy.data.highestTier,
+    ordersCompletedThisRun: 0,
+    coinsEarnedThisRun: 0,
+    mergeCounts: {},
+    throwCooldownTicks: 0,
     magnetCooldownTicks: 0,
     shakeCooldownTicks: 0,
     entities: legacy.data.entities,

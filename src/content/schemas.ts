@@ -118,6 +118,15 @@ export const SceneSchema = z.object({
   unlock: SceneUnlockSchema,
   approvedRouteIds: z.array(z.string()).min(1),
   recommendedRouteId: z.string().min(1),
+  campaign: z.object({
+    kind: z.enum(["mainline", "dlc"]),
+    order: z.number().int().positive(),
+    sphereAsset: z.string().regex(/^[a-z0-9-]+$/),
+    targetOrders: z.number().int().positive(),
+    story: z.string().min(1),
+    victoryStory: z.string().min(1),
+    available: z.boolean().default(true),
+  }),
   palette: z.object({
     sky: z.string(),
     ground: z.string(),

@@ -2,7 +2,13 @@ import { create } from "zustand";
 import type { PalTier } from "../content/schemas";
 import { defaultProfile, loadProfile, saveProfile, type Profile } from "../persistence/profile";
 
-export type GamePhase = "intro" | "playing" | "paused" | "completed";
+export type GamePhase = "intro" | "playing" | "paused" | "celebrating" | "completed";
+
+export interface CompletionSummaryView {
+  mergeCounts: Record<string, number>;
+  ordersCompleted: number;
+  coinsEarned: number;
+}
 
 export interface OrderView {
   id: string;
@@ -39,6 +45,11 @@ interface GameViewState {
   overload: number;
   magnetCooldown: number;
   shakeCooldown: number;
+  throwCooldown: number;
+  throwCooldownTotal: number;
+  ordersCompletedThisRun: number;
+  targetOrders: number;
+  completionSummary: CompletionSummaryView;
   debug: DebugMetricsView;
   toast: string;
   setPhase: (phase: GamePhase) => void;
@@ -59,6 +70,11 @@ export const useGameStore = create<GameViewState>((set) => ({
   overload: 0,
   magnetCooldown: 0,
   shakeCooldown: 0,
+  throwCooldown: 0,
+  throwCooldownTotal: 3,
+  ordersCompletedThisRun: 0,
+  targetOrders: 15,
+  completionSummary: { mergeCounts: {}, ordersCompleted: 0, coinsEarned: 0 },
   debug: {
     fps: 0,
     tick: 0,

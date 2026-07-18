@@ -4,7 +4,7 @@ import { runPhysicsSoak } from "./physicsSoak";
 
 describe("Matter.js long-run stability", () => {
   it("is deterministic for an identical scene, layout and seed", () => {
-    const scene = getScene("verdant-basin")!;
+    const scene = getScene("wind-island")!;
     const layout = scene.layoutVariants[1];
     const first = runPhysicsSoak(dragonRoute, scene, layout, 0x50414c, { ticks: 12_000 });
     const second = runPhysicsSoak(dragonRoute, scene, layout, 0x50414c, { ticks: 12_000 });

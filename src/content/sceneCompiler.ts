@@ -59,6 +59,7 @@ export function compileSceneAuthoring(input: SceneAuthoring, routeCatalog: reado
     unlock: authoring.unlock,
     approvedRouteIds,
     recommendedRouteId: authoring.routePolicy.recommendedRouteId,
+    campaign: authoring.campaign,
     palette: authoring.palette,
     visualLayers: authoring.visualLayers,
     layoutVariants: authoring.layoutVariants,

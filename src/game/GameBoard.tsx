@@ -18,6 +18,7 @@ export function GameBoard({ scene, route, contentVersion, seed, onSessionReady }
 
   useEffect(() => {
     if (!hostRef.current) return;
+    let completionTimer = 0;
     const session = new GameSession(hostRef.current, scene, route, {
       onSnapshot: (snapshot: GameSnapshot) => {
         const currentToast = useGameStore.getState().toast;
@@ -30,13 +31,21 @@ export function GameBoard({ scene, route, contentVersion, seed, onSessionReady }
           overload: snapshot.overload,
           magnetCooldown: snapshot.magnetCooldown,
           shakeCooldown: snapshot.shakeCooldown,
+          throwCooldown: snapshot.throwCooldown,
+          throwCooldownTotal: snapshot.throwCooldownTotal,
+          ordersCompletedThisRun: snapshot.ordersCompletedThisRun,
+          targetOrders: snapshot.targetOrders,
+          completionSummary: snapshot.completionSummary,
           debug: snapshot.debug,
           toast: snapshot.toast || currentToast,
         });
       },
       getProfile: () => useGameStore.getState().profile,
       onProfile: (profile) => useGameStore.getState().applyProfile(profile),
-      onComplete: () => useGameStore.getState().setPhase("completed"),
+      onComplete: () => {
+        useGameStore.getState().setPhase("celebrating");
+        completionTimer = window.setTimeout(() => useGameStore.getState().setPhase("completed"), 1600);
+      },
       runRepository: { load: loadRunSave, save: saveRun, clear: clearRunSave },
       feedback: { emit: emitFeedback },
       eventSink: {
@@ -49,7 +58,10 @@ export function GameBoard({ scene, route, contentVersion, seed, onSessionReady }
       seed,
     });
     onSessionReady(session);
-    return () => session.dispose();
+    return () => {
+      window.clearTimeout(completionTimer);
+      session.dispose();
+    };
   }, [contentVersion, onSessionReady, route, scene, seed]);
 
   return <div className="game-host" ref={hostRef} />;

@@ -61,6 +61,15 @@ export const SceneAuthoringSchema = z.object({
   visualLayers: z.array(SceneVisualLayerSchema).min(1).max(6),
   layoutVariants: z.array(LayoutVariantSchema).min(1),
   defaultLayoutVariantId: z.string().min(1),
+  campaign: z.object({
+    kind: z.enum(["mainline", "dlc"]),
+    order: z.number().int().positive(),
+    sphereAsset: z.string().regex(/^[a-z0-9-]+$/),
+    targetOrders: z.number().int().positive(),
+    story: z.string().min(1),
+    victoryStory: z.string().min(1),
+    available: z.boolean().default(true),
+  }),
   routePolicy: z.object({
     mode: z.enum(["explicit", "tagged"]),
     routeIds: z.array(z.string()).default([]),
