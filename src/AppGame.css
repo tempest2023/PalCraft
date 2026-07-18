@@ -28,8 +28,8 @@
   pointer-events: none;
   background: linear-gradient(90deg, rgb(10 40 27 / 17%), transparent 8% 92%, rgb(10 40 27 / 17%)), linear-gradient(rgb(255 249 205 / 11%), transparent 18%);
 }
-.game-host { position: absolute; top: var(--game-top-reserve); right: 0; bottom: 0; left: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
-.game-canvas { position: absolute; top: 50%; left: 50%; display: block; cursor: crosshair; touch-action: none; transform: translate(-50%, -50%); }
+.game-host { position: absolute; top: var(--game-top-reserve); right: 0; bottom: 0; left: 0; display: grid; place-items: start center; overflow: hidden; touch-action: none; }
+.game-canvas { position: absolute; top: 0; left: 50%; display: block; cursor: crosshair; touch-action: none; transform: translateX(-50%); }
 
 .game-top-hud {
   position: absolute;
