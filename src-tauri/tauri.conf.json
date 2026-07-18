@@ -13,10 +13,10 @@
     "windows": [
       {
         "title": "PalCraft - 合成空涡龙",
-        "width": 1311,
-        "height": 603,
-        "minWidth": 390,
-        "minHeight": 560,
+        "width": 500,
+        "height": 1200,
+        "minWidth": 500,
+        "minHeight": 800,
         "center": true
       }
     ],
