@@ -259,7 +259,7 @@ describe("game rules", () => {
     expect(rerollCost(upgraded)).toBe(16);
     expect(magnetCooldownTicks(upgraded)).toBe(552);
     expect(launcherCooldownTicks(upgraded)).toBe(38);
-    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(192);
+    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(384);
     expect(shakeForceRange(upgraded)).toEqual({ min: 0.065, max: 0.1 });
     expect(upgradeEffectDescription("magnet-coil", 5)).toBe("全场覆盖");
     expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("中幅度震荡");

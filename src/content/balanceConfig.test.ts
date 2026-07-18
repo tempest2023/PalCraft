@@ -4,6 +4,8 @@ import { BalanceConfigSchema, balanceConfig } from "./balanceConfig";
 describe("BalanceConfigSchema", () => {
   it("keeps route curves aligned and generation weights normalized", () => {
     expect(balanceConfig.routeCurves.renderDiameters).toHaveLength(7);
+    expect(balanceConfig.routeCurves.renderDiameters.slice(0, 3)).toEqual([64, 76, 90]);
+    expect(balanceConfig.routeCurves.renderDiameters.slice(3)).toEqual([216, 260, 312, 376]);
     expect(Object.values(balanceConfig.routeGenerationWeights).reduce((sum, value) => sum + value, 0)).toBeCloseTo(1);
   });
 

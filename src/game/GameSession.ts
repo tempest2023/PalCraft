@@ -43,6 +43,7 @@ import { canMergeOnContact, chooseSpawnTier, launchSpeedForDistance, orderReward
 import { RenderRecoveryState } from "./renderRecovery";
 import { disposeSceneGraphResources, disposeTextureResources } from "./renderResources";
 import { RunPhaseState } from "./runPhase";
+import { shakePulseSpecs } from "./skillEffects";
 import { SceneSensorTracker } from "./sceneSensors";
 import { buildSceneVisuals } from "./sceneVisuals";
 
@@ -364,6 +365,7 @@ export class GameSession {
     if (this.shakeCooldownTicks > 0) return;
     const profile = this.options.getProfile();
     const forceRange = shakeForceRange(profile);
+    this.createShakePulse();
     for (const entity of this.entities.values()) {
       const angle = this.rng.next() * Math.PI * 2;
       const magnitude = forceRange.min + this.rng.next() * (forceRange.max - forceRange.min);
@@ -540,7 +542,7 @@ export class GameSession {
       labelContext.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
       labelContext.fillStyle = "#ffffff";
       labelContext.globalAlpha = 1;
-      labelContext.font = "900 63px 'Microsoft YaHei', '微软雅黑', sans-serif";
+      labelContext.font = "900 84px 'Microsoft YaHei', '微软雅黑', sans-serif";
       labelContext.textAlign = "center";
       labelContext.textBaseline = "middle";
       labelContext.fillText("订单交付区", labelCanvas.width / 2, labelCanvas.height / 2);
@@ -1455,6 +1457,26 @@ export class GameSession {
       endScale: Math.max(3.2, Math.min(15, range / 42)),
       initialOpacity: 0.9,
     });
+  }
+
+  private createShakePulse() {
+    for (const [index, pulse] of shakePulseSpecs().entries()) {
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(pulse.innerRadius, pulse.outerRadius, 64),
+        new THREE.MeshBasicMaterial({ color: pulse.color, transparent: true, opacity: pulse.initialOpacity, side: THREE.DoubleSide }),
+      );
+      mesh.position.copy(this.toScene(WORLD_WIDTH / 2, WORLD_HEIGHT / 2));
+      mesh.position.z = 10 + index * 0.01;
+      this.scene.add(mesh);
+      this.bursts.push({
+        mesh,
+        age: 0,
+        duration: pulse.duration,
+        startScale: pulse.startScale,
+        endScale: pulse.endScale,
+        initialOpacity: pulse.initialOpacity,
+      });
+    }
   }
 
   private updateBursts(delta: number) {

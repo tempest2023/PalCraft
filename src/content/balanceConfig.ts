@@ -49,7 +49,7 @@ export const BalanceConfigSchema = z.object({
 
 export const balanceConfig = BalanceConfigSchema.parse({
   routeCurves: {
-    renderDiameters: [64, 76, 90, 108, 130, 156, 188],
+    renderDiameters: [64, 76, 90, 216, 260, 312, 376],
     deliveryValues: [8, 18, 38, 78, 160, 340, 888],
     spawnWeights: [62, 28, 10, 0, 0, 0, 0],
   },

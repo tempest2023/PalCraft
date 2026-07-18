@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gameContent } from "../content/gameContent";
 import { hasPersistableOrders, RunSaveSchema } from "./runSave";
-import { reconcileRunSave } from "./runCompatibility";
+import { reconcileRunSave, selectionFromRun } from "./runCompatibility";
 
 const savedRun = RunSaveSchema.parse({
   schemaVersion: 5,
@@ -43,5 +43,14 @@ describe("run/content compatibility", () => {
       routes: gameContent.routes,
       scenes: gameContent.scenes,
     })).toBeNull();
+  });
+
+  it("turns a saved run into the exact selection needed by one-click continue", () => {
+    expect(selectionFromRun(savedRun)).toEqual({
+      sceneId: savedRun.sceneId,
+      routeId: savedRun.routeId,
+      seed: savedRun.rngState,
+    });
+    expect(selectionFromRun(null)).toBeNull();
   });
 });

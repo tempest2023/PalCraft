@@ -143,7 +143,7 @@ export function shakeCooldownTicks(profile: Profile) {
 }
 
 export function magnetDetectionRange(profile: Profile) {
-  return [192, 320, 520, 800, 1100, 1400][profile.upgrades["magnet-coil"]] ?? 192;
+  return [384, 640, 880, 1080, 1240, 1400][profile.upgrades["magnet-coil"]] ?? 384;
 }
 
 export function shakeForceRange(profile: Profile) {
@@ -172,7 +172,7 @@ export function upgradeEffectDescription(upgradeId: UpgradeId, level: number) {
     case "signal-lens":
       return `重抽消耗 ${rerollCost(profile)} 金币`;
     case "magnet-coil":
-      return ["扩大基础范围", "邻近范围", "小范围", "中等范围", "大范围", "全场覆盖"][level] ?? "扩大基础范围";
+      return ["基础范围 384", "范围 640", "范围 880", "范围 1080", "范围 1240", "全场覆盖"][level] ?? "基础范围 384";
     case "shake-amplifier":
       return ["轻微震荡", "小幅度震荡", "中幅度震荡", "大幅度震荡", "强力震荡", "剧烈震荡"][level] ?? "轻微震荡";
     case "launcher-cooler":

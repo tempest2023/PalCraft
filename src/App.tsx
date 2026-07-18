@@ -17,7 +17,7 @@ import { GameBoard } from "./game/GameBoard";
 import type { GameSession } from "./game/GameSession";
 import { formatCompactCoins, spawnWeightsForHighestTier } from "./game/rules";
 import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
-import { reconcileRunSave } from "./persistence/runCompatibility";
+import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
 import { useGameStore } from "./state/gameStore";
 
@@ -303,12 +303,42 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
   const heroPal = currentRoute.tiers[currentRoute.tiers.length - 1];
   const activeRun = reconcileRunSave(loadRunSave(), runtimeContent);
+  const activeRunScene = activeRun ? scenes.find((scene) => scene.id === activeRun.sceneId) : undefined;
+  const activeRunRoute = activeRun ? routes.find((route) => route.id === activeRun.routeId) : undefined;
+  const canContinueActiveRun = Boolean(
+    activeRun
+    && activeRunScene
+    && activeRunRoute
+    && activeRunScene.approvedRouteIds.includes(activeRunRoute.id)
+    && sceneUnlocks.get(activeRunScene.id)?.unlocked,
+  );
   const continuesCurrentRun = Boolean(activeRun && activeRun.sceneId === currentScene.id && activeRun.routeId === currentRoute.id);
   const magnetCooldownTotal = Math.max(1, Math.ceil(magnetCooldownTicks(profile) / 60));
   const shakeCooldownTotal = Math.max(1, Math.ceil(shakeCooldownTicks(profile) / 60));
+  const launcherCooldownHeight = `${Math.max(0, Math.min(1, throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0)) * 100}%`;
   const tutorialHint = !profile.tutorial.thrown
     ? "按住场地拖动瞄准，松手投掷"
     : "让两只同阶帕鲁相撞完成合成";
+
+  const openExpeditionFromHome = () => {
+    if (!activeRun || !activeRunScene || !activeRunRoute || !canContinueActiveRun) {
+      setScreen("map");
+      return;
+    }
+    const resumeSelection = selectionFromRun(activeRun);
+    if (!resumeSelection) return;
+    unlockedScenesAtStart.current = new Set(
+      scenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).map((scene) => scene.id),
+    );
+    const nextProfile = recordRecentRoute(profile, activeRunRoute.id);
+    if (nextProfile.recentRouteIds.join(":") !== profile.recentRouteIds.join(":")) applyProfile(nextProfile);
+    startRequested.current = true;
+    setSelection(resumeSelection);
+    setSessionEpoch((value) => value + 1);
+    setRoutePanelOpen(false);
+    setPhase("intro");
+    setScreen("game");
+  };
 
   return (
     <main
@@ -346,8 +376,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           </div>
 
           <div className="home-actions">
-            <button className="play-button" onClick={() => setScreen("map")}>
-              <span><small>当前目的地 · {currentScene.displayName}</small><strong>开始远征</strong></span>
+            <button className="play-button" onClick={openExpeditionFromHome}>
+              <span><small>{canContinueActiveRun ? `进行中的远征 · ${activeRunScene?.displayName}` : `当前目的地 · ${currentScene.displayName}`}</small><strong>{canContinueActiveRun ? "继续游戏" : "开始远征"}</strong></span>
               <b><UiIcon name="start-merge" /></b>
             </button>
             <nav className="home-menu" aria-label="主菜单">
@@ -649,7 +679,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
               <div className="launcher-core">
                 <UiIcon name="launcher" />
-                {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} revision={assetRevision} size="medium" /><i className="cooldown-shade launcher-cooldown-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} /></span>}
+                {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} revision={assetRevision} size="medium" /><i className="cooldown-shade launcher-cooldown-shade" style={{ "--cooldown-height": launcherCooldownHeight } as CSSProperties} /></span>}
                 <span className="launcher-cooldown" style={{ opacity: throwCooldown > 0 ? 1 : 0 }}>冷却 {throwCooldown.toFixed(1)}s</span>
                 <button className="launcher-reroll" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"} aria-label={`切换下一个弹射目标，消耗 ${rerollCost(profile)} 金币`}>
                   <UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small>
@@ -707,7 +737,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             {phase === "celebrating" && (
               <div className="victory-celebration" role="status" aria-label="远征胜利">
-                <div className="victory-rays" /><img src={`/assets/pals/${heroPal.palId}/portrait.png`} alt={heroPal.displayName} /><span>远征胜利</span><strong>VICTORY!</strong>
+                <div className="victory-rays" /><img src={versionedAssetUrl(`/assets/pals/${heroPal.palId}/portrait.png`, assetRevision)} alt={heroPal.displayName} /><span>远征胜利</span><strong>VICTORY!</strong>
               </div>
             )}
 
