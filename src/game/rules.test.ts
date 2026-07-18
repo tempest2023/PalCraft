@@ -19,8 +19,7 @@ import {
   upgrades,
   skillDefinitions,
 } from "../content/progression";
-import { chooseSpawnTier, formatCompactCoins, getNextTier, isMergeContactEligible, launchSpeedForDistance, orderReward, orderTierForIndex, spawnWeightsForHighestTier, xorshift32 } from "./rules";
-import { balanceConfig } from "../content/balanceConfig";
+import { canMergeOnContact, chooseSpawnTier, formatCompactCoins, getNextTier, launchSpeedForDistance, orderReward, orderTierForIndex, spawnWeightsForHighestTier, xorshift32 } from "./rules";
 import { defaultProfile, migrateProfile, recordTutorialEvent, tutorialComplete } from "../persistence/profile";
 import { migrateRunSave, RunSaveSchema } from "../persistence/runSave";
 
@@ -109,11 +108,10 @@ describe("game rules", () => {
     expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(48);
   });
 
-  it("requires a gentle collision or sustained contact before merging", () => {
-    const rules = balanceConfig.mergeRules;
-    expect(isMergeContactEligible(4, 0, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(true);
-    expect(isMergeContactEligible(18, rules.sustainedContactTicks - 1, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(false);
-    expect(isMergeContactEligible(18, rules.sustainedContactTicks, rules.maxImmediateRelativeSpeed, rules.sustainedContactTicks)).toBe(true);
+  it("always merges matching route tiers on contact when a next tier exists", () => {
+    expect(canMergeOnContact(3, 3, true)).toBe(true);
+    expect(canMergeOnContact(3, 4, true)).toBe(false);
+    expect(canMergeOnContact(7, 7, false)).toBe(false);
   });
 
   it("replays the same random sequence from the same seed", () => {
@@ -261,7 +259,7 @@ describe("game rules", () => {
     expect(rerollCost(upgraded)).toBe(16);
     expect(magnetCooldownTicks(upgraded)).toBe(552);
     expect(launcherCooldownTicks(upgraded)).toBe(38);
-    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(96);
+    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(192);
     expect(shakeForceRange(upgraded)).toEqual({ min: 0.065, max: 0.1 });
     expect(upgradeEffectDescription("magnet-coil", 5)).toBe("全场覆盖");
     expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("中幅度震荡");

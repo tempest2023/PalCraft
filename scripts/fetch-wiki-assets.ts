@@ -25,13 +25,14 @@ const wikiFilesBySpeciesId: Record<string, [icon: string, fallback: string]> = {
   azurobe: ["Azurobe.png", "Azurobe icon.png"],
   jormuntide: ["Broncherry Aqua.png", "Broncherry Aqua icon.png"],
   lifmunk: ["Lifmunk.png", "Lifmunk icon.png"],
-  gumoss: ["Gumoss.png", "Gumoss icon.png"],
+  gumoss: ["Vixy.png", "Vixy icon.png"],
   daedream: ["Daedream.png", "Daedream icon.png"],
   tombat: ["Tombat.png", "Tombat icon.png"],
   menasting: ["Menasting.png", "Menasting icon.png"],
   mammorest: ["Mammorest.png", "Mammorest icon.png"],
   moonqueen: ["Selyne.png", "Selyne icon.png"],
-  xenolord: ["Astralym icon.png", "Astralym.png"],
+  // Do not fall back to the head-only icon: the game requires a complete-body portrait.
+  xenolord: ["Astralym.png", "Astralym render.png"],
 };
 
 interface WikiImageInfo {

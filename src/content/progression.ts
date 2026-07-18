@@ -143,7 +143,7 @@ export function shakeCooldownTicks(profile: Profile) {
 }
 
 export function magnetDetectionRange(profile: Profile) {
-  return [96, 160, 260, 440, 760, 1400][profile.upgrades["magnet-coil"]] ?? 96;
+  return [192, 320, 520, 800, 1100, 1400][profile.upgrades["magnet-coil"]] ?? 192;
 }
 
 export function shakeForceRange(profile: Profile) {

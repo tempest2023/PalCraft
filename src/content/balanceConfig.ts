@@ -29,10 +29,6 @@ export const BalanceConfigSchema = z.object({
     normal: z.object({ score: z.number().nonnegative(), rewardMultiplier: z.number().positive() }),
     hard: z.object({ score: z.number().nonnegative(), rewardMultiplier: z.number().positive() }),
   }),
-  mergeRules: z.object({
-    maxImmediateRelativeSpeed: z.number().positive(),
-    sustainedContactTicks: z.number().int().positive(),
-  }),
   contentGate: z.object({
     runsPerCombination: z.number().int().positive(),
     minimumCompletionRate: z.number().min(0).max(1),
@@ -67,10 +63,6 @@ export const balanceConfig = BalanceConfigSchema.parse({
     easy: { score: 0.85, rewardMultiplier: 0.92 },
     normal: { score: 1, rewardMultiplier: 1 },
     hard: { score: 1.2, rewardMultiplier: 1.18 },
-  },
-  mergeRules: {
-    maxImmediateRelativeSpeed: 7.5,
-    sustainedContactTicks: 8,
   },
   contentGate: {
     runsPerCombination: 20,

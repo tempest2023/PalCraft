@@ -17,6 +17,14 @@ describe("scene progression", () => {
     expect(magnetDetectionRange(defaultProfile)).toBeGreaterThan(cattiva!.renderDiameter);
   });
 
+  it("doubles the base magnet range and reaches the entire board at max level", () => {
+    const base = structuredClone(defaultProfile);
+    const maxed = structuredClone(defaultProfile);
+    maxed.upgrades["magnet-coil"] = 5;
+    expect(magnetDetectionRange(base)).toBe(192);
+    expect(magnetDetectionRange(maxed)).toBeGreaterThan(Math.hypot(720, 1120));
+  });
+
   it("starts on Wind Island and opens one mainline map per completion", () => {
     const profile = structuredClone(defaultProfile);
     expect(unlockedSceneNames(profile)).toEqual(["风起之岛"]);

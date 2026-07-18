@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-18T08:35:55.471Z",
-  "sourceHash": "f190f8478e3ed433745be69c9f98f8b0d5afaf1bcd7207653c2948070ab2c81e",
+  "generatedAt": "2026-07-18T09:45:40.541Z",
+  "sourceHash": "4bfe3d7e3d406ae48b0930c9667ebc705f70b5d235b2130ec68bd5e14d9d5300",
   "columns": 7,
   "rows": 4,
   "paddingRatio": 0.015625,
@@ -13,7 +13,7 @@
       "url": "/assets/pals/texture-atlas-128.webp",
       "width": 896,
       "height": 512,
-      "contentHash": "6092f617cfaeabc2128a73869b1ea87bb592de1632d50c6750e692d11e447631"
+      "contentHash": "6719a809d294eff8fe7c409d86fcaa2a4f25e23ff019fa84dc46ba84298d796b"
     },
     {
       "id": "scale-2",
@@ -22,7 +22,7 @@
       "url": "/assets/pals/texture-atlas-256.webp",
       "width": 1792,
       "height": 1024,
-      "contentHash": "1336250d0055454c9d9e8f1151fbd79a04ee66dcfaedb907198a6ddf0a2fff88"
+      "contentHash": "c086f15da1dfcd52adfbba0bb0a7eb3a521b150c165698e82c7cec22ce2399e0"
     }
   ],
   "entries": [

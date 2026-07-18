@@ -16,9 +16,8 @@ export function orderTierForIndex(orderIndex: number) {
   return 7;
 }
 
-export function isMergeContactEligible(relativeSpeed: number, contactTicks: number, maxImmediateRelativeSpeed: number, sustainedContactTicks: number) {
-  return (Number.isFinite(relativeSpeed) && relativeSpeed <= maxImmediateRelativeSpeed)
-    || contactTicks >= sustainedContactTicks;
+export function canMergeOnContact(firstTier: number, secondTier: number, hasNextTier: boolean) {
+  return firstTier === secondTier && hasNextTier;
 }
 
 export function spawnWeightsForHighestTier(highestTier: number): readonly number[] {

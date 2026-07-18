@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-18T07:07:31.288Z",
+  "generatedAt": "2026-07-18T09:45:00.000Z",
   "entries": [
     {
       "speciesId": "astegon",
@@ -256,11 +256,11 @@
     },
     {
       "speciesId": "gumoss",
-      "revision": "d3d4bfb2c897e38339a2e8019299790acf0e9042",
+      "revision": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
       "texture": {
         "url": "/assets/pals/gumoss/portrait.png",
-        "width": 190,
-        "height": 190,
+        "width": 221,
+        "height": 235,
         "anchor": [
           0.5,
           0.5
@@ -272,8 +272,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:gumoss:d3d4bfb2c897e38339a2e8019299790acf0e9042",
-      "contentHash": "3a9f238f22abefaa7b1ac259c410fcb84f3f5e0afc2c87c75e3f8448410354a7"
+      "sourceRef": "pal-wiki:gumoss:1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "contentHash": "388c49d66250771cd6311f70546e16ce808cf69aedbb3d376530a9f3662a0fbd"
     },
     {
       "speciesId": "jetragon",
@@ -550,11 +550,11 @@
     },
     {
       "speciesId": "xenolord",
-      "revision": "c39d246b1960b21a041a5fb3abfe009acc767163",
+      "revision": "7658744efe0aa6a0b2b49f67db2a542c2e56f0e7306c4e1342ff84e72e144572",
       "texture": {
         "url": "/assets/pals/xenolord/portrait.png",
-        "width": 128,
-        "height": 128,
+        "width": 1254,
+        "height": 1254,
         "anchor": [
           0.5,
           0.5
@@ -566,8 +566,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:xenolord:c39d246b1960b21a041a5fb3abfe009acc767163",
-      "contentHash": "62fd95f555be124d75ea02f233190575ec6a32d20f6c735cafbadaa749a69046"
+      "sourceRef": "derived:xenolord:7658744efe0aa6a0b2b49f67db2a542c2e56f0e7306c4e1342ff84e72e144572",
+      "contentHash": "7658744efe0aa6a0b2b49f67db2a542c2e56f0e7306c4e1342ff84e72e144572"
     }
   ],
   "sources": [
@@ -656,11 +656,11 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:gumoss:d3d4bfb2c897e38339a2e8019299790acf0e9042",
+      "id": "pal-wiki:gumoss:1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
       "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Gumoss.png",
-      "upstreamVersion": "d3d4bfb2c897e38339a2e8019299790acf0e9042",
-      "importedAt": "2026-07-18T07:07:31.288Z"
+      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Vixy.png",
+      "upstreamVersion": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "importedAt": "2026-07-18T09:45:00.000Z"
     },
     {
       "id": "pal-wiki:jetragon:4a1f7e7431210b8a8e66d457f8c73d5968f8fa2e",
@@ -754,11 +754,11 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:xenolord:c39d246b1960b21a041a5fb3abfe009acc767163",
-      "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Astralym_icon.png",
-      "upstreamVersion": "c39d246b1960b21a041a5fb3abfe009acc767163",
-      "importedAt": "2026-07-18T07:07:31.288Z"
+      "id": "derived:xenolord:7658744efe0aa6a0b2b49f67db2a542c2e56f0e7306c4e1342ff84e72e144572",
+      "type": "derived",
+      "upstreamPath": "imagegen://astralym-full-body-extraction",
+      "upstreamVersion": "7658744efe0aa6a0b2b49f67db2a542c2e56f0e7306c4e1342ff84e72e144572",
+      "importedAt": "2026-07-18T09:45:00.000Z"
     }
   ]
 }

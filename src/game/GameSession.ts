@@ -34,11 +34,12 @@ import {
   WORLD_WIDTH,
 } from "./constants";
 import { formatGameEvent, GameCommandSchema, GameEventJournal, type GameCommand, type GameEvent } from "./domain";
+import { deliveryTimeline, type DeliveryTimeline } from "./deliveryTimeline";
 import { pointerToWorldPoint } from "./input";
 import { PalVisualPool, type PalVisualMesh } from "./palVisualPool";
 import type { FeedbackPort, GameEventSink, RunRepository } from "./ports";
 import { stabilizeDynamicBody } from "./physicsStability";
-import { chooseSpawnTier, isMergeContactEligible, launchSpeedForDistance, orderReward, orderTierForIndex, xorshift32 } from "./rules";
+import { canMergeOnContact, chooseSpawnTier, launchSpeedForDistance, orderReward, orderTierForIndex, xorshift32 } from "./rules";
 import { RenderRecoveryState } from "./renderRecovery";
 import { disposeSceneGraphResources, disposeTextureResources } from "./renderResources";
 import { RunPhaseState } from "./runPhase";
@@ -53,10 +54,7 @@ interface PalEntity {
   state: EntityState;
   body: Body;
   view: PalVisualMesh;
-  mergeLockUntilTick: number;
-  launchedMergeUntilTick: number;
   rewardMultiplier: number;
-  deliveryOrigin?: { x: number; y: number };
 }
 
 interface BallEntity {
@@ -71,14 +69,23 @@ interface BallEntity {
 interface MergeCandidate {
   a: string;
   b: string;
-  contactTicks: number;
-  relativeSpeed: number;
 }
 
 interface BurstFx {
   mesh: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   age: number;
   duration: number;
+  startScale: number;
+  endScale: number;
+  initialOpacity: number;
+}
+
+interface PendingDeliveryFlight {
+  id: string;
+  pal: PalTier;
+  startXPercent: number;
+  startAtTick: number;
+  endAtTick: number;
 }
 
 interface ActiveOrder {
@@ -185,7 +192,6 @@ export class GameSession {
   private nextPal: PalTier;
   private orders: ActiveOrder[] = [];
   private mergeCandidates: MergeCandidate[] = [];
-  private readonly mergeContactStartedAt = new Map<string, number>();
   private rafId = 0;
   private lastTime = 0;
   private accumulator = 0;
@@ -213,6 +219,7 @@ export class GameSession {
   private orderRefreshAnimationUntilTick = 0;
   private pendingRunCompletionAtTick = 0;
   private deliveryFlight: GameSnapshot["deliveryFlight"] = null;
+  private pendingDeliveryFlight: PendingDeliveryFlight | null = null;
   private pendingToast = "拖动场地，瞄准后松手投掷";
   private smoothedFps = 60;
   private physicsMs = 0;
@@ -315,9 +322,9 @@ export class GameSession {
     this.orderRefreshAnimationUntilTick = 0;
     this.pendingRunCompletionAtTick = 0;
     this.deliveryFlight = null;
+    this.pendingDeliveryFlight = null;
     this.commandQueue.length = 0;
     this.queuedCommandTypes.clear();
-    this.mergeContactStartedAt.clear();
     this.eventJournal.clear();
     this.options.runRepository.clear();
     this.rng = xorshift32((Date.now() ^ 0x85ebca6b) >>> 0);
@@ -347,6 +354,7 @@ export class GameSession {
     const profile = this.options.getProfile();
     this.magnetCooldownTicks = magnetCooldownTicks(profile);
     this.options.onProfile(recordTutorialEvent(profile, "usedSkill"));
+    this.createMagnetPulse();
     this.pendingToast = "同类磁吸已启动";
     this.recordEvent({ type: "skill.used", tick: this.tick, skill: "magnet" });
     this.emitSnapshot();
@@ -530,9 +538,9 @@ export class GameSession {
     const labelContext = labelCanvas.getContext("2d");
     if (labelContext) {
       labelContext.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
-      labelContext.fillStyle = this.sceneDefinition.palette.boundary;
-      labelContext.globalAlpha = 0.86;
-      labelContext.font = "900 42px sans-serif";
+      labelContext.fillStyle = "#ffffff";
+      labelContext.globalAlpha = 1;
+      labelContext.font = "900 63px 'Microsoft YaHei', '微软雅黑', sans-serif";
       labelContext.textAlign = "center";
       labelContext.textBaseline = "middle";
       labelContext.fillText("订单交付区", labelCanvas.width / 2, labelCanvas.height / 2);
@@ -768,15 +776,7 @@ export class GameSession {
       const b = this.bodyToEntity.get(pair.bodyB.id);
       if (a && b) {
         const [first, second] = a < b ? [a, b] : [b, a];
-        const key = `${first}:${second}`;
-        const startedAt = this.mergeContactStartedAt.get(key) ?? this.tick;
-        this.mergeContactStartedAt.set(key, startedAt);
-        this.mergeCandidates.push({
-          a: first,
-          b: second,
-          contactTicks: this.tick - startedAt,
-          relativeSpeed: Vector.magnitude(Vector.sub(pair.bodyA.velocity, pair.bodyB.velocity)),
-        });
+        this.mergeCandidates.push({ a: first, b: second });
       }
     }
   };
@@ -784,9 +784,6 @@ export class GameSession {
   private onCollisionEnd = (event: IEventCollision<Engine>) => {
     for (const pair of event.pairs) {
       this.updateSensorOccupancy(pair.bodyA, pair.bodyB, false);
-      const a = this.bodyToEntity.get(pair.bodyA.id);
-      const b = this.bodyToEntity.get(pair.bodyB.id);
-      if (a && b) this.mergeContactStartedAt.delete(a < b ? `${a}:${b}` : `${b}:${a}`);
     }
   };
 
@@ -833,7 +830,7 @@ export class GameSession {
       if (!ball.openRequested) continue;
       const mergeTarget = ball.mergeTargetEntityId ? this.entities.get(ball.mergeTargetEntityId) : undefined;
       if (mergeTarget) this.mergeBallWithPal(ball, mergeTarget);
-      else this.openBall(ball, 0.55, 0);
+      else this.openBall(ball, 0.55);
     }
     this.stabilizeBodies();
 
@@ -908,12 +905,12 @@ export class GameSession {
     this.emitSnapshot();
   }
 
-  private openBall(ball: BallEntity, velocityMultiplier = 0.55, mergeLockTicks = 12) {
+  private openBall(ball: BallEntity, velocityMultiplier = 0.55) {
     const { body, tier } = ball;
     const position = { ...body.position };
     const velocity = { x: body.velocity.x * velocityMultiplier, y: body.velocity.y * velocityMultiplier };
     this.removeBall(ball);
-    const spawnedEntity = this.spawnPal(tier, position, velocity, 1, mergeLockTicks, 24);
+    const spawnedEntity = this.spawnPal(tier, position, velocity);
     this.createBurst(position.x, position.y, tier.color);
     this.recordEvent({ type: "pal.spawned", tick: this.tick, entityId: spawnedEntity.id, palId: tier.palId, tier: tier.tier });
     const profile = this.options.getProfile();
@@ -925,12 +922,12 @@ export class GameSession {
 
   private mergeBallWithPal(ball: BallEntity, entity: PalEntity) {
     if (!this.balls.has(ball.body.id) || entity.state !== "active" || ball.tier.tier !== entity.tier.tier) {
-      if (this.balls.has(ball.body.id)) this.openBall(ball, 0.55, 0);
+      if (this.balls.has(ball.body.id)) this.openBall(ball, 0.55);
       return;
     }
     const next = this.routeIndex.nextByTier.get(entity.tier.tier);
     if (!next) {
-      this.openBall(ball, 0.55, 0);
+      this.openBall(ball, 0.55);
       return;
     }
     const totalMass = ball.body.mass + entity.body.mass;
@@ -958,7 +955,7 @@ export class GameSession {
     this.balls.delete(ball.body.id);
   }
 
-  private spawnPal(tier: PalTier, position: Vector, velocity: Vector, rewardMultiplier = 1, mergeLockTicks = 12, launchedMergeTicks = 0) {
+  private spawnPal(tier: PalTier, position: Vector, velocity: Vector, rewardMultiplier = 1) {
     const id = `pal-${++this.idCounter}`;
     const body = Bodies.circle(position.x, position.y, tier.collisionRadius, {
       label: `pal:${tier.tier}`,
@@ -985,8 +982,6 @@ export class GameSession {
       state: "active",
       body,
       view,
-      mergeLockUntilTick: this.tick + mergeLockTicks,
-      launchedMergeUntilTick: this.tick + launchedMergeTicks,
       rewardMultiplier,
     };
     this.entities.set(id, entity);
@@ -1003,9 +998,6 @@ export class GameSession {
     this.entities.delete(entity.id);
     this.bodyToEntity.delete(entity.body.id);
     this.sensorTracker.unregisterEntity(entity.body, entity.id);
-    for (const key of this.mergeContactStartedAt.keys()) {
-      if (key.startsWith(`${entity.id}:`) || key.endsWith(`:${entity.id}`)) this.mergeContactStartedAt.delete(key);
-    }
     Composite.remove(this.engine.world, entity.body);
     this.palVisualPool.release(entity.tier.palId, entity.view);
   }
@@ -1023,18 +1015,9 @@ export class GameSession {
       const a = this.entities.get(candidate.a);
       const b = this.entities.get(candidate.b);
       if (!a || !b || used.has(a.id) || used.has(b.id)) continue;
-      if (a.state !== "active" || b.state !== "active" || a.tier.tier !== b.tier.tier) continue;
-      if (a.mergeLockUntilTick > this.tick || b.mergeLockUntilTick > this.tick) continue;
-      const mergeRules = balanceConfig.mergeRules;
-      const launchedContact = a.launchedMergeUntilTick >= this.tick || b.launchedMergeUntilTick >= this.tick;
-      if (!launchedContact && !isMergeContactEligible(
-        candidate.relativeSpeed,
-        candidate.contactTicks,
-        mergeRules.maxImmediateRelativeSpeed,
-        mergeRules.sustainedContactTicks,
-      )) continue;
+      if (a.state !== "active" || b.state !== "active") continue;
       const next = this.routeIndex.nextByTier.get(a.tier.tier);
-      if (!next) continue;
+      if (!canMergeOnContact(a.tier.tier, b.tier.tier, Boolean(next)) || !next) continue;
 
       used.add(a.id);
       used.add(b.id);
@@ -1111,14 +1094,15 @@ export class GameSession {
       }, "delivered");
       this.options.onProfile(updatedProfile);
       this.createBurst(x, y, this.sceneDefinition.palette.accent);
-      this.beginDeliveryAnimation(entity);
+      const timeline = deliveryTimeline(this.tick);
+      this.beginDeliveryAnimation(entity, timeline);
       this.pendingToast = entity.rewardMultiplier > 1
         ? `祝福订单完成 · +${deliveredReward} 金币`
         : `订单完成 · +${deliveredReward} 金币`;
       this.recordEvent({ type: "order.completed", tick: this.tick, orderId: fulfilled.id, tier: fulfilled.pal.tier, reward: deliveredReward });
       this.orders.splice(orderIndex, 1);
-      this.orderCompletionUntilTick = this.tick + 18;
-      this.orderRefreshAnimationUntilTick = this.tick + 36;
+      this.orderCompletionUntilTick = timeline.flightEndTick;
+      this.orderRefreshAnimationUntilTick = timeline.refreshEndTick;
       if (this.ordersCompletedThisRun >= this.sceneDefinition.campaign.targetOrders) {
         this.pendingRunCompletionAtTick = this.orderRefreshAnimationUntilTick;
       }
@@ -1127,13 +1111,11 @@ export class GameSession {
     }
   }
 
-  private beginDeliveryAnimation(entity: PalEntity) {
+  private beginDeliveryAnimation(entity: PalEntity, timeline: DeliveryTimeline) {
     entity.state = "delivering";
-    entity.deliveryOrigin = { x: entity.body.position.x, y: entity.body.position.y };
     this.bodyToEntity.delete(entity.body.id);
     this.sensorTracker.unregisterEntity(entity.body, entity.id);
     Composite.remove(this.engine.world, entity.body);
-    entity.view.visible = false;
     const hostRect = this.host.getBoundingClientRect();
     const canvasScale = Math.min(hostRect.width / WORLD_WIDTH, hostRect.height / WORLD_HEIGHT);
     const canvasWidth = WORLD_WIDTH * canvasScale;
@@ -1141,21 +1123,32 @@ export class GameSession {
     const startXPercent = hostRect.width > 0
       ? ((canvasLeft + (entity.body.position.x / WORLD_WIDTH) * canvasWidth) / hostRect.width) * 100
       : 50;
-    this.deliveryFlight = {
+    this.pendingDeliveryFlight = {
       id: entity.id,
       pal: entity.tier,
       startXPercent: clamp(startXPercent, 5, 95),
+      startAtTick: timeline.flightStartTick,
+      endAtTick: timeline.flightEndTick,
     };
-    this.deliveryRemovalTicks.set(entity.id, this.tick + 24);
+    this.deliveryRemovalTicks.set(entity.id, timeline.flightEndTick);
   }
 
   private processDeliveryAnimations() {
+    const pending = this.pendingDeliveryFlight;
+    if (pending && !this.deliveryFlight && this.tick >= pending.startAtTick) {
+      const entity = this.entities.get(pending.id);
+      if (entity) entity.view.visible = false;
+      this.deliveryFlight = { id: pending.id, pal: pending.pal, startXPercent: pending.startXPercent };
+      this.emitSnapshot();
+    }
     for (const [entityId, removeAtTick] of this.deliveryRemovalTicks) {
       if (this.tick < removeAtTick) continue;
       const entity = this.entities.get(entityId);
       if (entity) this.removePal(entity);
       this.deliveryRemovalTicks.delete(entityId);
       if (this.deliveryFlight?.id === entityId) this.deliveryFlight = null;
+      if (this.pendingDeliveryFlight?.id === entityId) this.pendingDeliveryFlight = null;
+      this.emitSnapshot();
     }
   }
 
@@ -1356,7 +1349,6 @@ export class GameSession {
       );
       Body.setAngle(entity.body, saved.angle);
       Body.setAngularVelocity(entity.body, saved.angularVelocity);
-      entity.mergeLockUntilTick = this.tick + 6;
     }
     return true;
   }
@@ -1413,18 +1405,6 @@ export class GameSession {
       entity.view.position.x = point.x;
       entity.view.position.y = point.y;
       entity.view.rotation.z = -entity.body.angle;
-      if (entity.state === "delivering") {
-        const remaining = Math.max(0, (this.deliveryRemovalTicks.get(entity.id) ?? this.tick) - this.tick);
-        const progress = 1 - remaining / 24;
-        const eased = 1 - (1 - progress) ** 3;
-        const origin = entity.deliveryOrigin ?? entity.body.position;
-        const target = this.toScene(this.deliveryZone.geometry.x, 14);
-        const start = this.toScene(origin.x, origin.y);
-        entity.view.position.x = start.x + (target.x - start.x) * eased;
-        entity.view.position.y = start.y + (target.y - start.y) * eased;
-        entity.view.scale.setScalar(Math.max(0.08, 1 - eased * 0.82));
-        entity.view.rotation.z += progress * Math.PI * 1.5;
-      }
     }
     for (const ball of this.balls.values()) {
       const point = this.toScene(ball.body.position.x, ball.body.position.y);
@@ -1455,7 +1435,26 @@ export class GameSession {
     mesh.position.copy(this.toScene(x, y));
     mesh.position.z = 8;
     this.scene.add(mesh);
-    this.bursts.push({ mesh, age: 0, duration: 460 });
+    this.bursts.push({ mesh, age: 0, duration: 460, startScale: 1, endScale: 4.2, initialOpacity: 0.92 });
+  }
+
+  private createMagnetPulse() {
+    const range = magnetDetectionRange(this.options.getProfile());
+    const mesh = new THREE.Mesh(
+      new THREE.RingGeometry(36, 48, 64),
+      new THREE.MeshBasicMaterial({ color: 0x8fffe7, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
+    );
+    mesh.position.copy(this.toScene(WORLD_WIDTH / 2, WORLD_HEIGHT / 2));
+    mesh.position.z = 9;
+    this.scene.add(mesh);
+    this.bursts.push({
+      mesh,
+      age: 0,
+      duration: 720,
+      startScale: 0.55,
+      endScale: Math.max(3.2, Math.min(15, range / 42)),
+      initialOpacity: 0.9,
+    });
   }
 
   private updateBursts(delta: number) {
@@ -1463,9 +1462,9 @@ export class GameSession {
       const burst = this.bursts[i];
       burst.age += delta;
       const progress = clamp(burst.age / burst.duration, 0, 1);
-      const scale = 1 + progress * 3.2;
+      const scale = burst.startScale + (burst.endScale - burst.startScale) * progress;
       burst.mesh.scale.setScalar(scale);
-      burst.mesh.material.opacity = 0.9 * (1 - progress);
+      burst.mesh.material.opacity = burst.initialOpacity * (1 - progress);
       if (progress < 1) continue;
       this.scene.remove(burst.mesh);
       burst.mesh.geometry.dispose();

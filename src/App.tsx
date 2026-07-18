@@ -76,7 +76,7 @@ const UI_ASSET_ROOT = "/assets/ui/generated";
 
 const palDexNumbers: Readonly<Record<string, string>> = {
   lamball: "001", cattiva: "002", chikipi: "003", lifmunk: "004", fuack: "005",
-  celaray: "075", teafant: "011", gumoss: "012", pengullet: "017", daedream: "022",
+  celaray: "075", teafant: "011", gumoss: "006", pengullet: "017", daedream: "022",
   galeclaw: "049", nitewing: "051", tombat: "052", surfent: "121", dinossom: "084",
   beakon: "096", menasting: "099", chillette: "103", ragnahawk: "104", jormuntide: "108B",
   astegon: "158", frostallion: "200", jetragon: "202", azurobe: "041", moonqueen: "190",
@@ -407,7 +407,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       )}
 
       {screen === "research" && (
-        <section className="mobile-page page-surface scroll-page">
+        <section className="mobile-page page-surface scroll-page research-screen">
           <header className="page-header">
             <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
             <div><h1>功能台</h1><span>PAL WORKBENCH</span></div>
@@ -594,7 +594,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <div className="game-coin" title={`${profile.coins} 金币`}><UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong></div>
               <div className={`game-order game-order--${orderTransition}`} key={orders[0]?.id ?? orderTransition}>
                 <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} size="small" /> : <i />}</span>
-                <span><small>订单 {ordersCompletedThisRun}/{targetOrders}</small><strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : "刷新中")}</strong></span>
+                <span>
+                  <small>订单 {ordersCompletedThisRun}/{targetOrders}</small>
+                  <strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
+                </span>
                 {orders[0] && <b><UiIcon name="order-complete" />+{orders[0].reward}</b>}
               </div>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
@@ -644,7 +647,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
               <div className="launcher-core">
                 <UiIcon name="launcher" />
-                {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} size="medium" /><i className="launcher-recovery-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} /></span>}
+                {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} size="medium" /><i className="cooldown-shade launcher-cooldown-shade" style={{ transform: `scaleY(${throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0})` }} /></span>}
                 <span className="launcher-cooldown" style={{ opacity: throwCooldown > 0 ? 1 : 0 }}>冷却 {throwCooldown.toFixed(1)}s</span>
                 <button className="launcher-reroll" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"} aria-label={`切换下一个弹射目标，消耗 ${rerollCost(profile)} 金币`}>
                   <UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small>
