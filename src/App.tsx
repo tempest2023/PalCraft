@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { indexRouteNamesByPalId, isTierDiscovered, resolveRouteBestTier } from "./content/archive";
 import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
@@ -6,7 +6,6 @@ import {
   magnetCooldownTicks,
   researchRank,
   rerollCost,
-  sceneUnlockLabel,
   sceneUnlockProgress,
   shakeCooldownTicks,
   upgradeCost,
@@ -15,9 +14,9 @@ import {
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
 import { GameBoard } from "./game/GameBoard";
 import type { GameSession } from "./game/GameSession";
-import { tutorialComplete, type PlayerSettings } from "./persistence/profile";
+import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
 import { reconcileRunSave } from "./persistence/runCompatibility";
-import { loadRunSave, saveRun } from "./persistence/runSave";
+import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
 import { useGameStore } from "./state/gameStore";
 
 function freshSelectionSeed() {
@@ -44,7 +43,11 @@ function initialSelection(profile: ReturnType<typeof useGameStore.getState>["pro
   )) saveRun(compatibleRun);
   const fallbackScene = content.scenes.find((scene) => scene.unlock.minCompletedRoutes === 0 && scene.unlock.minBestTier === 1)
     ?? content.scenes[0];
-  const selectedScene = content.scenes.find((scene) => scene.id === compatibleRun?.sceneId) ?? fallbackScene;
+  const savedScene = content.scenes.find((scene) => scene.id === compatibleRun?.sceneId);
+  const savedSceneIndex = savedScene ? content.scenes.indexOf(savedScene) : -1;
+  const savedSceneUnlocked = savedSceneIndex <= 0
+    || profile.completedSceneIds.includes(content.scenes[savedSceneIndex - 1]?.id ?? "");
+  const selectedScene = savedScene && savedSceneUnlocked ? savedScene : fallbackScene;
   const selectedRoute = content.routes.find((route) => route.id === compatibleRun?.routeId);
   const seed = compatibleRun?.rngState ?? freshSelectionSeed();
   const route = selectedRoute && selectedScene.approvedRouteIds.includes(selectedRoute.id)
@@ -68,7 +71,21 @@ function PalPortrait({ tier, size = "medium" }: { tier: PalTier; size?: "small" 
   );
 }
 
-type AppScreen = "home" | "map" | "research" | "archive" | "guide" | "settings" | "game";
+const UI_ASSET_ROOT = "/assets/ui/generated";
+
+const palDexNumbers: Readonly<Record<string, string>> = {
+  lamball: "001", cattiva: "002", chikipi: "003", lifmunk: "004", fuack: "005",
+  celaray: "007", teafant: "011", gumoss: "012", pengullet: "017", daedream: "022",
+  galeclaw: "049", nitewing: "051", tombat: "052", surfent: "075", dinossom: "084",
+  beakon: "096", menasting: "099", chillette: "103", ragnahawk: "104", jormuntide: "121",
+  astegon: "158", frostallion: "200", jetragon: "202", azurobe: "041",
+};
+
+function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
+  return <img className="ui-icon" src={`${UI_ASSET_ROOT}/${name}.png`} alt={alt} />;
+}
+
+type AppScreen = "home" | "map" | "research" | "archive" | "routes" | "guide" | "settings" | "dev" | "game";
 
 function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const routes = runtimeContent.routes;
@@ -95,7 +112,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const orders = useGameStore((state) => state.orders);
   const highestTier = useGameStore((state) => state.highestTier);
   const combo = useGameStore((state) => state.combo);
-  const overload = useGameStore((state) => state.overload);
   const magnetCooldown = useGameStore((state) => state.magnetCooldown);
   const shakeCooldown = useGameStore((state) => state.shakeCooldown);
   const debug = useGameStore((state) => state.debug);
@@ -107,8 +123,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const discoveredPalIds = useMemo(() => new Set(profile.discoveredPalIds), [profile.discoveredPalIds]);
   const archiveRoutesByPalId = useMemo(() => indexRouteNamesByPalId(routes), []);
   const sceneUnlocks = useMemo(
-    () => new Map(scenes.map((scene) => [scene.id, sceneUnlockProgress(scene, profile, runtimeRouteIds)])),
-    [profile.bestTier, profile.routesCompleted],
+    () => new Map(scenes.map((scene, index) => {
+      const progress = sceneUnlockProgress(scene, profile, runtimeRouteIds);
+      const previousScene = scenes[index - 1];
+      return [scene.id, { ...progress, unlocked: index === 0 || profile.completedSceneIds.includes(previousScene.id) }];
+    })),
+    [profile.bestTier, profile.completedSceneIds, profile.routesCompleted, runtimeRouteIds, scenes],
   );
   const routeBestTier = resolveRouteBestTier(
     profile.routeBestTiers[currentRoute.id],
@@ -124,6 +144,13 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const newlyUnlockedScenes = phase === "completed"
     ? scenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked && !unlockedScenesAtStart.current.has(scene.id))
     : [];
+
+  useEffect(() => {
+    if (screen !== "game") return;
+    setRoutePanelOpen(true);
+    const timer = window.setTimeout(() => setRoutePanelOpen(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [screen, sessionEpoch, currentRoute.id]);
 
   const handleSessionReady = useCallback((session: GameSession) => {
     sessionRef.current = session;
@@ -215,18 +242,33 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       ...profile,
       tutorial: { thrown: false, merged: false, delivered: false, usedSkill: false, dismissed: false },
     });
+    clearRunSave();
+    const seed = nextSelectionSeed(selection.seed);
+    const route = selectRuntimeRoute(grasslandScene, routes, profile, seed);
+    setSelection({ sceneId: grasslandScene.id, routeId: route.id, seed });
+    setSessionEpoch((value) => value + 1);
+    setScreen("map");
   };
+
+  const resetPlayerData = () => {
+    clearRunSave();
+    const resetProfile = structuredClone(defaultProfile);
+    applyProfile(resetProfile);
+    const seed = freshSelectionSeed();
+    const route = selectRuntimeRoute(grasslandScene, routes, resetProfile, seed);
+    setSelection({ sceneId: grasslandScene.id, routeId: route.id, seed });
+    setSessionEpoch((value) => value + 1);
+    setScreen("home");
+  };
+
+  const applyDevProfile = (patch: Partial<typeof profile>) => applyProfile({ ...profile, ...patch });
 
   const heroPal = currentRoute.tiers[currentRoute.tiers.length - 1];
   const magnetCooldownTotal = Math.max(1, Math.ceil(magnetCooldownTicks(profile) / 60));
   const shakeCooldownTotal = Math.max(1, Math.ceil(shakeCooldownTicks(profile) / 60));
   const tutorialHint = !profile.tutorial.thrown
     ? "按住场地拖动瞄准，松手投掷"
-    : !profile.tutorial.merged
-      ? "让两只同阶帕鲁相撞完成合成"
-      : !profile.tutorial.delivered
-        ? "把订单目标送入顶部任务终端"
-        : "点击发射台两侧的技能完成教学";
+    : "让两只同阶帕鲁相撞完成合成";
 
   return (
     <main
@@ -239,11 +281,11 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "home" && (
         <section className="mobile-page home-screen">
           <header className="home-status">
-            <div className="brand-lockup"><span className="brand-seal">PC</span><b>PALCRAFT</b></div>
+            <div className="brand-lockup"><img className="game-icon" src="/assets/branding/game-icon.png" alt="Paw Craft 空涡龙" /><b>PAW CRAFT</b></div>
             <button className="currency-pill" onClick={() => setScreen("research")} aria-label="打开功能台">
-              <span>◆</span><strong>{profile.coins}</strong>
+              <UiIcon name="coin" /><strong>{profile.coins}</strong>
             </button>
-            <button className="round-button" onClick={() => setScreen("settings")} aria-label="设置">⚙</button>
+            <button className="round-button" onClick={() => setScreen("settings")} aria-label="设置"><UiIcon name="settings" /></button>
           </header>
 
           <div className="home-hero" aria-labelledby="game-title">
@@ -260,14 +302,16 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           <div className="home-actions">
             <button className="play-button" onClick={() => setScreen("map")}>
               <span><small>当前目的地 · {currentScene.displayName}</small><strong>开始远征</strong></span>
-              <b>▶</b>
+              <b><UiIcon name="start-merge" /></b>
             </button>
             <nav className="home-menu" aria-label="主菜单">
-              <button onClick={() => setScreen("map")}><i>⌖</i><span>地图</span></button>
-              <button onClick={() => setScreen("research")}><i>⚒</i><span>功能台</span></button>
-              <button onClick={() => setScreen("archive")}><i>◉</i><span>帕鲁图鉴</span></button>
-              <button onClick={() => setScreen("guide")}><i>?</i><span>玩法说明</span></button>
+              <button onClick={() => setScreen("map")}><i><UiIcon name="map" /></i><span>地图</span></button>
+              <button onClick={() => setScreen("research")}><i><UiIcon name="feature-station" /></i><span>功能台</span></button>
+              <button onClick={() => setScreen("archive")}><i><UiIcon name="paldex" /></i><span>帕鲁图鉴</span></button>
+              <button onClick={() => setScreen("routes")}><i><UiIcon name="merge-path" /></i><span>合成路径</span></button>
+              <button onClick={() => setScreen("guide")}><i><UiIcon name="instructions" /></i><span>玩法说明</span></button>
             </nav>
+            {import.meta.env.DEV && <button className="dev-entry" onClick={() => setScreen("dev")}>DEV</button>}
           </div>
         </section>
       )}
@@ -275,7 +319,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "map" && (
         <section className="mobile-page page-surface map-screen">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面">‹</button>
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
             <div><span>EXPEDITION MAP</span><h1>选择地图</h1></div>
             <div className="page-counter">{scenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).length}<small> / {scenes.length}</small></div>
           </header>
@@ -288,7 +332,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           <div className="scene-grid" aria-label="地图列表">
             {scenes.map((scene) => {
               const unlock = sceneUnlocks.get(scene.id) ?? sceneUnlockProgress(scene, profile, runtimeRouteIds);
-              const unlockLabel = sceneUnlockLabel(scene, unlock);
+              const sceneIndex = scenes.indexOf(scene);
+              const unlockLabel = sceneIndex > 0 ? `通关 ${scenes[sceneIndex - 1].displayName}` : "已开放";
               return (
                 <button
                   key={scene.id}
@@ -301,7 +346,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   <i><span /></i>
                   <strong>{scene.displayName}</strong>
                   <small>{unlock.unlocked ? scene.subtitle : unlockLabel}</small>
-                  {!unlock.unlocked && <em>锁</em>}
+                  {!unlock.unlocked && <em><UiIcon name="map-locked" /></em>}
                 </button>
               );
             })}
@@ -321,38 +366,39 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             </div>
           </section>
 
-          <button className="sticky-launch" onClick={start}><span>进入 {currentScene.displayName}</span><b>开始合成</b></button>
+          {!tutorialComplete(profile) && <div className="map-tutorial-hint">选择“风起草原”，点击开始合成，完成第一次合成。</div>}
+          <button className="sticky-launch" onClick={start}><span>进入 {currentScene.displayName}</span><b><UiIcon name="start-merge" />开始合成</b></button>
         </section>
       )}
 
       {screen === "research" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面">‹</button>
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
             <div><span>PAL WORKBENCH</span><h1>功能台</h1></div>
             <div className="page-counter">R{researchRank(profile)}</div>
           </header>
           <div className="research-ledger">
-            <div><small>调查金币</small><strong>{profile.coins}</strong></div>
-            <div><small>完成订单</small><strong>{profile.ordersCompleted}</strong></div>
-            <div><small>完成路线</small><strong>{profile.routesCompleted.length}</strong></div>
+            <div><UiIcon name="coin" /><small>调查金币</small><strong>{profile.coins}</strong></div>
+            <div><UiIcon name="order-complete" /><small>完成订单</small><strong>{profile.ordersCompleted}</strong></div>
+            <div><UiIcon name="route-complete" /><small>完成路线</small><strong>{profile.routesCompleted.length}</strong></div>
           </div>
           <p className="page-intro">升级会永久改变所有地图中的订单、技能和路线收益。</p>
           <div className="upgrade-list">
-            {upgrades.map((upgrade, index) => {
+            {upgrades.map((upgrade) => {
               const level = profile.upgrades[upgrade.id];
               const maxed = level >= upgrade.maxLevel;
               const cost = upgradeCost(upgrade, level);
               return (
                 <article className="upgrade-row" key={upgrade.id}>
-                  <div className="upgrade-icon">{["▦", "ϟ", "◆", "◈"][index]}</div>
+                  <div className="upgrade-icon"><UiIcon name={upgrade.id === "magnet-coil" ? "skill-magnet" : upgrade.id === "shake-amplifier" ? "skill-shockwave" : "skill-upgrade"} /></div>
                   <div>
                     <span>{upgrade.eyebrow}</span><h3>{upgrade.name}</h3><p>{upgrade.description}</p>
                     <div className="level-pips" aria-label={`${level} / ${upgrade.maxLevel} 级`}>
                       {Array.from({ length: upgrade.maxLevel }, (_, pip) => <i className={pip < level ? "is-filled" : ""} key={pip} />)}
                     </div>
                   </div>
-                  <button onClick={() => buyUpgrade(upgrade.id)} disabled={maxed || profile.coins < cost}>{maxed ? "已满级" : `◆ ${cost}`}</button>
+                  <button onClick={() => buyUpgrade(upgrade.id)} disabled={maxed || profile.coins < cost}><UiIcon name="skill-upgrade" />{maxed ? "已满级" : `${cost}`}</button>
                 </article>
               );
             })}
@@ -363,7 +409,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "archive" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面">‹</button>
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
             <div><span>PAL ARCHIVE</span><h1>帕鲁图鉴</h1></div>
             <div className="page-counter">{profile.discoveredPalIds.length}<small> / {palCatalog.length}</small></div>
           </header>
@@ -372,12 +418,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <small>在合成场发现帕鲁，点亮完整生态图鉴。</small>
           </div>
           <ol className="archive-grid">
-            {palCatalog.map((pal, index) => {
+            {palCatalog.map((pal) => {
               const discovered = discoveredPalIds.has(pal.id);
               const routeNames = archiveRoutesByPalId.get(pal.id) ?? [];
               return (
                 <li className={discovered ? "is-discovered" : "is-unknown"} key={pal.id}>
-                  <span>NO.{String(index + 1).padStart(3, "0")}</span>
+                  <span>NO.{palDexNumbers[pal.id] ?? "---"}</span>
                   <div className="archive-portrait" style={{ "--pal-color": pal.color, "--pal-accent": pal.accent } as CSSProperties}>
                     <img src={`/assets/pals/${pal.id}/portrait.png`} alt="" loading="lazy" />
                   </div>
@@ -390,10 +436,40 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         </section>
       )}
 
+      {screen === "routes" && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>MERGE ARCHIVE</span><h1>合成路径</h1></div>
+            <div className="page-counter">{routes.filter((route) => route.tiers.some((tier) => discoveredPalIds.has(tier.palId))).length}<small> / {routes.length}</small></div>
+          </header>
+          <p className="page-intro">每条路线只显示你已经发现的帕鲁，继续合成可逐步点亮完整路径。</p>
+          <div className="route-archive-list">
+            {routes.map((route) => {
+              const foundCount = route.tiers.filter((tier) => discoveredPalIds.has(tier.palId)).length;
+              return (
+                <article key={route.id}>
+                  <div className="section-heading"><div><span>{route.difficulty.toUpperCase()}</span><h2>{route.displayName}</h2></div><small>{foundCount}/{route.tiers.length}</small></div>
+                  <ol>
+                    {route.tiers.map((tier, index) => (
+                      <li className={discoveredPalIds.has(tier.palId) ? "is-found" : ""} key={`${route.id}:${tier.palId}`}>
+                        <PalPortrait tier={tier} size="small" />
+                        <small>{discoveredPalIds.has(tier.palId) ? tier.displayName : "???"}</small>
+                        {index < route.tiers.length - 1 && <i>›</i>}
+                      </li>
+                    ))}
+                  </ol>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {screen === "guide" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面">‹</button>
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
             <div><span>HOW TO PLAY</span><h1>玩法说明</h1></div>
             <div className="page-counter">?</div>
           </header>
@@ -411,7 +487,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "settings" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面">‹</button>
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
             <div><span>PREFERENCES</span><h1>设置</h1></div>
             <div className="page-counter">⚙</div>
           </header>
@@ -423,6 +499,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               ["reducedMotion", "减少动态效果", "关闭非必要的循环动画"],
               ["highContrast", "高对比模式", "强化文字和交互控件对比度"],
               ["developerHud", "开发诊断 HUD", "显示性能与物理诊断数据"],
+              ["hardMode", "困难投掷模式", "帕鲁球会在碰撞后才释放帕鲁"],
             ] as const).map(([key, label, description]) => (
               <label className="setting-row" key={key}>
                 <span><strong>{label}</strong><small>{description}</small></span>
@@ -431,6 +508,24 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               </label>
             ))}
             <div className="tutorial-reset"><span><strong>新手引导</strong><small>重新显示局内操作提示</small></span><button onClick={restartTutorial}>重新开始</button></div>
+          </div>
+        </section>
+      )}
+
+      {screen === "dev" && import.meta.env.DEV && (
+        <section className="mobile-page page-surface scroll-page">
+          <header className="page-header">
+            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <div><span>DEVELOPMENT</span><h1>DEV 工具</h1></div>
+            <div className="page-counter">DEV</div>
+          </header>
+          <p className="page-intro">这些操作只在 Vite DEV 环境中显示，并会立即写入本机玩家数据。</p>
+          <div className="dev-actions">
+            <button onClick={resetPlayerData}>一键清空玩家数据</button>
+            <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
+            <button onClick={() => applyDevProfile({ completedSceneIds: scenes.map((scene) => scene.id) })}>一键解锁全地图</button>
+            <button onClick={() => applyDevProfile({ coins: 9999 })}>获得 9999 金币</button>
+            <button onClick={() => applyDevProfile({ upgrades: Object.fromEntries(upgrades.map((upgrade) => [upgrade.id, upgrade.maxLevel])) as typeof profile.upgrades })}>一键解锁全技能</button>
           </div>
         </section>
       )}
@@ -448,26 +543,25 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             />
 
             <header className="game-top-hud">
-              <div className="game-coin"><span>◆</span><strong>{profile.coins}</strong></div>
+              <div className="game-coin"><UiIcon name="coin" /><strong>{profile.coins}</strong></div>
               <div className="game-order">
                 {orders[0] ? <PalPortrait tier={orders[0].pal} size="small" /> : <i />}
                 <span><small>订单目标</small><strong>{orders[0]?.pal.displayName ?? "接收中"}</strong></span>
-                {orders[0] && <b>+{orders[0].reward}</b>}
+                {orders[0] && <b><UiIcon name="order-complete" />+{orders[0].reward}</b>}
               </div>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
             </header>
 
-            <div className="game-overload" aria-label={`终端负载 ${Math.round(overload * 100)}%`}><i style={{ transform: `scaleX(${overload})` }} /></div>
             {combo > 1 && <div className="combo-badge">{combo} COMBO</div>}
 
             <aside className="next-bubble">
               <span>NEXT</span>
               {nextPal && <PalPortrait tier={nextPal} size="small" />}
-              <button onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"}>↻<small>◆{rerollCost(profile)}</small></button>
+              <button onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"}><UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small></button>
             </aside>
 
             <button className="route-panel-trigger" onClick={() => setRoutePanelOpen((open) => !open)} aria-expanded={routePanelOpen}>
-              <span>{routePanelOpen ? "收起路径" : "合成路径"}</span><b>{routeBestTier}/{currentRoute.tiers.length}</b><i>⌃</i>
+              <UiIcon name="merge-path" /><span>{routePanelOpen ? "收起路径" : "合成路径"}</span><b>{routeBestTier}/{currentRoute.tiers.length}</b><i>⌃</i>
             </button>
 
             {routePanelOpen && (
@@ -492,15 +586,14 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 disabled={phase !== "playing" || magnetCooldown > 0}
                 aria-label={magnetCooldown > 0 ? `同类磁吸冷却剩余 ${magnetCooldown} 秒` : "使用同类磁吸"}
               >
-                <span className="skill-icon">⌁</span><strong>磁吸</strong>
+                <span className="skill-icon"><UiIcon name="skill-magnet" /></span><strong>磁吸</strong>
                 <i className="cooldown-shade" style={{ transform: `scaleY(${magnetCooldown / magnetCooldownTotal})` }} />
                 {magnetCooldown === 0 && <em>READY</em>}
               </button>
 
               <div className="launcher-core">
-                <span>发射台</span>
+                <UiIcon name="launcher" />
                 {nextPal && <PalPortrait tier={nextPal} size="medium" />}
-                <i />
               </div>
 
               <button
@@ -509,7 +602,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 disabled={phase !== "playing" || shakeCooldown > 0}
                 aria-label={shakeCooldown > 0 ? `场地震荡冷却剩余 ${shakeCooldown} 秒` : "使用场地震荡"}
               >
-                <span className="skill-icon">≋</span><strong>震荡</strong>
+                <span className="skill-icon"><UiIcon name="skill-shockwave" /></span><strong>震荡</strong>
                 <i className="cooldown-shade" style={{ transform: `scaleY(${shakeCooldown / shakeCooldownTotal})` }} />
                 {shakeCooldown === 0 && <em>READY</em>}
               </button>

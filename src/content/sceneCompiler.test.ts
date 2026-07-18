@@ -19,7 +19,7 @@ describe("scene compiler", () => {
     const delivery = getSensorZone(sceneLayouts["verdant-basin"][0], "delivery");
     const modifier = getSensorZone(sceneLayouts["ember-crater"][0], "modifier");
     expect(zoneContainsPoint(delivery, 360, 76)).toBe(true);
-    expect(zoneContainsPoint(delivery, 10, 76)).toBe(false);
+    expect(zoneContainsPoint(delivery, 20, 76)).toBe(true);
     expect(zoneContainsPoint(modifier, 360, 620)).toBe(true);
     expect(zoneContainsPoint(modifier, 510, 620)).toBe(false);
   });

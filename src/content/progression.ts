@@ -45,6 +45,22 @@ export const upgrades: readonly UpgradeDefinition[] = [
     maxLevel: 3,
     baseCost: 55,
   },
+  {
+    id: "magnet-coil",
+    name: "磁吸线圈",
+    eyebrow: "MAGNET RANGE",
+    description: "每级扩大同类磁吸的检测范围，满级覆盖整个合成场。",
+    maxLevel: 3,
+    baseCost: 65,
+  },
+  {
+    id: "shake-amplifier",
+    name: "震荡增幅器",
+    eyebrow: "SHAKE FORCE",
+    description: "每级提高震荡技能随机施加的最小与最大外力。",
+    maxLevel: 3,
+    baseCost: 65,
+  },
 ] as const;
 
 const SkillDefinitionSchema = z.object({
@@ -128,6 +144,19 @@ export function shakeCooldownTicks(profile: Profile) {
   const definition = skillDefinition("shake");
   const cooldown = definition.cooldown!;
   return Math.max(cooldown.minimumTicks, cooldown.baseTicks - profile.upgrades[definition.upgradeId] * cooldown.reductionPerLevel);
+}
+
+export function magnetDetectionRange(profile: Profile) {
+  return [82, 160, 360, 1400][profile.upgrades["magnet-coil"]] ?? 82;
+}
+
+export function shakeForceRange(profile: Profile) {
+  return [
+    { min: 0.012, max: 0.024 },
+    { min: 0.018, max: 0.034 },
+    { min: 0.026, max: 0.048 },
+    { min: 0.036, max: 0.066 },
+  ][profile.upgrades["shake-amplifier"]] ?? { min: 0.012, max: 0.024 };
 }
 
 export function researchRank(profile: Profile) {

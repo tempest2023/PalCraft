@@ -226,6 +226,8 @@ describe("game rules", () => {
         "field-capacitor": 2,
         "trade-ledger": 3,
         "signal-lens": 2,
+        "magnet-coil": 2,
+        "shake-amplifier": 2,
       },
     };
     expect(orderSlotCount(upgraded)).toBe(2);

@@ -46,20 +46,111 @@
 
 运行时优先加载 Asset Manifest 中的正式图标；素材缺失或加载失败时自动使用程序生成的占位贴图，不影响游戏规则。
 
-## 运行
+## 开发、构建与发布
+
+先安装项目依赖：
 
 ```bash
 bun install
+```
+
+### Web
+
+```bash
 bun run dev
 ```
 
 浏览器地址：`http://127.0.0.1:1420/`
 
-Tauri 桌面版：
+Web 生产构建与本地预览：
 
 ```bash
-bun run tauri dev
+bun run build
+bun run preview
 ```
+
+### Tauri 桌面端
+
+```bash
+# 开发模式（热更新）
+bun run tauri dev
+
+# 调试构建
+bun run tauri build --debug
+
+# Release 构建，并生成当前平台的安装包/应用包
+bun run tauri build
+```
+
+`tauri build` 默认就是 release 模式，没有单独的 `tauri release` 命令。如果需要把编译与打包拆开：
+
+```bash
+bun run tauri build --no-bundle
+bun run tauri bundle
+```
+
+默认产物位于 `src-tauri/target/release/bundle/`。Release 安装包是否签名和公证，取决于 macOS、Windows 或 Linux 的平台签名配置。
+
+### Tauri 移动端
+
+第一次为项目生成原生工程时执行：
+
+```bash
+bun run tauri android init
+bun run tauri ios init
+```
+
+iOS 命令只能在已安装 Xcode 的 macOS 上运行；Android 命令需要 Android Studio、Android SDK 和 JDK。
+
+#### Android
+
+```bash
+# 在已连接设备或模拟器上开发（热更新）
+bun run tauri android dev
+
+# 打开 Android Studio 进行开发
+bun run tauri android dev --open
+
+# 在设备上运行生产模式应用
+bun run tauri android run --release
+
+# 生成调试 APK
+bun run tauri android build --debug --apk
+
+# 生成 Release APK，用于本地安装或店外分发
+bun run tauri android build --apk
+
+# 生成 Release AAB，用于 Google Play
+bun run tauri android build --aab
+```
+
+Android 产物位于 `src-tauri/gen/android/app/build/outputs/`。上传 Google Play 前必须配置 release 签名；首次发布需在 Google Play Console 中手动创建 release 并上传 AAB。
+
+#### iOS
+
+```bash
+# 在已连接设备或模拟器上开发（热更新）
+bun run tauri ios dev
+
+# 打开 Xcode 进行开发
+bun run tauri ios dev --open
+
+# 在设备上运行生产模式应用
+bun run tauri ios run --release
+
+# 生成调试构建
+bun run tauri ios build --debug
+
+# 生成 TestFlight 测试包
+bun run tauri ios build --export-method release-testing
+
+# 生成可上传 App Store Connect 的 Release IPA
+bun run tauri ios build --export-method app-store-connect
+```
+
+iOS 产物位于 `src-tauri/gen/apple/build/`。TestFlight 和 App Store 发布前需在 Xcode/Apple Developer 中配置开发团队、证书与 Provisioning Profile。
+
+详细的环境准备、签名和商店上传流程见 [Tauri v2 CLI](https://v2.tauri.app/reference/cli/)、[Distribute](https://v2.tauri.app/distribute/)、[Google Play](https://v2.tauri.app/distribute/google-play/) 和 [App Store](https://v2.tauri.app/distribute/app-store/)。
 
 ## 验证
 

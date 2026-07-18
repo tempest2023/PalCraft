@@ -13,11 +13,13 @@ import { loadAssetManifest, loadTextureAtlasManifest } from "../content/assetCat
 import type { TextureAtlasEntry } from "../content/assetSchemas";
 import { balanceConfig } from "../content/balanceConfig";
 import {
+  magnetDetectionRange,
   magnetCooldownTicks,
   orderRewardMultiplier,
   orderSlotCount,
   rerollCost,
   shakeCooldownTicks,
+  shakeForceRange,
 } from "../content/progression";
 import { getLayoutVariant, getSensorZone, selectLayoutVariant } from "../content/sceneCompiler";
 import { compileRouteIndex, type CompiledRouteIndex } from "../content/routeIndex";
@@ -320,18 +322,18 @@ export class GameSession {
 
   private executeShake() {
     if (this.shakeCooldownTicks > 0) return;
-    const center = Vector.create(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
+    const profile = this.options.getProfile();
+    const forceRange = shakeForceRange(profile);
     for (const entity of this.entities.values()) {
-      const direction = Vector.normalise(Vector.sub(entity.body.position, center));
-      const jitter = (this.rng.next() - 0.5) * 0.012;
+      const angle = this.rng.next() * Math.PI * 2;
+      const magnitude = forceRange.min + this.rng.next() * (forceRange.max - forceRange.min);
       Body.applyForce(entity.body, entity.body.position, {
-        x: direction.x * 0.018 + jitter,
-        y: direction.y * 0.012 - Math.abs(jitter),
+        x: Math.cos(angle) * magnitude,
+        y: Math.sin(angle) * magnitude,
       });
-      Body.setAngularVelocity(entity.body, (this.rng.next() - 0.5) * 0.22);
+      Body.setAngularVelocity(entity.body, (this.rng.next() - 0.5) * (0.28 + profile.upgrades["shake-amplifier"] * 0.08));
       Sleeping.set(entity.body, false);
     }
-    const profile = this.options.getProfile();
     this.shakeCooldownTicks = shakeCooldownTicks(profile);
     this.options.onProfile(recordTutorialEvent(profile, "usedSkill"));
     this.pendingToast = "场地震荡，棋盘重新洗牌";
@@ -604,7 +606,7 @@ export class GameSession {
   private bindEvents() {
     const canvas = this.renderer.domElement;
     canvas.addEventListener("pointerdown", this.onPointerDown);
-    canvas.addEventListener("pointermove", this.onPointerMove);
+    window.addEventListener("pointermove", this.onPointerMove);
     canvas.addEventListener("pointerup", this.onPointerUp);
     canvas.addEventListener("pointercancel", this.onPointerCancel);
     canvas.addEventListener("webglcontextlost", this.onWebGlContextLost);
@@ -618,7 +620,7 @@ export class GameSession {
   private unbindPointerEvents() {
     const canvas = this.renderer.domElement;
     canvas.removeEventListener("pointerdown", this.onPointerDown);
-    canvas.removeEventListener("pointermove", this.onPointerMove);
+    window.removeEventListener("pointermove", this.onPointerMove);
     canvas.removeEventListener("pointerup", this.onPointerUp);
     canvas.removeEventListener("pointercancel", this.onPointerCancel);
   }
@@ -631,7 +633,8 @@ export class GameSession {
   };
 
   private onPointerMove = (event: PointerEvent) => {
-    if (this.runPhase.phase !== "aiming") return;
+    const previewsAim = event.pointerType === "mouse" && this.runPhase.phase === "resolving" && !this.ball;
+    if (this.runPhase.phase !== "aiming" && !previewsAim) return;
     this.aimPoint.copy(this.pointerToWorld(event));
     this.updateAimLine();
   };
@@ -758,18 +761,18 @@ export class GameSession {
     this.tick += 1;
     this.mergeCandidates = [];
     this.processCommands();
+    if (this.ball && !this.options.getProfile().settings.hardMode) this.openBall(1, 0);
     this.applyMagnet();
     this.applySceneModifier();
     Engine.update(this.engine, FIXED_STEP_MS);
     this.stabilizeBodies();
 
-    if (this.ball && (this.ballOpenRequested || this.tick - this.ball.bornAtTick >= 52)) {
+    if (this.ball && this.options.getProfile().settings.hardMode && (this.ballOpenRequested || this.tick - this.ball.bornAtTick >= 52)) {
       this.ballOpenRequested = false;
       this.openBall();
     }
     this.processMerges();
     this.processDelivery();
-    this.processOverload();
 
     this.comboTicks = Math.max(0, this.comboTicks - 1);
     if (this.comboTicks === 0) this.combo = 0;
@@ -805,7 +808,7 @@ export class GameSession {
       density: 0.0015,
     });
     Body.setVelocity(body, velocity);
-    const texture = this.createBallTexture();
+    const texture = this.createBallTexture(this.nextPal.tier);
     const view = new THREE.Mesh(
       new THREE.PlaneGeometry(radius * 2.4, radius * 2.4),
       new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
@@ -821,13 +824,13 @@ export class GameSession {
     this.emitSnapshot();
   }
 
-  private openBall() {
+  private openBall(velocityMultiplier = 0.55, mergeLockTicks = 12) {
     if (!this.ball) return;
     const { body, tier } = this.ball;
     const position = { ...body.position };
-    const velocity = { x: body.velocity.x * 0.55, y: body.velocity.y * 0.55 };
+    const velocity = { x: body.velocity.x * velocityMultiplier, y: body.velocity.y * velocityMultiplier };
     this.removeBall();
-    const spawnedEntity = this.spawnPal(tier, position, velocity);
+    const spawnedEntity = this.spawnPal(tier, position, velocity, 1, mergeLockTicks);
     this.chooseNextPal();
     this.createBurst(position.x, position.y, tier.color);
     this.recordEvent({ type: "pal.spawned", tick: this.tick, entityId: spawnedEntity.id, palId: tier.palId, tier: tier.tier });
@@ -849,7 +852,7 @@ export class GameSession {
     this.ballOpenRequested = false;
   }
 
-  private spawnPal(tier: PalTier, position: Vector, velocity: Vector, rewardMultiplier = 1) {
+  private spawnPal(tier: PalTier, position: Vector, velocity: Vector, rewardMultiplier = 1, mergeLockTicks = 12) {
     const id = `pal-${++this.idCounter}`;
     const body = Bodies.circle(position.x, position.y, tier.collisionRadius, {
       label: `pal:${tier.tier}`,
@@ -876,7 +879,7 @@ export class GameSession {
       state: "active",
       body,
       view,
-      mergeLockUntilTick: this.tick + 12,
+      mergeLockUntilTick: this.tick + mergeLockTicks,
       rewardMultiplier,
     };
     this.entities.set(id, entity);
@@ -965,6 +968,9 @@ export class GameSession {
         bestTier: Math.max(profile.bestTier, next.tier),
         totalMerges: profile.totalMerges + 1,
         routesCompleted,
+        completedSceneIds: completed && !profile.completedSceneIds.includes(this.sceneDefinition.id)
+          ? [...profile.completedSceneIds, this.sceneDefinition.id]
+          : profile.completedSceneIds,
         discoveredPalIds: profile.discoveredPalIds.includes(next.palId)
           ? profile.discoveredPalIds
           : [...profile.discoveredPalIds, next.palId],
@@ -1023,31 +1029,9 @@ export class GameSession {
     }
   }
 
-  private processOverload() {
-    const dangerOccupants = this.sensorTracker.occupants(this.dangerZone.id);
-    const deliveryOccupants = this.sensorTracker.occupants(this.deliveryZone.id);
-    const dangerCount = [...dangerOccupants].filter((entityId) => this.entities.has(entityId) && !deliveryOccupants.has(entityId)).length;
-    this.overloadTicks = dangerCount > 0 ? this.overloadTicks + 1 : Math.max(0, this.overloadTicks - 3);
-    if (this.overloadTicks < 240) return;
-
-    this.runPhase.enterOverload();
-
-    const victims = [...this.entities.values()]
-      .sort((a, b) => a.tier.tier - b.tier.tier)
-      .slice(0, 2);
-    for (const victim of victims) this.removePal(victim);
-    for (const entity of this.entities.values()) {
-      Body.applyForce(entity.body, entity.body.position, { x: 0, y: 0.018 });
-      Sleeping.set(entity.body, false);
-    }
-    this.overloadTicks = 0;
-    this.runPhase.recoverOverload();
-    this.pendingToast = "终端过载：已回收两个低阶帕鲁";
-    this.recordEvent({ type: "board.overloaded", tick: this.tick, removedEntityIds: victims.map((victim) => victim.id) });
-  }
-
   private applyMagnet() {
     if (this.magnetTicks <= 0) return;
+    const detectionRange = magnetDetectionRange(this.options.getProfile());
     const entities = [...this.entities.values()].filter((entity) => entity.state === "active");
     for (let i = 0; i < entities.length; i += 1) {
       for (let j = i + 1; j < entities.length; j += 1) {
@@ -1056,9 +1040,9 @@ export class GameSession {
         if (a.tier.tier !== b.tier.tier) continue;
         const delta = Vector.sub(b.body.position, a.body.position);
         const distance = Vector.magnitude(delta);
-        if (distance < 20 || distance > 320) continue;
+        if (distance < 20 || distance > detectionRange) continue;
         const unit = Vector.normalise(delta);
-        const force = 0.00055 * (1 - distance / 360);
+        const force = 0.00048 * Math.max(0.12, 1 - distance / Math.max(detectionRange, 1));
         Body.applyForce(a.body, a.body.position, Vector.mult(unit, force * a.body.mass));
         Body.applyForce(b.body, b.body.position, Vector.mult(unit, -force * b.body.mass));
         Sleeping.set(a.body, false);
@@ -1461,33 +1445,13 @@ export class GameSession {
     this.emitSnapshot();
   }
 
-  private createBallTexture() {
-    const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 128;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Canvas 2D context unavailable");
-    const gradient = context.createRadialGradient(45, 36, 5, 64, 64, 58);
-    gradient.addColorStop(0, "#58796b");
-    gradient.addColorStop(0.5, "#263f37");
-    gradient.addColorStop(1, "#13241f");
-    context.fillStyle = gradient;
-    context.beginPath();
-    context.arc(64, 64, 56, 0, Math.PI * 2);
-    context.fill();
-    context.strokeStyle = "#efc75f";
-    context.lineWidth = 7;
-    context.stroke();
-    context.beginPath();
-    context.moveTo(10, 64);
-    context.lineTo(118, 64);
-    context.stroke();
-    context.fillStyle = "#f6e4a5";
-    context.beginPath();
-    context.arc(64, 64, 14, 0, Math.PI * 2);
-    context.fill();
-    const texture = new THREE.CanvasTexture(canvas);
+  private createBallTexture(tier: number) {
+    const names = ["basic", "mega", "giga", "tera", "master", "legend", "ultimate"];
+    const name = names[Math.min(names.length - 1, Math.max(0, tier - 1))];
+    const texture = new THREE.TextureLoader().load(`/assets/spheres/${name}.webp`);
     texture.colorSpace = THREE.SRGBColorSpace;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
     return texture;
   }
 
@@ -1503,6 +1467,11 @@ export class GameSession {
 
   private resize() {
     const rect = this.host.getBoundingClientRect();
-    this.renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height), false);
+    const scale = Math.min(rect.width / WORLD_WIDTH, rect.height / WORLD_HEIGHT);
+    const width = Math.max(1, Math.floor(WORLD_WIDTH * scale));
+    const height = Math.max(1, Math.floor(WORLD_HEIGHT * scale));
+    this.renderer.setSize(width, height, false);
+    this.renderer.domElement.style.width = `${width}px`;
+    this.renderer.domElement.style.height = `${height}px`;
   }
 }

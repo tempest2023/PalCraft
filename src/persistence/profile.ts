@@ -6,6 +6,8 @@ export const UpgradeIdSchema = z.enum([
   "field-capacitor",
   "trade-ledger",
   "signal-lens",
+  "magnet-coil",
+  "shake-amplifier",
 ]);
 
 export type UpgradeId = z.infer<typeof UpgradeIdSchema>;
@@ -15,6 +17,8 @@ const UpgradeLevelsSchema = z.object({
   "field-capacitor": z.number().int().min(0).max(3),
   "trade-ledger": z.number().int().min(0).max(3),
   "signal-lens": z.number().int().min(0).max(3),
+  "magnet-coil": z.number().int().min(0).max(3).default(0),
+  "shake-amplifier": z.number().int().min(0).max(3).default(0),
 });
 
 const PlayerSettingsSchema = z.object({
@@ -23,6 +27,7 @@ const PlayerSettingsSchema = z.object({
   reducedMotion: z.boolean(),
   highContrast: z.boolean(),
   developerHud: z.boolean().default(false),
+  hardMode: z.boolean().default(false),
 });
 
 const TutorialProgressSchema = z.object({
@@ -40,6 +45,7 @@ export const ProfileSchema = z.object({
   totalMerges: z.number().int().min(0),
   ordersCompleted: z.number().int().min(0),
   routesCompleted: z.array(z.string()),
+  completedSceneIds: z.array(z.string()).default([]),
   recentRouteIds: z.array(z.string()).max(4),
   routeBestTiers: z.record(z.string(), z.number().int().min(1)),
   discoveredPalIds: z.array(z.string()),
@@ -72,6 +78,7 @@ export const defaultProfile: Profile = {
   totalMerges: 0,
   ordersCompleted: 0,
   routesCompleted: [],
+  completedSceneIds: [],
   recentRouteIds: [],
   routeBestTiers: {},
   discoveredPalIds: [],
@@ -80,6 +87,8 @@ export const defaultProfile: Profile = {
     "field-capacitor": 0,
     "trade-ledger": 0,
     "signal-lens": 0,
+    "magnet-coil": 0,
+    "shake-amplifier": 0,
   },
   tutorial: {
     thrown: false,
@@ -94,6 +103,7 @@ export const defaultProfile: Profile = {
     reducedMotion: false,
     highContrast: false,
     developerHud: false,
+    hardMode: false,
   },
 };
 
@@ -143,5 +153,5 @@ export function recordTutorialEvent(profile: Profile, event: TutorialEvent): Pro
 }
 
 export function tutorialComplete(profile: Profile) {
-  return profile.tutorial.thrown && profile.tutorial.merged && profile.tutorial.delivered && profile.tutorial.usedSkill;
+  return profile.tutorial.thrown && profile.tutorial.merged;
 }

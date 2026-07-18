@@ -22,7 +22,7 @@ function layout(
     launcher: { x: launcherX, y: 1036 },
     staticBodies,
     sensorZones: [
-      { id: `${id}-delivery`, kind: "delivery", geometry: rectangle(360, 76, 220, 84) },
+      { id: `${id}-delivery`, kind: "delivery", geometry: rectangle(360, 80, 692, 132) },
       { id: `${id}-danger`, kind: "danger", geometry: rectangle(360, 96, 652, 124) },
       { id: modifierZoneId, kind: "modifier", geometry: modifierGeometry },
     ],
