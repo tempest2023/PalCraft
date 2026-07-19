@@ -393,8 +393,16 @@
 .complete-overlay > .pal-portrait { margin: 0 auto 14px; }
 .complete-overlay { display: block; overflow-y: auto; padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); text-align: center; }
 .complete-overlay > * { width: min(100%, 360px); margin-right: auto; margin-left: auto; }
-.complete-overlay > .eyebrow { display: block; text-align: center; }
-.complete-overlay > h2, .complete-overlay > p { text-align: center; }
+.game-overlay.complete-overlay > .eyebrow,
+.game-overlay.complete-overlay > h2,
+.game-overlay.complete-overlay > p {
+  display: block;
+  width: min(100%, 360px);
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
+.game-overlay.complete-overlay > .eyebrow { font-size: 18px; line-height: 1.4; }
 .completion-actions { width: 100%; }
 .field-access-unlocked { margin: 0 auto 13px; padding: 12px; color: #283a50; background: linear-gradient(135deg, #cae6ee, #d8cdeb); border: 1px solid rgb(255 255 255 / 70%); border-radius: 13px; text-align: center; }
 .field-access-unlocked span, .field-access-unlocked strong { display: block; }
@@ -402,14 +410,14 @@
 .field-access-unlocked strong { margin-top: 2px; font-size: 13px; }
 .run-summary { margin-bottom: 15px; padding: 12px; color: var(--deep); background: rgb(255 246 216 / 94%); border-radius: 18px; }
 .run-summary > div { width: 50%; display: inline-grid; justify-items: center; gap: 2px; }
-.run-summary > div > .ui-icon { width: 64px; height: 64px; }
-.run-summary > div span { font-size: 18px; opacity: .62; }
-.run-summary > div strong { font-size: 44px; }
+.run-summary > div > .ui-icon { width: 48px; height: 48px; }
+.run-summary > div span { font-size: 13.5px; opacity: .62; }
+.run-summary > div strong { font-size: 33px; }
 .run-summary ul { margin: 12px 0 0; padding: 10px 0 0; display: grid; grid-template-columns: 1fr; gap: 9px; border-top: 1px solid rgb(23 54 40 / 12%); list-style: none; }
-.run-summary li { min-width: 0; display: grid; grid-template-columns: 68px 1fr auto; align-items: center; gap: 8px; text-align: center; }
-.run-summary li .pal-portrait { width: 68px; height: 68px; }
-.run-summary li span { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.run-summary li b { font-size: 20px; }
+.run-summary li { min-width: 0; display: grid; grid-template-columns: 51px 1fr auto; align-items: center; gap: 6px; text-align: center; }
+.run-summary li .pal-portrait { width: 51px; height: 51px; }
+.run-summary li span { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.run-summary li b { font-size: 15px; }
 .victory-celebration { position: absolute; z-index: 90; inset: 0; display: grid; place-items: center; align-content: center; overflow: hidden; color: var(--cream); background: radial-gradient(circle, rgb(255 215 90 / 44%), transparent 38%), rgb(8 42 29 / 82%); text-align: center; backdrop-filter: blur(6px); animation: victory-fade 1.6s ease both; }
 .victory-celebration img { z-index: 2; width: 210px; height: 210px; object-fit: contain; filter: drop-shadow(0 16px 10px rgb(0 0 0 / 30%)); animation: victory-pal 1.1s cubic-bezier(.16, 1, .3, 1) both; }
 .victory-celebration span, .victory-celebration strong { z-index: 2; display: block; }

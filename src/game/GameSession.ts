@@ -542,7 +542,7 @@ export class GameSession {
       labelContext.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
       labelContext.fillStyle = "#ffffff";
       labelContext.globalAlpha = 1;
-      labelContext.font = "900 84px 'Microsoft YaHei', '微软雅黑', sans-serif";
+      labelContext.font = "bold 84px 'Microsoft YaHei', '微软雅黑', sans-serif";
       labelContext.textAlign = "center";
       labelContext.textBaseline = "middle";
       labelContext.fillText("订单交付区", labelCanvas.width / 2, labelCanvas.height / 2);
