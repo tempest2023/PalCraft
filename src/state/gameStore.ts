@@ -14,6 +14,7 @@ export interface OrderView {
   id: string;
   pal: PalTier;
   reward: number;
+  doubleReward: boolean;
 }
 
 export type OrderTransitionView = "idle" | "completing" | "refreshing";
@@ -27,6 +28,19 @@ export interface DeliveryFlightView {
 export interface CoinFlightView {
   id: string;
   reward: number;
+}
+
+export interface MergeCoinFlightView extends CoinFlightView {
+  startXPercent: number;
+  startYPixels: number;
+}
+
+export interface MergeStickerView {
+  id: string;
+  label: "GOOD" | "AMAZING" | "UNBELIEVABLE";
+  tier: number;
+  startXPercent: number;
+  startYPixels: number;
 }
 
 export interface DebugMetricsView {
@@ -63,6 +77,8 @@ interface GameViewState {
   orderTransition: OrderTransitionView;
   deliveryFlight: DeliveryFlightView | null;
   coinFlight: CoinFlightView | null;
+  mergeCoinFlight: MergeCoinFlightView | null;
+  mergeSticker: MergeStickerView | null;
   ordersCompletedThisRun: number;
   targetOrders: number;
   completionSummary: CompletionSummaryView;
@@ -91,6 +107,8 @@ export const useGameStore = create<GameViewState>((set) => ({
   orderTransition: "idle",
   deliveryFlight: null,
   coinFlight: null,
+  mergeCoinFlight: null,
+  mergeSticker: null,
   ordersCompletedThisRun: 0,
   targetOrders: 15,
   completionSummary: { mergeCounts: {}, ordersCompleted: 0, coinsEarned: 0 },

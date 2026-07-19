@@ -19,7 +19,7 @@ import {
   upgrades,
   skillDefinitions,
 } from "../content/progression";
-import { canMergeOnContact, chooseSpawnTier, formatCompactCoins, getNextTier, launchSpeedForDistance, orderReward, orderTierForIndex, spawnWeightsForHighestTier, xorshift32 } from "./rules";
+import { buildOrderTierPlan, canMergeOnContact, chooseSpawnTier, formatCompactCoins, getNextTier, isDoubleOrderRoll, launchSpeedForDistance, mergeCoinReward, orderReward, orderTierForIndex, spawnWeightsForHighestTier, tierRarityLabel, xorshift32 } from "./rules";
 import { defaultProfile, migrateProfile, recordTutorialEvent, tutorialComplete } from "../persistence/profile";
 import { migrateRunSave, RunSaveSchema } from "../persistence/runSave";
 
@@ -108,6 +108,34 @@ describe("game rules", () => {
     expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(48);
   });
 
+  it("randomizes T3-T5 orders without changing their totals or the T6-T7 ending", () => {
+    const plans = Array.from({ length: 100 }, (_, seed) => {
+      const random = xorshift32(seed + 1);
+      return buildOrderTierPlan(18, () => random.next());
+    });
+    for (const plan of plans) {
+      expect(plan.slice(0, 12).filter((tier) => tier === 3)).toHaveLength(5);
+      expect(plan.slice(0, 12).filter((tier) => tier === 4)).toHaveLength(4);
+      expect(plan.slice(0, 12).filter((tier) => tier === 5)).toHaveLength(3);
+      expect(plan.slice(12)).toEqual([6, 6, 7, 7, 7, 7]);
+      expect(plan.slice(1, 12).every((tier, index) => tier !== plan[index])).toBe(true);
+    }
+    expect(new Set(plans.map((plan) => plan.slice(0, 12).join(","))).size).toBeGreaterThan(20);
+  });
+
+  it("keeps double orders at a five-percent boundary", () => {
+    expect(isDoubleOrderRoll(0)).toBe(true);
+    expect(isDoubleOrderRoll(0.049999)).toBe(true);
+    expect(isDoubleOrderRoll(0.05)).toBe(false);
+  });
+
+  it("only awards merge coins for T6 and T7", () => {
+    expect(mergeCoinReward(5, 8, 1)).toBe(0);
+    expect(mergeCoinReward(6, 2, 1)).toBe(12);
+    expect(mergeCoinReward(7, 3, 1)).toBe(21);
+    expect([4, 5, 6, 7].map(tierRarityLabel)).toEqual(["稀有", "史诗", "传说", "神话"]);
+  });
+
   it("always merges matching route tiers on contact when a next tier exists", () => {
     expect(canMergeOnContact(3, 3, true)).toBe(true);
     expect(canMergeOnContact(3, 4, true)).toBe(false);
@@ -150,7 +178,10 @@ describe("game rules", () => {
       updatedAt: 1,
     });
     expect(parsed.entities[0].tier).toBe(2);
-    expect(parsed.orders).toEqual([{ tier: 2, reward: 21 }, { tier: 1, reward: 8 }]);
+    expect(parsed.orders).toEqual([
+      { tier: 2, reward: 21, doubleReward: false },
+      { tier: 1, reward: 8, doubleReward: false },
+    ]);
   });
 
   it("migrates legacy run saves without losing physics state", () => {
@@ -177,7 +208,7 @@ describe("game rules", () => {
     });
     expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.layoutVariantId).toBe("legacy-default");
-    expect(migrated?.orders).toEqual([{ tier: 2, reward: 0 }]);
+    expect(migrated?.orders).toEqual([{ tier: 2, reward: 0, doubleReward: false }]);
     expect(migrated?.entities[0].velocityY).toBe(-2);
   });
 
@@ -191,7 +222,7 @@ describe("game rules", () => {
       rngState: 42,
       tick: 120,
       nextTier: 1,
-      orders: [{ tier: 2, reward: 37 }],
+      orders: [{ tier: 2, reward: 37, doubleReward: true }],
       highestTier: 2,
       magnetCooldownTicks: 0,
       shakeCooldownTicks: 0,
@@ -207,6 +238,7 @@ describe("game rules", () => {
       updatedAt: 1,
     });
     expect(migrated?.orders[0].reward).toBe(37);
+    expect(migrated?.orders[0].doubleReward).toBe(true);
     expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.entities[0].rewardMultiplier).toBe(1);
   });

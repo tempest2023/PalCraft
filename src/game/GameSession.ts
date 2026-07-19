@@ -39,7 +39,7 @@ import { pointerToWorldPoint } from "./input";
 import { PalVisualPool, type PalVisualMesh } from "./palVisualPool";
 import type { FeedbackPort, GameEventSink, RunRepository } from "./ports";
 import { stabilizeDynamicBody } from "./physicsStability";
-import { canMergeOnContact, chooseSpawnTier, launchSpeedForDistance, orderReward, orderTierForIndex, xorshift32 } from "./rules";
+import { buildOrderTierPlan, canMergeOnContact, chooseSpawnTier, isDoubleOrderRoll, launchSpeedForDistance, mergeCoinReward, orderReward, xorshift32 } from "./rules";
 import { RenderRecoveryState } from "./renderRecovery";
 import { disposeSceneGraphResources, disposeTextureResources } from "./renderResources";
 import { RunPhaseState } from "./runPhase";
@@ -96,10 +96,18 @@ interface PendingCoinReward {
   endAtTick: number;
 }
 
+interface PendingMergeCoinReward {
+  id: string;
+  reward: number;
+  startXPercent: number;
+  startYPixels: number;
+}
+
 interface ActiveOrder {
   id: string;
   pal: PalTier;
   reward: number;
+  doubleReward: boolean;
 }
 
 export interface GameSnapshot {
@@ -116,6 +124,14 @@ export interface GameSnapshot {
   orderTransition: "idle" | "completing" | "refreshing";
   deliveryFlight: { id: string; pal: PalTier; startXPercent: number } | null;
   coinFlight: { id: string; reward: number } | null;
+  mergeCoinFlight: { id: string; reward: number; startXPercent: number; startYPixels: number } | null;
+  mergeSticker: {
+    id: string;
+    label: "GOOD" | "AMAZING" | "UNBELIEVABLE";
+    tier: number;
+    startXPercent: number;
+    startYPixels: number;
+  } | null;
   ordersCompletedThisRun: number;
   targetOrders: number;
   completionSummary: {
@@ -185,6 +201,7 @@ export class GameSession {
   private readonly sceneDefinition: SceneDefinition;
   private readonly route: MergeRoute;
   private readonly routeIndex: CompiledRouteIndex;
+  private readonly orderTierPlan: number[];
   private readonly layout: LayoutVariant;
   private readonly deliveryZone: SensorZone;
   private readonly dangerZone: SensorZone;
@@ -231,6 +248,11 @@ export class GameSession {
   private pendingDeliveryFlight: PendingDeliveryFlight | null = null;
   private coinFlight: GameSnapshot["coinFlight"] = null;
   private pendingCoinReward: PendingCoinReward | null = null;
+  private readonly pendingMergeCoinRewards: PendingMergeCoinReward[] = [];
+  private mergeCoinFlight: GameSnapshot["mergeCoinFlight"] = null;
+  private mergeCoinFlightUntilTick = 0;
+  private mergeSticker: GameSnapshot["mergeSticker"] = null;
+  private mergeStickerUntilTick = 0;
   private pendingToast = "拖动场地，瞄准后松手投掷";
   private smoothedFps = 60;
   private physicsMs = 0;
@@ -252,6 +274,8 @@ export class GameSession {
     this.sceneDefinition = sceneDefinition;
     this.route = route;
     this.routeIndex = compileRouteIndex(route);
+    const orderRng = xorshift32(this.clockSeed ^ 0xa511e9b3);
+    this.orderTierPlan = buildOrderTierPlan(sceneDefinition.campaign.targetOrders, () => orderRng.next());
     const savedRun = this.options.runRepository.load();
     this.restorableRun = savedRun
       && savedRun.contentVersion === this.options.contentVersion
@@ -267,7 +291,7 @@ export class GameSession {
     this.modifierZone = getSensorZone(this.layout, "modifier");
     this.aimPoint.set(this.layout.launcher.x, this.layout.launcher.y - 260);
     this.nextPal = route.tiers[0];
-    this.orders = [{ id: "order-0", pal: route.tiers[0], reward: route.tiers[0].deliveryValue }];
+    this.orders = [{ id: "order-0", pal: route.tiers[0], reward: route.tiers[0].deliveryValue, doubleReward: false }];
     this.engine.gravity.x = 0;
     this.engine.gravity.y = 0;
     this.engine.gravity.scale = 0;
@@ -313,6 +337,7 @@ export class GameSession {
   }
 
   restart() {
+    this.settleAllMergeCoinRewards(false);
     for (const entity of [...this.entities.values()]) this.removePal(entity);
     for (const ball of [...this.balls.values()]) this.removeBall(ball);
     this.tick = 0;
@@ -336,6 +361,11 @@ export class GameSession {
     this.pendingDeliveryFlight = null;
     this.coinFlight = null;
     this.pendingCoinReward = null;
+    this.pendingMergeCoinRewards.length = 0;
+    this.mergeCoinFlight = null;
+    this.mergeCoinFlightUntilTick = 0;
+    this.mergeSticker = null;
+    this.mergeStickerUntilTick = 0;
     this.commandQueue.length = 0;
     this.queuedCommandTypes.clear();
     this.eventJournal.clear();
@@ -853,6 +883,8 @@ export class GameSession {
     this.processMerges();
     this.processDelivery();
     this.processDeliveryAnimations();
+    this.processMergeCoinRewards();
+    if (this.mergeSticker && this.tick >= this.mergeStickerUntilTick) this.mergeSticker = null;
     if (
       this.orders.length === 0
       && this.ordersCompletedThisRun < this.sceneDefinition.campaign.targetOrders
@@ -1063,12 +1095,10 @@ export class GameSession {
     this.highestTier = Math.max(this.highestTier, next.tier);
     const profile = this.options.getProfile();
     const terminal = next.tier === this.route.tiers.length;
-    const mergeReward = Math.round(next.tier * Math.max(1, this.combo) * balanceConfig.economy.mergeCoinsPerTier);
-    this.coinsEarnedThisRun += mergeReward;
+    const mergeReward = mergeCoinReward(next.tier, this.combo, balanceConfig.economy.mergeCoinsPerTier);
     this.mergeCounts[next.palId] = (this.mergeCounts[next.palId] ?? 0) + 1;
     this.options.onProfile(recordTutorialEvent({
       ...profile,
-      coins: profile.coins + mergeReward,
       bestTier: Math.max(profile.bestTier, next.tier),
       totalMerges: profile.totalMerges + 1,
       discoveredPalIds: profile.discoveredPalIds.includes(next.palId)
@@ -1079,11 +1109,41 @@ export class GameSession {
         [this.route.id]: Math.max(profile.routeBestTiers?.[this.route.id] ?? 1, next.tier),
       },
     }, "merged"));
+    const hostPosition = this.hostPositionForWorld(position.x, position.y);
+    if (mergeReward > 0) {
+      this.pendingMergeCoinRewards.push({
+        id: `merge-coin-${this.tick}-${++this.idCounter}`,
+        reward: mergeReward,
+        ...hostPosition,
+      });
+    }
+    if (next.tier >= 5) {
+      this.mergeSticker = {
+        id: `merge-sticker-${this.tick}-${this.idCounter}`,
+        label: next.tier >= 7 ? "UNBELIEVABLE" : next.tier === 6 ? "AMAZING" : "GOOD",
+        tier: next.tier,
+        ...hostPosition,
+      };
+      this.mergeStickerUntilTick = this.tick + 84;
+    }
     this.recordEvent({ type: "pal.merged", tick: this.tick, fromTier: from.tier, toTier: next.tier, combo: this.combo, terminal });
     this.pendingToast = terminal
       ? `${next.displayName}诞生！继续完成剩余订单`
       : `${from.displayName}合成为${next.displayName} · ${this.combo}连锁`;
     this.persistRun();
+  }
+
+  private hostPositionForWorld(x: number, y: number) {
+    const hostRect = this.host.getBoundingClientRect();
+    const canvasScale = Math.min(hostRect.width / WORLD_WIDTH, hostRect.height / WORLD_HEIGHT);
+    const canvasWidth = WORLD_WIDTH * canvasScale;
+    const canvasHeight = WORLD_HEIGHT * canvasScale;
+    const canvasLeft = (hostRect.width - canvasWidth) / 2;
+    const canvasTop = (hostRect.height - canvasHeight) / 2;
+    return {
+      startXPercent: hostRect.width > 0 ? clamp(((canvasLeft + (x / WORLD_WIDTH) * canvasWidth) / hostRect.width) * 100, 5, 95) : 50,
+      startYPixels: clamp(canvasTop + (y / WORLD_HEIGHT) * canvasHeight, 24, Math.max(24, hostRect.height - 24)),
+    };
   }
 
   private processDelivery() {
@@ -1116,9 +1176,11 @@ export class GameSession {
         startAtTick: timeline.coinFlightStartTick,
         endAtTick: timeline.coinFlightEndTick,
       };
-      this.pendingToast = entity.rewardMultiplier > 1
-        ? "祝福订单完成 · 金币奖励结算中"
-        : "订单完成 · 金币奖励结算中";
+      this.pendingToast = fulfilled.doubleReward
+        ? "双倍订单完成 · 金币奖励翻倍"
+        : entity.rewardMultiplier > 1
+          ? "祝福订单完成 · 金币奖励结算中"
+          : "订单完成 · 金币奖励结算中";
       this.recordEvent({ type: "order.completed", tick: this.tick, orderId: fulfilled.id, tier: fulfilled.pal.tier, reward: deliveredReward });
       this.orders.splice(orderIndex, 1);
       this.orderCompletionUntilTick = timeline.coinFlightEndTick;
@@ -1190,7 +1252,39 @@ export class GameSession {
     return true;
   }
 
+  private processMergeCoinRewards() {
+    if (this.mergeCoinFlight && this.tick >= this.mergeCoinFlightUntilTick) {
+      const profile = this.options.getProfile();
+      this.coinsEarnedThisRun += this.mergeCoinFlight.reward;
+      this.options.onProfile({ ...profile, coins: profile.coins + this.mergeCoinFlight.reward });
+      this.mergeCoinFlight = null;
+    }
+    if (this.mergeCoinFlight || this.pendingMergeCoinRewards.length === 0) return;
+    const nextReward = this.pendingMergeCoinRewards.shift();
+    if (!nextReward) return;
+    this.mergeCoinFlight = nextReward;
+    this.mergeCoinFlightUntilTick = this.tick + 60;
+  }
+
+  private settleAllMergeCoinRewards(emit = true) {
+    const rewards = [
+      ...(this.mergeCoinFlight ? [this.mergeCoinFlight.reward] : []),
+      ...this.pendingMergeCoinRewards.map((pending) => pending.reward),
+    ];
+    const reward = rewards.reduce((sum, value) => sum + value, 0);
+    this.mergeCoinFlight = null;
+    this.mergeCoinFlightUntilTick = 0;
+    this.pendingMergeCoinRewards.length = 0;
+    if (reward <= 0) return false;
+    const profile = this.options.getProfile();
+    this.coinsEarnedThisRun += reward;
+    this.options.onProfile({ ...profile, coins: profile.coins + reward });
+    if (emit) this.emitSnapshot();
+    return true;
+  }
+
   private finishPendingDeliveryForSave() {
+    this.settleAllMergeCoinRewards(false);
     if (!this.pendingCoinReward) return;
     this.settlePendingCoinReward(false);
     for (const entityId of this.deliveryRemovalTicks.keys()) {
@@ -1302,12 +1396,19 @@ export class GameSession {
   }
 
   private generateOrder(): ActiveOrder {
-    const targetTier = Math.min(this.route.tiers.length, orderTierForIndex(this.ordersCompletedThisRun));
+    const targetTier = Math.min(this.route.tiers.length, this.orderTierPlan[this.ordersCompletedThisRun] ?? this.route.tiers.length);
     const pal = this.routeIndex.tierByNumber.get(targetTier) ?? this.route.tiers[this.route.tiers.length - 1];
-    return { id: `order-${this.tick}-${++this.idCounter}`, pal, reward: this.rewardForOrder(pal) };
+    const doubleReward = isDoubleOrderRoll(this.rng.next());
+    return {
+      id: `order-${this.tick}-${++this.idCounter}`,
+      pal,
+      reward: this.rewardForOrder(pal) * (doubleReward ? 2 : 1),
+      doubleReward,
+    };
   }
 
   private completeRun() {
+    this.settleAllMergeCoinRewards(false);
     const profile = this.options.getProfile();
     const firstCompletion = !profile.completedSceneIds.includes(this.sceneDefinition.id);
     const completionReward = firstCompletion
@@ -1350,7 +1451,7 @@ export class GameSession {
       rngState: this.rng.getState(),
       tick: this.tick,
       nextTier: this.nextPal.tier,
-      orders: this.orders.map((order) => ({ tier: order.pal.tier, reward: order.reward })),
+      orders: this.orders.map((order) => ({ tier: order.pal.tier, reward: order.reward, doubleReward: order.doubleReward })),
       highestTier: this.highestTier,
       ordersCompletedThisRun: this.ordersCompletedThisRun,
       coinsEarnedThisRun: this.coinsEarnedThisRun,
@@ -1395,6 +1496,7 @@ export class GameSession {
       id: `order-restored-${index}`,
       pal,
       reward: saved.reward > 0 ? saved.reward : this.rewardForOrder(pal),
+      doubleReward: saved.doubleReward,
     }));
     this.fillOrderSlots();
     for (const saved of run.entities) {
@@ -1430,6 +1532,8 @@ export class GameSession {
         : this.orderRefreshAnimationUntilTick > this.tick ? "refreshing" : "idle",
       deliveryFlight: this.deliveryFlight,
       coinFlight: this.coinFlight,
+      mergeCoinFlight: this.mergeCoinFlight,
+      mergeSticker: this.mergeSticker,
       ordersCompletedThisRun: this.ordersCompletedThisRun,
       targetOrders: this.sceneDefinition.campaign.targetOrders,
       completionSummary: {

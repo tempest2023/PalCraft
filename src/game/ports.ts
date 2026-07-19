@@ -2,7 +2,17 @@ import type { PlayerSettings } from "../persistence/profile";
 import type { RunSave } from "../persistence/runSave";
 import type { GameEvent } from "./domain";
 
-export type FeedbackCue = "throw" | "open" | "merge" | "order" | "skill" | "complete" | "error";
+export type FeedbackCue =
+  | "throw"
+  | "open"
+  | "merge"
+  | "merge-good"
+  | "merge-amazing"
+  | "merge-unbelievable"
+  | "order"
+  | "skill"
+  | "complete"
+  | "error";
 
 export interface RunRepository {
   load(): RunSave | null;

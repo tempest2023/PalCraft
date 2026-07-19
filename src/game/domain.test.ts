@@ -20,7 +20,9 @@ describe("game domain boundary", () => {
 
   it("maps domain facts to platform feedback outside the rule branches", () => {
     expect(feedbackCueForEvent({ type: "pal.merged", tick: 2, fromTier: 2, toTier: 3, combo: 1, terminal: false })).toBe("merge");
-    expect(feedbackCueForEvent({ type: "pal.merged", tick: 3, fromTier: 6, toTier: 7, combo: 2, terminal: true })).toBe("complete");
-    expect(feedbackCueForEvent({ type: "run.completed", tick: 3, routeId: "dragon-ascent", elapsedTicks: 300 })).toBeNull();
+    expect(feedbackCueForEvent({ type: "pal.merged", tick: 3, fromTier: 4, toTier: 5, combo: 1, terminal: false })).toBe("merge-good");
+    expect(feedbackCueForEvent({ type: "pal.merged", tick: 4, fromTier: 5, toTier: 6, combo: 1, terminal: false })).toBe("merge-amazing");
+    expect(feedbackCueForEvent({ type: "pal.merged", tick: 5, fromTier: 6, toTier: 7, combo: 2, terminal: true })).toBe("merge-unbelievable");
+    expect(feedbackCueForEvent({ type: "run.completed", tick: 6, routeId: "dragon-ascent", elapsedTicks: 300 })).toBe("complete");
   });
 });

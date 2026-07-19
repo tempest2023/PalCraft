@@ -16,6 +16,56 @@ export function orderTierForIndex(orderIndex: number) {
   return 7;
 }
 
+export function buildOrderTierPlan(targetOrders: number, random: () => number) {
+  const earlyCounts = new Map<number, number>([[3, 5], [4, 4], [5, 3]]);
+  const plan: number[] = [];
+  const earlyOrderCount = Math.min(targetOrders, 12);
+
+  while (plan.length < earlyOrderCount) {
+    const previous = plan[plan.length - 1];
+    const nonRepeating = [...earlyCounts]
+      .filter(([, count]) => count > 0)
+      .filter(([tier]) => tier !== previous || [...earlyCounts].every(([candidate, count]) => candidate === tier || count === 0));
+    const requiredNext = nonRepeating.find(([tier, count]) => {
+      const otherRemaining = [...earlyCounts].reduce((sum, [candidate, candidateCount]) => sum + (candidate === tier ? 0 : candidateCount), 0);
+      return count > otherRemaining;
+    });
+    const available = requiredNext ? [requiredNext] : nonRepeating;
+    const total = available.reduce((sum, [, count]) => sum + count, 0);
+    let cursor = Math.max(0, Math.min(0.999999, random())) * total;
+    let selectedTier = available[available.length - 1]?.[0] ?? 3;
+    for (const [tier, count] of available) {
+      cursor -= count;
+      if (cursor < 0) {
+        selectedTier = tier;
+        break;
+      }
+    }
+    plan.push(selectedTier);
+    earlyCounts.set(selectedTier, (earlyCounts.get(selectedTier) ?? 1) - 1);
+  }
+
+  while (plan.length < targetOrders) plan.push(orderTierForIndex(plan.length));
+  return plan;
+}
+
+export function isDoubleOrderRoll(roll: number) {
+  return Math.max(0, Math.min(0.999999, roll)) < 0.05;
+}
+
+export function mergeCoinReward(tier: number, combo: number, coinsPerTier: number) {
+  if (tier < 6) return 0;
+  return Math.round(tier * Math.max(1, combo) * coinsPerTier);
+}
+
+export function tierRarityLabel(tier: number) {
+  if (tier >= 7) return "神话";
+  if (tier === 6) return "传说";
+  if (tier === 5) return "史诗";
+  if (tier === 4) return "稀有";
+  return "普通";
+}
+
 export function canMergeOnContact(firstTier: number, secondTier: number, hasNextTier: boolean) {
   return firstTier === secondTier && hasNextTier;
 }

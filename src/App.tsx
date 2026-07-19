@@ -15,11 +15,12 @@ import {
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
 import { GameBoard } from "./game/GameBoard";
 import type { GameSession } from "./game/GameSession";
-import { formatCompactCoins, spawnWeightsForHighestTier } from "./game/rules";
+import { formatCompactCoins, spawnWeightsForHighestTier, tierRarityLabel } from "./game/rules";
 import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
 import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
 import { useGameStore } from "./state/gameStore";
+import { setBackgroundMusic, stopBackgroundMusic } from "./platform/feedback";
 
 function freshSelectionSeed() {
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
@@ -88,6 +89,10 @@ function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
   return <img className="ui-icon" src={`${UI_ASSET_ROOT}/${name}.png`} alt={alt} />;
 }
 
+function tierRarityClass(tier: number) {
+  return tier >= 4 ? `tier-rarity tier-rarity--${Math.min(tier, 7)}` : "tier-rarity";
+}
+
 type AppScreen = "home" | "map" | "research" | "archive" | "routes" | "guide" | "settings" | "dev" | "game";
 
 function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
@@ -126,6 +131,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const orderTransition = useGameStore((state) => state.orderTransition);
   const deliveryFlight = useGameStore((state) => state.deliveryFlight);
   const coinFlight = useGameStore((state) => state.coinFlight);
+  const mergeCoinFlight = useGameStore((state) => state.mergeCoinFlight);
+  const mergeSticker = useGameStore((state) => state.mergeSticker);
   const ordersCompletedThisRun = useGameStore((state) => state.ordersCompletedThisRun);
   const targetOrders = useGameStore((state) => state.targetOrders);
   const completionSummary = useGameStore((state) => state.completionSummary);
@@ -173,6 +180,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     const timer = window.setTimeout(() => setRoutePanelOpen(false), 1500);
     return () => window.clearTimeout(timer);
   }, [screen, sessionEpoch, currentRoute.id]);
+
+  useEffect(() => {
+    setBackgroundMusic(screen === "game" ? "game" : "menu", profile.settings);
+  }, [profile.settings.soundEnabled, screen]);
+
+  useEffect(() => () => stopBackgroundMusic(), []);
 
   const handleSessionReady = useCallback((session: GameSession) => {
     sessionRef.current = session;
@@ -227,15 +240,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setSessionEpoch((value) => value + 1);
     startRequested.current = false;
     setPhase("intro");
-    setScreen("map");
-  };
-
-  const returnToAtlas = () => {
-    sessionRef.current?.saveProgress();
-    startRequested.current = false;
-    setPhase("intro");
-    setSessionEpoch((value) => value + 1);
-    setRoutePanelOpen(false);
     setScreen("map");
   };
 
@@ -319,7 +323,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const launcherCooldownHeight = `${Math.max(0, Math.min(1, throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0)) * 100}%`;
   const tutorialHint = !profile.tutorial.thrown
     ? "按住场地拖动瞄准，松手投掷"
-    : "让两只同阶帕鲁相撞完成合成";
+    : "让两只同阶帕鲁相撞；完成所有订单即可通关";
 
   const openExpeditionFromHome = () => {
     if (!activeRun || !activeRunScene || !activeRunRoute || !canContinueActiveRun) {
@@ -382,8 +386,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <b><UiIcon name="start-merge" /></b>
             </button>
             <nav className="home-menu" aria-label="主菜单">
-              <button onClick={() => setScreen("research")}><i><UiIcon name="feature-station" /></i><span>功能台</span></button>
               <button onClick={() => setScreen("archive")}><i><UiIcon name="paldex" /></i><span>帕鲁图鉴</span></button>
+              <button onClick={() => setScreen("research")}><i><UiIcon name="feature-station" /></i><span>功能台</span></button>
               <button onClick={() => setScreen("routes")}><i><UiIcon name="merge-path" /></i><span>合成路径</span></button>
               <button onClick={() => setScreen("guide")}><i><UiIcon name="instructions" /></i><span>玩法说明</span></button>
             </nav>
@@ -505,7 +509,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   <div className="archive-portrait" style={{ "--pal-color": pal.color, "--pal-accent": pal.accent } as CSSProperties}>
                     <img src={discovered ? versionedAssetUrl(`/assets/pals/${pal.id}/portrait.png`, assetRevision) : "/assets/ui/unknown-pal.svg"} alt={discovered ? pal.displayName : "未知帕鲁"} loading="lazy" />
                   </div>
-                  <h3>{discovered ? pal.displayName : "未知帕鲁"}</h3>
+                  <h3 className={discovered ? tierRarityClass(pal.tier) : undefined}>{discovered ? pal.displayName : "未知帕鲁"}</h3>
                   <p>{discovered ? routeNames[0] ?? pal.epithet : "继续探索"}</p>
                 </li>
               );
@@ -532,7 +536,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                     {route.tiers.map((tier, index) => (
                       <li className={discoveredPalIds.has(tier.palId) ? "is-found" : ""} key={`${route.id}:${tier.palId}`}>
                         <PalPortrait tier={tier} revision={assetRevision} size="small" unknown={!discoveredPalIds.has(tier.palId)} />
-                        <small>{discoveredPalIds.has(tier.palId) ? tier.displayName : "???"}</small>
+                        <small className={discoveredPalIds.has(tier.palId) ? tierRarityClass(tier.tier) : undefined}>{discoveredPalIds.has(tier.palId) ? tier.displayName : "???"}</small>
                         {index < route.tiers.length - 1 && <i>›</i>}
                       </li>
                     ))}
@@ -555,9 +559,9 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           <div className="guide-steps">
             <article><b>01</b><div><h3>瞄准投掷</h3><p>按住棋盘拖动方向，松手后帕鲁球会从发射台进入场地。</p></div></article>
             <article><b>02</b><div><h3>碰撞合成</h3><p>两只同路线、同等级帕鲁稳定接触后，会合成下一阶帕鲁。</p></div></article>
-            <article><b>03</b><div><h3>完成订单</h3><p>把目标帕鲁送入顶部终端，赚取金币并解锁更多地图。</p></div></article>
+            <article><b>03</b><div><h3>完成订单</h3><p>把目标帕鲁送入顶部终端；完成本局所有订单即可通关。</p></div></article>
             <article><b>04</b><div><h3>善用技能</h3><p>发射台两侧技能可整理场地；阴影完全消退时即可再次使用。</p></div></article>
-            <article><b>05</b><div><h3>获得金币并升级</h3><p>完成订单和合成会获得金币。前往功能台升级技能、收益与发射冷却，让后续远征更轻松。</p></div></article>
+            <article><b>05</b><div><h3>获得金币并升级</h3><p>完成订单以及合成 T6、T7 帕鲁会获得金币。前往功能台升级技能、收益与发射冷却。</p></div></article>
           </div>
         </section>
       )}
@@ -572,7 +576,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           <p className="page-intro">反馈与辅助设置会立即生效，并保存在本机。</p>
           <div className="settings-content">
             {([
-              ["soundEnabled", "合成音效", "投掷、合成、订单与完成提示音"],
+              ["soundEnabled", "音乐与音效", "背景音乐、投掷、合成、订单与完成提示音"],
               ["hapticsEnabled", "触觉反馈", "支持设备上的短促震动反馈"],
               ["reducedMotion", "减少动态效果", "关闭非必要的循环动画"],
               ["highContrast", "高对比模式", "强化文字和交互控件对比度"],
@@ -625,11 +629,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             <header className="game-top-hud">
               <div className="game-coin" title={`${profile.coins} 金币`}><UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong></div>
-              <div className={`game-order game-order--${orderTransition}`} key={orders[0]?.id ?? orderTransition}>
+              <div className={`game-order game-order--${orderTransition}${orders[0]?.doubleReward ? " game-order--double" : ""}`} key={orders[0]?.id ?? orderTransition}>
                 <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} revision={assetRevision} size="small" /> : <i />}</span>
-                <span>
-                  <small>订单 {ordersCompletedThisRun}/{targetOrders}</small>
-                  <strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
+                <span className="order-copy">
+                  <small><b>{orders[0] ? tierRarityLabel(orders[0].pal.tier) : "订单"}</b> {ordersCompletedThisRun}/{targetOrders}{orders[0]?.doubleReward ? " · 双倍" : ""}</small>
+                  <strong className={orders[0] ? tierRarityClass(orders[0].pal.tier) : undefined}>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
+                  <i className="order-progress" aria-label={`订单进度 ${ordersCompletedThisRun} / ${targetOrders}`}><em style={{ transform: `scaleX(${targetOrders > 0 ? ordersCompletedThisRun / targetOrders : 0})` }} /></i>
                 </span>
                 {orders[0] && <b><UiIcon name="coin" />+{orders[0].reward}</b>}
               </div>
@@ -651,6 +656,24 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <b>+{coinFlight.reward}</b>
               </span>
             )}
+            {mergeCoinFlight && (
+              <span
+                className="coin-flight coin-flight--merge"
+                key={mergeCoinFlight.id}
+                style={{ "--coin-start-x": `${mergeCoinFlight.startXPercent}%`, "--coin-start-y": `calc(var(--game-top-reserve) + ${mergeCoinFlight.startYPixels}px)` } as CSSProperties}
+                aria-hidden="true"
+              >
+                <UiIcon name="coin" /><b>+{mergeCoinFlight.reward}</b>
+              </span>
+            )}
+            {mergeSticker && (
+              <span
+                className={`merge-sticker merge-sticker--${mergeSticker.tier}`}
+                key={mergeSticker.id}
+                style={{ "--sticker-x": `${mergeSticker.startXPercent}%`, "--sticker-y": `calc(var(--game-top-reserve) + ${mergeSticker.startYPixels}px)` } as CSSProperties}
+                role="status"
+              >{mergeSticker.label}</span>
+            )}
 
             {combo > 1 && <div className="combo-badge">{combo} COMBO</div>}
 
@@ -665,7 +688,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   {currentRoute.tiers.map((tier, index) => (
                     <li className={isTierDiscovered(tier, discoveredPalIds) ? "is-found" : ""} key={tier.palId}>
                       <PalPortrait tier={tier} revision={assetRevision} size="small" unknown={!isTierDiscovered(tier, discoveredPalIds)} />
-                      <small>T{tier.tier}</small>
+                      <small className={tierRarityClass(tier.tier)}>T{tier.tier}</small>
                       {index < currentRoute.tiers.length - 1 && <i>›</i>}
                     </li>
                   ))}
@@ -721,7 +744,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <aside className="spawn-pool-panel" aria-label="本局可生成帕鲁及概率">
                 <strong>本局生成池</strong>
                 <ol>{spawnPool.map(({ tier, probability }) => (
-                  <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span>T{tier.tier} {tier.displayName}</span><b>{probability.toFixed(probability % 1 === 0 ? 0 : 1)}%</b></li>
+                  <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span className={tierRarityClass(tier.tier)}>T{tier.tier} {tier.displayName}</span><b>{probability.toFixed(probability % 1 === 0 ? 0 : 1)}%</b></li>
                 ))}</ol>
               </aside>
             )}
@@ -735,7 +758,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   </> : <>
                     <button className="primary-action" onClick={togglePause}>继续游戏</button>
                     <button className="secondary-action" onClick={() => setConfirmRestart(true)}>重新挑战</button>
-                    <button className="secondary-action" onClick={returnToAtlas}>返回地图</button>
                     <button className="secondary-action" onClick={returnHome}>返回主界面</button>
                   </>}
                 </div>
@@ -755,10 +777,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <p>{currentScene.campaign.victoryStory}</p>
                 {newlyUnlockedScenes.length > 0 && <div className="field-access-unlocked"><span>新地图开放</span><strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong></div>}
                 <section className="run-summary" aria-label="本局总结">
-                  <div><UiIcon name="order-complete" /><span>完成订单</span><strong>{completionSummary.ordersCompleted}</strong></div><div><UiIcon name="coin" /><span>获得金币</span><strong>{completionSummary.coinsEarned}</strong></div>
+                  <div className="run-summary-stat"><UiIcon name="order-complete" /><span>完成订单<strong>{completionSummary.ordersCompleted}</strong></span></div><div className="run-summary-stat"><UiIcon name="coin" /><span>获得金币<strong>{completionSummary.coinsEarned}</strong></span></div>
                   <ul>{currentRoute.tiers.map((tier) => {
                     const count = completionSummary.mergeCounts[tier.palId] ?? 0;
-                    return count > 0 ? <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span>{tier.displayName}</span><b>×{count}</b></li> : null;
+                    return count > 0 ? <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span className={tierRarityClass(tier.tier)}>{tier.displayName}</span><b>×{count}</b></li> : null;
                   })}</ul>
                 </section>
                 <div className="completion-actions"><button className="primary-action" onClick={advanceToNextMap}>{currentScene.id === mainlineScenes[mainlineScenes.length - 1]?.id ? "返回主界面" : "进行下一个地图"}</button></div>
