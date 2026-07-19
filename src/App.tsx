@@ -125,6 +125,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const throwCooldownTotal = useGameStore((state) => state.throwCooldownTotal);
   const orderTransition = useGameStore((state) => state.orderTransition);
   const deliveryFlight = useGameStore((state) => state.deliveryFlight);
+  const coinFlight = useGameStore((state) => state.coinFlight);
   const ordersCompletedThisRun = useGameStore((state) => state.ordersCompletedThisRun);
   const targetOrders = useGameStore((state) => state.targetOrders);
   const completionSummary = useGameStore((state) => state.completionSummary);
@@ -630,7 +631,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   <small>订单 {ordersCompletedThisRun}/{targetOrders}</small>
                   <strong>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
                 </span>
-                {orders[0] && <b><UiIcon name="order-complete" />+{orders[0].reward}</b>}
+                {orders[0] && <b><UiIcon name="coin" />+{orders[0].reward}</b>}
               </div>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
             </header>
@@ -642,6 +643,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 aria-hidden="true"
               >
                 <img src={versionedAssetUrl(`/assets/pals/${deliveryFlight.pal.palId}/portrait.png`, assetRevision)} alt="" />
+              </span>
+            )}
+            {coinFlight && (
+              <span className="coin-flight" key={coinFlight.id} aria-hidden="true">
+                <UiIcon name="coin" />
+                <b>+{coinFlight.reward}</b>
               </span>
             )}
 
@@ -729,7 +736,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                     <button className="primary-action" onClick={togglePause}>继续游戏</button>
                     <button className="secondary-action" onClick={() => setConfirmRestart(true)}>重新挑战</button>
                     <button className="secondary-action" onClick={returnToAtlas}>返回地图</button>
-                    <button className="text-action" onClick={returnHome}>返回主界面</button>
+                    <button className="secondary-action" onClick={returnHome}>返回主界面</button>
                   </>}
                 </div>
               </div>
@@ -744,7 +751,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             {phase === "completed" && (
               <div className="game-overlay complete-overlay">
                 <PalPortrait tier={heroPal} revision={assetRevision} size="large" />
-                <span className="eyebrow">远征完成</span><h2>{currentScene.displayName}</h2>
+                <h2>远征完成</h2><span className="eyebrow">{currentScene.displayName}</span>
                 <p>{currentScene.campaign.victoryStory}</p>
                 {newlyUnlockedScenes.length > 0 && <div className="field-access-unlocked"><span>新地图开放</span><strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong></div>}
                 <section className="run-summary" aria-label="本局总结">
@@ -754,7 +761,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                     return count > 0 ? <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span>{tier.displayName}</span><b>×{count}</b></li> : null;
                   })}</ul>
                 </section>
-                <div className="completion-actions"><button className="primary-action" onClick={advanceToNextMap}>{currentScene.id === mainlineScenes[mainlineScenes.length - 1]?.id ? "返回主界面" : "进行下一个地图"}</button><button className="secondary-action" onClick={restart}>再玩一次</button><button className="secondary-action" onClick={returnToAtlas}>选择地图</button></div>
+                <div className="completion-actions"><button className="primary-action" onClick={advanceToNextMap}>{currentScene.id === mainlineScenes[mainlineScenes.length - 1]?.id ? "返回主界面" : "进行下一个地图"}</button></div>
               </div>
             )}
           </div>

@@ -79,7 +79,7 @@ export type TutorialEvent = "thrown" | "merged" | "delivered" | "usedSkill";
 
 export const defaultProfile: Profile = {
   schemaVersion: 4,
-  coins: 40,
+  coins: 0,
   bestTier: 1,
   totalMerges: 0,
   ordersCompleted: 0,

@@ -89,6 +89,13 @@ interface PendingDeliveryFlight {
   endAtTick: number;
 }
 
+interface PendingCoinReward {
+  id: string;
+  reward: number;
+  startAtTick: number;
+  endAtTick: number;
+}
+
 interface ActiveOrder {
   id: string;
   pal: PalTier;
@@ -108,6 +115,7 @@ export interface GameSnapshot {
   throwCooldownTotal: number;
   orderTransition: "idle" | "completing" | "refreshing";
   deliveryFlight: { id: string; pal: PalTier; startXPercent: number } | null;
+  coinFlight: { id: string; reward: number } | null;
   ordersCompletedThisRun: number;
   targetOrders: number;
   completionSummary: {
@@ -221,6 +229,8 @@ export class GameSession {
   private pendingRunCompletionAtTick = 0;
   private deliveryFlight: GameSnapshot["deliveryFlight"] = null;
   private pendingDeliveryFlight: PendingDeliveryFlight | null = null;
+  private coinFlight: GameSnapshot["coinFlight"] = null;
+  private pendingCoinReward: PendingCoinReward | null = null;
   private pendingToast = "拖动场地，瞄准后松手投掷";
   private smoothedFps = 60;
   private physicsMs = 0;
@@ -324,6 +334,8 @@ export class GameSession {
     this.pendingRunCompletionAtTick = 0;
     this.deliveryFlight = null;
     this.pendingDeliveryFlight = null;
+    this.coinFlight = null;
+    this.pendingCoinReward = null;
     this.commandQueue.length = 0;
     this.queuedCommandTypes.clear();
     this.eventJournal.clear();
@@ -404,6 +416,7 @@ export class GameSession {
   }
 
   saveProgress() {
+    this.finishPendingDeliveryForSave();
     this.persistRun();
   }
 
@@ -452,6 +465,7 @@ export class GameSession {
   dispose() {
     cancelAnimationFrame(this.rafId);
     this.resizeObserver.disconnect();
+    this.finishPendingDeliveryForSave();
     if (this.runPhase.hasStarted || this.entities.size > 0) this.persistRun();
     this.disposed = true;
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
@@ -542,7 +556,7 @@ export class GameSession {
       labelContext.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
       labelContext.fillStyle = "#ffffff";
       labelContext.globalAlpha = 1;
-      labelContext.font = "bold 84px 'Microsoft YaHei', '微软雅黑', sans-serif";
+      labelContext.font = "bold 100px 'Microsoft YaHei', '微软雅黑', sans-serif";
       labelContext.textAlign = "center";
       labelContext.textBaseline = "middle";
       labelContext.fillText("订单交付区", labelCanvas.width / 2, labelCanvas.height / 2);
@@ -732,7 +746,7 @@ export class GameSession {
 
   private onVisibilityChange = () => {
     if (document.visibilityState === "hidden" && (this.runPhase.hasStarted || this.entities.size > 0)) {
-      this.persistRun();
+      this.saveProgress();
     }
   };
 
@@ -1088,22 +1102,26 @@ export class GameSession {
       const fulfilled = this.orders[orderIndex];
       const deliveredReward = Math.round(fulfilled.reward * entity.rewardMultiplier);
       this.ordersCompletedThisRun += 1;
-      this.coinsEarnedThisRun += deliveredReward;
       const updatedProfile = recordTutorialEvent({
         ...profile,
-        coins: profile.coins + deliveredReward,
         ordersCompleted: profile.ordersCompleted + 1,
       }, "delivered");
       this.options.onProfile(updatedProfile);
       this.createBurst(x, y, this.sceneDefinition.palette.accent);
       const timeline = deliveryTimeline(this.tick);
       this.beginDeliveryAnimation(entity, timeline);
+      this.pendingCoinReward = {
+        id: fulfilled.id,
+        reward: deliveredReward,
+        startAtTick: timeline.coinFlightStartTick,
+        endAtTick: timeline.coinFlightEndTick,
+      };
       this.pendingToast = entity.rewardMultiplier > 1
-        ? `祝福订单完成 · +${deliveredReward} 金币`
-        : `订单完成 · +${deliveredReward} 金币`;
+        ? "祝福订单完成 · 金币奖励结算中"
+        : "订单完成 · 金币奖励结算中";
       this.recordEvent({ type: "order.completed", tick: this.tick, orderId: fulfilled.id, tier: fulfilled.pal.tier, reward: deliveredReward });
       this.orders.splice(orderIndex, 1);
-      this.orderCompletionUntilTick = timeline.flightEndTick;
+      this.orderCompletionUntilTick = timeline.coinFlightEndTick;
       this.orderRefreshAnimationUntilTick = timeline.refreshEndTick;
       if (this.ordersCompletedThisRun >= this.sceneDefinition.campaign.targetOrders) {
         this.pendingRunCompletionAtTick = this.orderRefreshAnimationUntilTick;
@@ -1152,6 +1170,45 @@ export class GameSession {
       if (this.pendingDeliveryFlight?.id === entityId) this.pendingDeliveryFlight = null;
       this.emitSnapshot();
     }
+    const pendingReward = this.pendingCoinReward;
+    if (pendingReward && !this.coinFlight && this.tick >= pendingReward.startAtTick && this.tick < pendingReward.endAtTick) {
+      this.coinFlight = { id: pendingReward.id, reward: pendingReward.reward };
+      this.emitSnapshot();
+    }
+    if (pendingReward && this.tick >= pendingReward.endAtTick) this.settlePendingCoinReward();
+  }
+
+  private settlePendingCoinReward(emit = true) {
+    const pendingReward = this.pendingCoinReward;
+    if (!pendingReward) return false;
+    const profile = this.options.getProfile();
+    this.coinsEarnedThisRun += pendingReward.reward;
+    this.options.onProfile({ ...profile, coins: profile.coins + pendingReward.reward });
+    this.pendingCoinReward = null;
+    this.coinFlight = null;
+    if (emit) this.emitSnapshot();
+    return true;
+  }
+
+  private finishPendingDeliveryForSave() {
+    if (!this.pendingCoinReward) return;
+    this.settlePendingCoinReward(false);
+    for (const entityId of this.deliveryRemovalTicks.keys()) {
+      const entity = this.entities.get(entityId);
+      if (entity) this.removePal(entity);
+    }
+    this.deliveryRemovalTicks.clear();
+    this.pendingDeliveryFlight = null;
+    this.deliveryFlight = null;
+    this.orderCompletionUntilTick = 0;
+    this.orderRefreshAnimationUntilTick = 0;
+    this.pendingRunCompletionAtTick = 0;
+    if (this.ordersCompletedThisRun >= this.sceneDefinition.campaign.targetOrders) {
+      this.completeRun();
+      return;
+    }
+    this.fillOrderSlots();
+    this.emitSnapshot();
   }
 
   private applyMagnet() {
@@ -1372,6 +1429,7 @@ export class GameSession {
         ? "completing"
         : this.orderRefreshAnimationUntilTick > this.tick ? "refreshing" : "idle",
       deliveryFlight: this.deliveryFlight,
+      coinFlight: this.coinFlight,
       ordersCompletedThisRun: this.ordersCompletedThisRun,
       targetOrders: this.sceneDefinition.campaign.targetOrders,
       completionSummary: {

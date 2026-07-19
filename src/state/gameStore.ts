@@ -24,6 +24,11 @@ export interface DeliveryFlightView {
   startXPercent: number;
 }
 
+export interface CoinFlightView {
+  id: string;
+  reward: number;
+}
+
 export interface DebugMetricsView {
   fps: number;
   tick: number;
@@ -57,6 +62,7 @@ interface GameViewState {
   throwCooldownTotal: number;
   orderTransition: OrderTransitionView;
   deliveryFlight: DeliveryFlightView | null;
+  coinFlight: CoinFlightView | null;
   ordersCompletedThisRun: number;
   targetOrders: number;
   completionSummary: CompletionSummaryView;
@@ -84,6 +90,7 @@ export const useGameStore = create<GameViewState>((set) => ({
   throwCooldownTotal: 1,
   orderTransition: "idle",
   deliveryFlight: null,
+  coinFlight: null,
   ordersCompletedThisRun: 0,
   targetOrders: 15,
   completionSummary: { mergeCounts: {}, ordersCompleted: 0, coinsEarned: 0 },

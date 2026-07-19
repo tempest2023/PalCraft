@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { defaultProfile, migrateProfile } from "./profile";
 
 describe("profile migration", () => {
+  it("starts a new player with no coins", () => {
+    expect(defaultProfile.coins).toBe(0);
+  });
+
   it("preserves old 玉藻狐 discoveries when gumoss becomes the 叶泥泥 ID", () => {
     const legacyProfile = {
       ...structuredClone(defaultProfile),
