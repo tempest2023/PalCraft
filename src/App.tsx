@@ -616,7 +616,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div><UiIcon name="order-complete" /><small>完成订单</small><strong>{profile.ordersCompleted}</strong></div>
             <div><UiIcon name="route-complete" /><small>完成路线</small><strong>{profile.routesCompleted.length}</strong></div>
           </div>
-          <p className="page-intro">升级会永久改变所有地图中的订单、技能和路线收益.</p>
+          <p className="page-intro"></p>
           <div className="upgrade-list">
             {upgrades.map((upgrade) => {
               const level = profile.upgrades[upgrade.id];
