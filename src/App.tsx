@@ -693,7 +693,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               return (
                 <article key={route.id}>
                   <div className="section-heading"><div><span>{route.difficulty.toUpperCase()}</span><h2>{route.displayName}</h2></div><small>{foundCount}/{route.tiers.length}</small></div>
-                  <ol>
+                  <ol
+                    aria-label={`${route.displayName}，已发现 ${foundCount} / ${route.tiers.length}`}
+                    style={{ "--route-tier-count": route.tiers.length } as CSSProperties}
+                  >
                     {route.tiers.map((tier, index) => (
                       <li className={discoveredPalIds.has(tier.palId) ? "is-found" : ""} key={`${route.id}:${tier.palId}`}>
                         <PalPortrait tier={tier} revision={assetRevision} size="small" unknown={!discoveredPalIds.has(tier.palId)} />

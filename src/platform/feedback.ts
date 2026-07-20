@@ -7,23 +7,23 @@ const AUDIO_ROOT = "/assets/audio";
 type CueAudioConfig = { file: string; revision?: string; volume: number; vibration?: number };
 
 const cueConfig: Record<FeedbackCue, CueAudioConfig> = {
-  throw: { file: "throw.ogg", revision: "692ee3a6f182", volume: 0.36, vibration: 12 },
-  open: { file: "open.ogg", revision: "5069e3571a77", volume: 0.3, vibration: 18 },
-  merge: { file: "merge.ogg", revision: "183eebee20eb", volume: 0.34, vibration: 28 },
-  "merge-good": { file: "merge-good.ogg", volume: 0.44, vibration: 34 },
-  "merge-amazing": { file: "merge-amazing.ogg", volume: 0.48, vibration: 45 },
-  "merge-unbelievable": { file: "merge-unbelievable.ogg", volume: 0.5, vibration: 60 },
-  order: { file: "order.ogg", volume: 0.42, vibration: 34 },
-  skill: { file: "skill.ogg", volume: 0.36, vibration: 24 },
-  complete: { file: "complete.ogg", volume: 0.48, vibration: 55 },
-  error: { file: "error.ogg", volume: 0.34, vibration: 20 },
+  throw: { file: "throw.mp3", revision: "3f7c29f04ca4", volume: 0.36, vibration: 12 },
+  open: { file: "open.mp3", revision: "81553a17a3c7", volume: 0.3, vibration: 18 },
+  merge: { file: "merge.mp3", revision: "e224692b3f96", volume: 0.34, vibration: 28 },
+  "merge-good": { file: "merge-good.mp3", volume: 0.44, vibration: 34 },
+  "merge-amazing": { file: "merge-amazing.mp3", volume: 0.48, vibration: 45 },
+  "merge-unbelievable": { file: "merge-unbelievable.mp3", volume: 0.5, vibration: 60 },
+  order: { file: "order.mp3", volume: 0.42, vibration: 34 },
+  skill: { file: "skill.mp3", volume: 0.36, vibration: 24 },
+  complete: { file: "complete.mp3", volume: 0.48, vibration: 55 },
+  error: { file: "error.mp3", volume: 0.34, vibration: 20 },
 };
 
 const musicConfig = {
   // The meadow source averages about 14 dB quieter than the game loop, so it
   // needs a higher track gain before the player's volume multiplier is applied.
-  menu: { file: "menu-meadow.ogg", volume: 0.85 },
-  game: { file: "game-upbeat.ogg", volume: 0.17 },
+  menu: { file: "menu-meadow.mp3", volume: 0.85 },
+  game: { file: "game-upbeat.mp3", volume: 0.17 },
 } as const;
 
 export type BackgroundMusicMode = keyof typeof musicConfig | "off";

@@ -2,6 +2,10 @@
 
 All audio added in this directory is available for commercial use under Creative Commons CC0 / public-domain terms.
 
+Runtime `.mp3` files are generated from the attributed `.ogg` source files with
+`bun run audio:convert-mp3`. The original files are kept for attribution and
+future transcoding.
+
 ## Background music
 
 - `music/menu-meadow.ogg` — “A Small Fire Will Do (Calming Loop)” by Cal McEachern, OpenGameArt, CC0: https://opengameart.org/content/a-small-fire-will-do-calming-loop

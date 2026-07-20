@@ -17,6 +17,7 @@
     "assets:import": "bun scripts/import-assets.ts",
     "assets:fetch-wiki": "bun scripts/fetch-wiki-assets.ts",
     "assets:build-runtime": "python3 scripts/build-texture-atlas.py",
+    "audio:convert-mp3": "python3 scripts/convert-audio-to-mp3.py",
     "models:inspect": "bun scripts/inspect-model-assets.ts",
     "models:stage-fmodel": "bun scripts/stage-fmodel-assets.ts",
     "models:render": "bun scripts/render-model-portraits.ts",
