@@ -1,5 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -129,15 +131,24 @@ function sitesHostingPlugin(): Plugin {
 export default worker;
 `;
 
+  let root = process.cwd();
+
   return {
     name: "palcraft-sites-hosting",
     apply: "build",
-    generateBundle() {
-      this.emitFile({
-        type: "asset",
-        fileName: "server/index.js",
-        source: workerSource,
-      });
+    configResolved(config) {
+      root = config.root;
+    },
+    async buildStart() {
+      await rm(resolve(root, "dist"), { recursive: true, force: true });
+    },
+    async closeBundle() {
+      const serverDirectory = resolve(root, "dist", "server");
+      const metadataDirectory = resolve(root, "dist", ".openai");
+      await mkdir(serverDirectory, { recursive: true });
+      await mkdir(metadataDirectory, { recursive: true });
+      await writeFile(resolve(serverDirectory, "index.js"), workerSource);
+      await cp(resolve(root, ".openai", "hosting.json"), resolve(metadataDirectory, "hosting.json"));
     },
   };
 }
@@ -146,6 +157,7 @@ export default worker;
 export default defineConfig(async () => ({
   plugins: [react(), seoPlugin(resolveSiteUrl()), sitesHostingPlugin()],
   build: {
+    outDir: "dist/static",
     chunkSizeWarningLimit: 550,
     rollupOptions: {
       output: {
