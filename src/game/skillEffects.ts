@@ -8,10 +8,9 @@ export interface RadialSkillEffectSpec {
   initialOpacity: number;
 }
 
-export function shakePulseSpecs(): readonly RadialSkillEffectSpec[] {
+export function updraftPulseSpecs(): readonly RadialSkillEffectSpec[] {
   return [
-    { innerRadius: 27, outerRadius: 36, color: 0xfff0a8, duration: 620, startScale: 0.45, endScale: 20, initialOpacity: 0.92 },
-    { innerRadius: 20, outerRadius: 27, color: 0xffb45e, duration: 700, startScale: 0.8, endScale: 24, initialOpacity: 0.76 },
-    { innerRadius: 34, outerRadius: 43, color: 0xffffff, duration: 780, startScale: 0.3, endScale: 17, initialOpacity: 0.64 },
+    { innerRadius: 27, outerRadius: 36, color: 0xb8fff0, duration: 620, startScale: 0.45, endScale: 15, initialOpacity: 0.86 },
+    { innerRadius: 20, outerRadius: 27, color: 0xf4fff8, duration: 720, startScale: 0.8, endScale: 18, initialOpacity: 0.68 },
   ];
 }

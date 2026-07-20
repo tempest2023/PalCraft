@@ -11,7 +11,7 @@ import { gameContent } from "../content/gameContent";
 import type { LayoutVariant, MergeRoute, PalTier, SceneDefinition, ZoneGeometry } from "../content/schemas";
 import { FIXED_STEP_MS, WORLD_HEIGHT, WORLD_WIDTH } from "../game/constants";
 import { stabilizeDynamicBody } from "../game/physicsStability";
-import { chooseSpawnTier, getNextTier, xorshift32 } from "../game/rules";
+import { chooseSpawnTier, getNextTier, launcherSafetyForce, palPhysicsMass, xorshift32 } from "../game/rules";
 import { RunSaveSchema } from "../persistence/runSave";
 
 interface SoakEntity {
@@ -125,6 +125,7 @@ export function runPhysicsSoak(
       restitution: tier.restitution,
       label: `soak-pal:${nextId}`,
     });
+    Body.setMass(body, palPhysicsMass(tier.tier));
     Body.setVelocity(body, { x: velocityX, y: velocityY });
     const entity = { id: nextId, tier, body };
     nextId += 1;
@@ -165,6 +166,16 @@ export function runPhysicsSoak(
     }
 
     for (const entity of entities.values()) {
+      const safetyForce = launcherSafetyForce(
+        entity.body.position.x,
+        entity.body.position.y,
+        entity.tier.collisionRadius,
+        entity.body.mass,
+        layout.launcher.x,
+        layout.launcher.y,
+        entity.id,
+      );
+      if (safetyForce) Body.applyForce(entity.body, entity.body.position, safetyForce);
       if (!zoneContainsPoint(modifierZone, entity.body.position.x, entity.body.position.y)) continue;
       switch (scene.modifier.type) {
         case "surface-friction":
@@ -267,6 +278,7 @@ export function runPhysicsSoak(
           velocityY: entity.body.velocity.y,
           angle: entity.body.angle,
           angularVelocity: entity.body.angularVelocity,
+          ageTicks: tick + 1,
         })),
         updatedAt: tick + 1,
       };

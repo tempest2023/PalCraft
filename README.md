@@ -150,6 +150,8 @@ bun run tauri ios build --export-method app-store-connect
 
 iOS 产物位于 `src-tauri/gen/apple/build/`。TestFlight 和 App Store 发布前需在 Xcode/Apple Developer 中配置开发团队、证书与 Provisioning Profile。
 
+更新游戏图片、帕鲁立绘或原生 App 图标时，请参考 [iOS 素材同步指南](docs/ios-assets-sync.md)。
+
 详细的环境准备、签名和商店上传流程见 [Tauri v2 CLI](https://v2.tauri.app/reference/cli/)、[Distribute](https://v2.tauri.app/distribute/)、[Google Play](https://v2.tauri.app/distribute/google-play/) 和 [App Store](https://v2.tauri.app/distribute/app-store/)。
 
 ## 验证

@@ -13,13 +13,15 @@ import {
   launcherCooldownTicks,
   orderRewardMultiplier,
   rerollCost,
-  shakeForceRange,
+  updraftCooldownTicks,
+  updraftDurationTicks,
+  updraftForceMultiplier,
   upgradeEffectDescription,
   upgradeCost,
   upgrades,
   skillDefinitions,
 } from "../content/progression";
-import { buildOrderTierPlan, canMergeOnContact, chooseSpawnTier, formatCompactCoins, getNextTier, isDoubleOrderRoll, launchSpeedForDistance, mergeCoinReward, orderReward, orderTierForIndex, spawnWeightsForHighestTier, tierRarityLabel, xorshift32 } from "./rules";
+import { buildOrderTierPlan, canMergeOnContact, chooseSpawnTier, formatCompactCoins, getNextTier, isDoubleOrderRoll, launchSpeedForDistance, launcherSafetyForce, mergeCoinReward, orderReward, orderTierForIndex, palPhysicsMass, spawnWeightsForHighestTier, tierRarityLabel, xorshift32 } from "./rules";
 import { defaultProfile, migrateProfile, recordTutorialEvent, tutorialComplete } from "../persistence/profile";
 import { migrateRunSave, RunSaveSchema } from "../persistence/runSave";
 
@@ -178,6 +180,7 @@ describe("game rules", () => {
       updatedAt: 1,
     });
     expect(parsed.entities[0].tier).toBe(2);
+    expect(parsed.entities[0].ageTicks).toBe(0);
     expect(parsed.orders).toEqual([
       { tier: 2, reward: 21, doubleReward: false },
       { tier: 1, reward: 8, doubleReward: false },
@@ -292,11 +295,28 @@ describe("game rules", () => {
     expect(magnetCooldownTicks(upgraded)).toBe(552);
     expect(launcherCooldownTicks(upgraded)).toBe(38);
     expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(384);
-    expect(shakeForceRange(upgraded)).toEqual({ min: 0.065, max: 0.1 });
+    expect(updraftCooldownTicks(upgraded)).toBe(684);
+    expect(updraftDurationTicks(upgraded)).toBe(132);
+    expect(updraftForceMultiplier(upgraded)).toBe(1.2);
     expect(upgradeEffectDescription("magnet-coil", 5)).toBe("全场覆盖");
-    expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("中幅度震荡");
+    expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("气流 2.2 秒");
     expect(upgradeCost(upgrades[0], 0)).toBe(320);
-    expect(skillDefinitions.map((skill) => skill.id)).toEqual(["magnet", "shake", "reroll"]);
+    expect(skillDefinitions.map((skill) => skill.id)).toEqual(["magnet", "updraft", "reroll"]);
+  });
+
+  it("keeps gameplay mass independent from the much larger late-tier colliders", () => {
+    expect(Array.from({ length: 7 }, (_, index) => palPhysicsMass(index + 1))).toEqual([4.5, 7, 10, 15, 21, 29, 38]);
+    expect(palPhysicsMass(7)).toBeLessThan(palPhysicsMass(1) * 9);
+    expect(palPhysicsMass(9)).toBe(56);
+  });
+
+  it("pushes every tier up and away from the launcher with mass-independent acceleration", () => {
+    const light = launcherSafetyForce(360, 1036, 28, 4.5, 360, 1036, 2);
+    const heavy = launcherSafetyForce(360, 1036, 162, 38, 360, 1036, 2);
+    expect(light?.y).toBeLessThan(0);
+    expect(heavy?.y).toBeLessThan(0);
+    expect(Math.hypot(heavy!.x, heavy!.y) / 38).toBeCloseTo(Math.hypot(light!.x, light!.y) / 4.5);
+    expect(launcherSafetyForce(360, 700, 28, 4.5, 360, 1036)).toBeNull();
   });
 
   it("progresses orders through the fixed T3-T7 schedule", () => {

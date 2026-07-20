@@ -1,5 +1,48 @@
 import type { PalTier } from "../content/schemas";
 
+const PAL_PHYSICS_MASS_BY_TIER = [4.5, 7, 10, 15, 21, 29, 38] as const;
+const LAUNCHER_SAFETY_RADIUS = 88;
+const LAUNCHER_SAFETY_BASE_FORCE = 0.00018;
+const LAUNCHER_SAFETY_PENETRATION_FORCE = 0.0012;
+
+/**
+ * Gameplay mass is intentionally independent from rendered/collision size.
+ * This keeps large late-tier Pals visually imposing without making them
+ * effectively immovable by the launcher or board skills.
+ */
+export function palPhysicsMass(tier: number) {
+  const normalizedTier = Math.max(1, Math.floor(tier));
+  return PAL_PHYSICS_MASS_BY_TIER[normalizedTier - 1]
+    ?? PAL_PHYSICS_MASS_BY_TIER[PAL_PHYSICS_MASS_BY_TIER.length - 1] + (normalizedTier - PAL_PHYSICS_MASS_BY_TIER.length) * 9;
+}
+
+export function launcherSafetyForce(
+  positionX: number,
+  positionY: number,
+  collisionRadius: number,
+  mass: number,
+  launcherX: number,
+  launcherY: number,
+  tieBreaker = 0,
+) {
+  const deltaX = positionX - launcherX;
+  const deltaY = positionY - launcherY;
+  const clearance = LAUNCHER_SAFETY_RADIUS + collisionRadius;
+  const distanceSquared = deltaX * deltaX + deltaY * deltaY;
+  if (distanceSquared >= clearance * clearance) return null;
+  const distance = Math.max(1, Math.sqrt(distanceSquared));
+  const penetration = 1 - distance / clearance;
+  const lateralFallback = tieBreaker % 2 === 0 ? 0.28 : -0.28;
+  const directionX = Math.abs(deltaX) < 2 ? lateralFallback : deltaX / distance;
+  const directionY = Math.min(-0.48, deltaY / distance);
+  const directionLength = Math.hypot(directionX, directionY);
+  const force = (LAUNCHER_SAFETY_BASE_FORCE + penetration * LAUNCHER_SAFETY_PENETRATION_FORCE) * mass;
+  return {
+    x: directionX / directionLength * force,
+    y: directionY / directionLength * force,
+  };
+}
+
 export function getNextTier(tiers: readonly PalTier[], currentTier: number) {
   return tiers.find((tier) => tier.tier === currentTier + 1);
 }

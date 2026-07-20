@@ -7,7 +7,7 @@ import {
   magnetCooldownTicks,
   rerollCost,
   sceneUnlockProgress,
-  shakeCooldownTicks,
+  updraftCooldownTicks,
   upgradeCost,
   upgradeEffectDescription,
   upgrades,
@@ -95,7 +95,51 @@ function tierRarityClass(tier: number) {
 
 type AppScreen = "home" | "map" | "research" | "archive" | "routes" | "guide" | "settings" | "dev" | "game";
 
+const DESKTOP_LAYOUT_WIDTH = 480;
+const DESKTOP_LAYOUT_HEIGHT = 844;
+const DESKTOP_SCALE_BREAKPOINT = 960;
+const MAX_DESKTOP_SCALE = 2;
+
+function useResponsiveViewport() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let animationFrame = 0;
+
+    const syncViewport = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(() => {
+        const viewport = window.visualViewport;
+        const viewportWidth = viewport?.width ?? window.innerWidth;
+        const viewportHeight = viewport?.height ?? window.innerHeight;
+        if (viewportWidth <= 0 || viewportHeight <= 0) return;
+
+        const desktopScale = viewportWidth >= DESKTOP_SCALE_BREAKPOINT
+          ? Math.min(MAX_DESKTOP_SCALE, viewportWidth / DESKTOP_LAYOUT_WIDTH, viewportHeight / DESKTOP_LAYOUT_HEIGHT)
+          : 1;
+
+        root.style.setProperty("--app-viewport-height", `${viewportHeight}px`);
+        root.style.setProperty("--app-desktop-scale", desktopScale.toFixed(4));
+        root.style.setProperty("--app-desktop-layout-height", `${viewportHeight / desktopScale}px`);
+      });
+    };
+
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+    window.visualViewport?.addEventListener("resize", syncViewport);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("resize", syncViewport);
+      window.visualViewport?.removeEventListener("resize", syncViewport);
+      root.style.removeProperty("--app-viewport-height");
+      root.style.removeProperty("--app-desktop-scale");
+      root.style.removeProperty("--app-desktop-layout-height");
+    };
+  }, []);
+}
+
 function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
+  useResponsiveViewport();
   const assetRevision = runtimeContent.contentHash;
   const routes = runtimeContent.routes;
   const scenes = runtimeContent.scenes;
@@ -125,7 +169,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const highestTier = useGameStore((state) => state.highestTier);
   const combo = useGameStore((state) => state.combo);
   const magnetCooldown = useGameStore((state) => state.magnetCooldown);
-  const shakeCooldown = useGameStore((state) => state.shakeCooldown);
+  const updraftCooldown = useGameStore((state) => state.updraftCooldown);
+  const orderRescueAvailable = useGameStore((state) => state.orderRescueAvailable);
   const throwCooldown = useGameStore((state) => state.throwCooldown);
   const throwCooldownTotal = useGameStore((state) => state.throwCooldownTotal);
   const orderTransition = useGameStore((state) => state.orderTransition);
@@ -323,7 +368,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   );
   const continuesCurrentRun = Boolean(activeRun && activeRun.sceneId === currentScene.id && activeRun.routeId === currentRoute.id);
   const magnetCooldownTotal = Math.max(1, Math.ceil(magnetCooldownTicks(profile) / 60));
-  const shakeCooldownTotal = Math.max(1, Math.ceil(shakeCooldownTicks(profile) / 60));
+  const updraftCooldownTotal = Math.max(1, Math.ceil(updraftCooldownTicks(profile) / 60));
   const launcherCooldownHeight = `${Math.max(0, Math.min(1, throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0)) * 100}%`;
   const tutorialHint = !profile.tutorial.thrown
     ? "按住场地拖动瞄准，松手投掷"
@@ -635,26 +680,36 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             <header className="game-top-hud">
               <div className="game-coin" title={`${profile.coins} 金币`}><UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong></div>
-              <div className={`game-order game-order--${orderTransition}${orders[0]?.doubleReward ? " game-order--double" : ""}`} key={orders[0]?.id ?? orderTransition}>
+              <button
+                type="button"
+                className={`game-order game-order--${orderTransition}${orders[0]?.doubleReward ? " game-order--double" : ""}${orderRescueAvailable ? " game-order--rescue" : ""}`}
+                key={orders[0]?.id ?? orderTransition}
+                disabled={phase !== "playing" || !orderRescueAvailable}
+                onClick={() => sessionRef.current?.deliverOrder()}
+                aria-label={orderRescueAvailable && orders[0] ? `直接交付场上的${orders[0].pal.displayName}` : "当前订单"}
+              >
                 {orders[0]?.doubleReward && <em className="double-order-tag">×2 双倍</em>}
                 <div className="order-main">
                   <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} revision={assetRevision} size="small" /> : <i />}</span>
                   <span className="order-copy">
-                    <small>{orders[0] ? `${tierRarityLabel(orders[0].pal.tier)}订单` : "当前订单"}</small>
+                    <small>{orders[0] ? orderRescueAvailable ? "目标已就绪 · 点击直接交付" : `${tierRarityLabel(orders[0].pal.tier)}订单` : "当前订单"}</small>
                     <strong className={orders[0] ? tierRarityClass(orders[0].pal.tier) : undefined}>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
                   </span>
                   {orders[0] && <b className="order-reward"><UiIcon name="coin" />+{orders[0].reward}</b>}
                 </div>
                 <div className="order-progress-copy"><span>订单进度</span><strong>{ordersCompletedThisRun} / {targetOrders}</strong></div>
                 <i className="order-progress" aria-label={`订单进度 ${ordersCompletedThisRun} / ${targetOrders}`}><em style={{ transform: `scaleX(${targetOrders > 0 ? ordersCompletedThisRun / targetOrders : 0})` }} /></i>
-              </div>
+              </button>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
             </header>
             {deliveryFlight && (
               <span
                 className="delivery-flight"
                 key={deliveryFlight.id}
-                style={{ "--delivery-start-x": `${deliveryFlight.startXPercent}%` } as CSSProperties}
+                style={{
+                  "--delivery-start-x": `${deliveryFlight.startXPercent}%`,
+                  "--delivery-start-y": `calc(var(--game-top-reserve) + ${deliveryFlight.startYPixels}px)`,
+                } as CSSProperties}
                 aria-hidden="true"
               >
                 <img src={versionedAssetUrl(`/assets/pals/${deliveryFlight.pal.palId}/portrait.png`, assetRevision)} alt="" />
@@ -726,13 +781,14 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               </div>
 
               <button
-                className="skill-button"
-                onClick={() => sessionRef.current?.useShake()}
-                disabled={phase !== "playing" || shakeCooldown > 0}
-                aria-label={shakeCooldown > 0 ? `场地震荡冷却剩余 ${shakeCooldown} 秒` : "使用场地震荡"}
+                className="skill-button skill-button--updraft"
+                onClick={() => sessionRef.current?.useUpdraft()}
+                disabled={phase !== "playing" || updraftCooldown > 0}
+                aria-label={updraftCooldown > 0 ? `升空气流冷却剩余 ${updraftCooldown} 秒` : "使用升空气流"}
               >
                 <span className="skill-icon"><UiIcon name="skill-shockwave" /></span>
-                <i className="cooldown-shade" style={{ transform: `scaleY(${shakeCooldown / shakeCooldownTotal})` }} />
+                <strong className="updraft-glyph" aria-hidden="true">↑</strong>
+                <i className="cooldown-shade" style={{ transform: `scaleY(${updraftCooldown / updraftCooldownTotal})` }} />
               </button>
             </div>
 

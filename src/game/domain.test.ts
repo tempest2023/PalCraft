@@ -6,6 +6,8 @@ describe("game domain boundary", () => {
   it("rejects malformed UI commands before they reach physics", () => {
     expect(GameCommandSchema.safeParse({ type: "throw", velocityX: Number.NaN, velocityY: -20 }).success).toBe(false);
     expect(GameCommandSchema.parse({ type: "use-magnet" }).type).toBe("use-magnet");
+    expect(GameCommandSchema.parse({ type: "use-updraft" }).type).toBe("use-updraft");
+    expect(GameCommandSchema.parse({ type: "deliver-order" }).type).toBe("deliver-order");
   });
 
   it("validates and bounds the event journal", () => {

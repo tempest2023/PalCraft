@@ -23,6 +23,7 @@ export interface DeliveryFlightView {
   id: string;
   pal: PalTier;
   startXPercent: number;
+  startYPixels: number;
 }
 
 export interface CoinFlightView {
@@ -71,7 +72,8 @@ interface GameViewState {
   combo: number;
   overload: number;
   magnetCooldown: number;
-  shakeCooldown: number;
+  updraftCooldown: number;
+  orderRescueAvailable: boolean;
   throwCooldown: number;
   throwCooldownTotal: number;
   orderTransition: OrderTransitionView;
@@ -129,7 +131,8 @@ export const useGameStore = create<GameViewState>((set) => ({
   combo: 0,
   overload: 0,
   magnetCooldown: 0,
-  shakeCooldown: 0,
+  updraftCooldown: 0,
+  orderRescueAvailable: false,
   throwCooldown: 0,
   throwCooldownTotal: 1,
   orderTransition: "idle",

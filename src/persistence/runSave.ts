@@ -10,6 +10,7 @@ const SavedPalSchema = z.object({
   angle: z.number().finite(),
   angularVelocity: z.number().finite(),
   rewardMultiplier: z.number().min(1).max(3).default(1),
+  ageTicks: z.number().int().nonnegative().default(0),
 });
 
 const SavedOrderSchema = z.object({
