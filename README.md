@@ -77,6 +77,8 @@ SITE_URL=https://your-domain.example bun run build
 
 Vercel 会自动回退到 `VERCEL_PROJECT_PRODUCTION_URL`。绑定自定义域名后，请在 Vercel 的 Production 环境变量中设置 `SITE_URL=https://你的正式域名`，避免把 `*.vercel.app` 地址声明为规范网址。
 
+构建会同时生成中文 `/`、日文 `/ja/` 和英文 `/en/` 三个可索引入口；每个入口使用对应 i18n SEO 文案，并通过 canonical、`hreflang` 和 sitemap 互相关联。
+
 ### Tauri 桌面端
 
 ```bash

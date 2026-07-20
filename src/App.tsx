@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
 import { versionedAssetUrl } from "./content/assetCatalog";
 import type { RuntimeContent } from "./content/runtimeContent";
@@ -22,7 +23,10 @@ import {
   languageOptions,
   localizeRuntimeContent,
   localizeUpgrade,
+  seoContentByLanguage,
+  seoPathForLanguage,
   translate,
+  type Language,
 } from "./i18n";
 import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
 import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
@@ -69,6 +73,10 @@ function initialSelection(profile: ReturnType<typeof useGameStore.getState>["pro
 
 function modifierLabel(scene: SceneDefinition) {
   return scene.modifier.label;
+}
+
+function setMetaContent(selector: string, content: string) {
+  document.head.querySelector<HTMLMetaElement>(selector)?.setAttribute("content", content);
 }
 
 function PalPortrait({ tier, revision, size = "medium", unknown = false, unknownLabel = "未知帕鲁" }: { tier: PalTier; revision: string; size?: "small" | "medium" | "large"; unknown?: boolean; unknownLabel?: string }) {
@@ -328,7 +336,40 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   }, []);
 
   useEffect(() => {
+    const seo = seoContentByLanguage[language];
     document.documentElement.lang = language;
+    document.title = seo.title;
+    setMetaContent('meta[name="description"]', seo.description);
+    setMetaContent('meta[property="og:locale"]', seo.ogLocale);
+    setMetaContent('meta[property="og:title"]', seo.socialTitle);
+    setMetaContent('meta[property="og:description"]', seo.socialDescription);
+    setMetaContent('meta[property="og:image:alt"]', seo.imageAlt);
+    setMetaContent('meta[name="twitter:title"]', seo.socialTitle);
+    setMetaContent('meta[name="twitter:description"]', seo.socialDescription);
+
+    const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const pageUrl = new URL(seo.path, window.location.origin).href;
+    if (canonical) {
+      canonical.href = pageUrl;
+      setMetaContent('meta[property="og:url"]', pageUrl);
+    }
+    const structuredData = document.head.querySelector<HTMLScriptElement>('script[data-seo="structured-data"]');
+    if (structuredData?.textContent) {
+      try {
+        const schema = JSON.parse(structuredData.textContent) as Record<string, unknown>;
+        structuredData.textContent = JSON.stringify({
+          ...schema,
+          name: seo.heading,
+          description: seo.description,
+          url: pageUrl,
+          keywords: seo.keywords.join(", "),
+          genre: seo.genres,
+          inLanguage: language,
+        });
+      } catch {
+        // Static metadata remains valid if an extension rewrites the JSON-LD block.
+      }
+    }
   }, [language]);
 
   useEffect(() => {
@@ -426,6 +467,14 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
   const updateSetting = <K extends keyof PlayerSettings,>(setting: K, value: PlayerSettings[K]) => {
     applyProfile({ ...profile, settings: { ...profile.settings, [setting]: value } });
+  };
+
+  const updateLanguage = (nextLanguage: Language) => {
+    updateSetting("language", nextLanguage);
+    if (isTauri()) return;
+    const nextUrl = new URL(window.location.href);
+    nextUrl.pathname = seoPathForLanguage(nextLanguage);
+    window.history.replaceState(window.history.state, "", nextUrl);
   };
 
   const enableMusic = async () => {
@@ -834,7 +883,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                     aria-checked={language === option.id}
                     className={language === option.id ? "is-selected" : ""}
                     key={option.id}
-                    onClick={() => updateSetting("language", option.id)}
+                    onClick={() => updateLanguage(option.id)}
                   ><b>{option.shortLabel}</b><small>{option.nativeLabel}</small></button>
                 ))}
               </div>

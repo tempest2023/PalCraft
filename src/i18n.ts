@@ -1,8 +1,15 @@
 import type { RuntimeContent } from "./content/runtimeContent";
 import type { UpgradeDefinition } from "./content/progression";
+import type { Language } from "./seoLocalization";
 
-export const supportedLanguages = ["zh-CN", "ja-JP", "en-US"] as const;
-export type Language = (typeof supportedLanguages)[number];
+export {
+  languageFromSeoPath,
+  seoContentByLanguage,
+  seoPathForLanguage,
+  supportedLanguages,
+  type Language,
+  type LocalizedSeoContent,
+} from "./seoLocalization";
 
 export const languageOptions: readonly { id: Language; shortLabel: string; nativeLabel: string }[] = [
   { id: "zh-CN", shortLabel: "中", nativeLabel: "简体中文" },

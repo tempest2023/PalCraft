@@ -1,0 +1,47 @@
+{
+  "zh-CN": {
+    "path": "/",
+    "ogLocale": "zh_CN",
+    "title": "合成空涡龙｜免费在线帕鲁合成游戏 - PalCraft",
+    "socialTitle": "合成空涡龙｜免费在线帕鲁合成游戏",
+    "description": "免费在线游玩《合成空涡龙》：投掷帕鲁、碰撞合成、完成远征订单，解锁草原、海岛、雪山、火山等十种生态与多条合成路线。支持手机、平板和电脑浏览器。",
+    "socialDescription": "投掷、碰撞并合成帕鲁，完成远征订单，探索十片生态地图，最终培育出传说中的空涡龙。",
+    "imageAlt": "合成空涡龙游戏中的森猛犸与风起之岛",
+    "heading": "合成空涡龙",
+    "intro": "一款免费的在线投掷合成游戏。与捣蛋猫踏上远征，合成不同阶级的帕鲁，完成订单并探索草原、竹林、海岛、火山、沙漠、雪山、樱花岛与世界树。",
+    "loading": "正在载入帕洛斯群岛……",
+    "javascriptRequired": "请启用 JavaScript 后开始游戏。",
+    "keywords": ["合成空涡龙", "PalCraft", "帕鲁合成游戏", "免费在线游戏", "投掷合成", "休闲益智游戏", "帕鲁图鉴", "合成路线"],
+    "genres": ["合成游戏", "休闲游戏", "益智游戏", "物理游戏"]
+  },
+  "ja-JP": {
+    "path": "/ja/",
+    "ogLocale": "ja_JP",
+    "title": "ジェッドランを合成｜無料オンライン・パル合成ゲーム - PalCraft",
+    "socialTitle": "ジェッドランを合成｜無料オンライン・パル合成ゲーム",
+    "description": "無料で遊べる『ジェッドランを合成』。同じパルを投げて衝突・合成し、遠征依頼を達成しながら草原、島、雪山、火山など10の生態系と合成ルートを探索しよう。スマホ、タブレット、PC対応。",
+    "socialDescription": "同じパルを投げて衝突・合成。遠征依頼を達成し、10の生態系を巡って伝説のジェッドランを育てよう。",
+    "imageAlt": "ジェッドランを合成の風立ちの島とマンモレスト",
+    "heading": "ジェッドランを合成",
+    "intro": "無料で遊べる投げて合成するオンラインゲーム。ツッパニャンと遠征に出発し、同じランクのパルを合成して依頼を達成。草原、竹林、島、火山、砂漠、雪山、桜島、世界樹を探索しよう。",
+    "loading": "パルパゴス諸島を読み込み中……",
+    "javascriptRequired": "ゲームを始めるには JavaScript を有効にしてください。",
+    "keywords": ["ジェッドランを合成", "PalCraft", "パル合成ゲーム", "無料オンラインゲーム", "投げて合成", "カジュアルゲーム", "パル図鑑", "合成ルート"],
+    "genres": ["合成ゲーム", "カジュアルゲーム", "パズルゲーム", "物理ゲーム"]
+  },
+  "en-US": {
+    "path": "/en/",
+    "ogLocale": "en_US",
+    "title": "Merge to Jetragon | Free Online Pal Merge Game - PalCraft",
+    "socialTitle": "Merge to Jetragon | Free Online Pal Merge Game",
+    "description": "Play Merge to Jetragon free online. Launch matching Pals, collide and merge them, complete expedition orders, and explore ten biomes and multiple merge routes on mobile, tablet, or desktop.",
+    "socialDescription": "Launch, collide, and merge matching Pals. Complete expedition orders, explore ten biomes, and raise the legendary Jetragon.",
+    "imageAlt": "Mammorest on Windswept Island in the Merge to Jetragon game",
+    "heading": "Merge to Jetragon",
+    "intro": "A free online launch-and-merge game. Set out with Cattiva, combine matching Pal tiers, complete expedition orders, and explore grasslands, bamboo forests, islands, volcanoes, deserts, snowy mountains, Sakura Island, and the World Tree.",
+    "loading": "Loading the Palpagos Islands…",
+    "javascriptRequired": "Enable JavaScript to start the game.",
+    "keywords": ["Merge to Jetragon", "PalCraft", "Pal merge game", "free online game", "physics merge game", "casual puzzle game", "Paldeck", "merge routes"],
+    "genres": ["Merge game", "Casual game", "Puzzle game", "Physics game"]
+  }
+}
