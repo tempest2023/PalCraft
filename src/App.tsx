@@ -517,7 +517,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div className="hero-copy">
               <h1 id="game-title">合成<br /><em>空涡龙</em></h1>
               <span>PALWORLD CREATIVE WORKSHOP</span>
-              <p>与捣蛋猫并肩远征，探索十片帕鲁生态。</p>
+              <p>与捣蛋猫并肩远征，探索十片帕鲁生态.</p>
             </div>
             <img className="hero-pal" src={`/assets/pals/${heroPal.palId}/portrait.png`} alt={heroPal.displayName} />
             <div className="hero-island" />
@@ -548,8 +548,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" />
                 <span>捣蛋猫的远征提议</span>
                 <h2 id="audio-consent-title">带上岛屿的旋律出发吧</h2>
-                <p>开启音乐与音效，让每次投掷、合成和远征更有气氛。你可以随时使用右上角的音量按钮调整大小或关闭声音。</p>
-                {audioUnlockFailed && <small className="audio-consent-error">音乐还没响起来，再点一次试试吧。</small>}
+                <p>开启音乐与音效，让每次投掷、合成和远征更有气氛.你可以随时使用右上角的音量按钮调整大小或关闭声音.</p>
+                {audioUnlockFailed && <small className="audio-consent-error">音乐还没响起来，再点一次试试吧.</small>}
                 <button className="primary-action" onClick={() => void enableMusic()}>开启冒险音乐</button>
                 <button className="audio-quiet-action" onClick={keepMusicOff}>安静出发</button>
               </div>
@@ -616,7 +616,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div><UiIcon name="order-complete" /><small>完成订单</small><strong>{profile.ordersCompleted}</strong></div>
             <div><UiIcon name="route-complete" /><small>完成路线</small><strong>{profile.routesCompleted.length}</strong></div>
           </div>
-          <p className="page-intro">升级会永久改变所有地图中的订单、技能和路线收益。</p>
+          <p className="page-intro">升级会永久改变所有地图中的订单、技能和路线收益.</p>
           <div className="upgrade-list">
             {upgrades.map((upgrade) => {
               const level = profile.upgrades[upgrade.id];
@@ -658,7 +658,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           </header>
           <div className="archive-progress" aria-label={`已收录 ${profile.discoveredPalIds.length} / ${palCatalog.length}`}>
             <span><i style={{ transform: `scaleX(${profile.discoveredPalIds.length / palCatalog.length})` }} /></span>
-            <small>在合成场发现帕鲁，点亮完整生态图鉴。</small>
+            <small>在合成场发现帕鲁，点亮完整生态图鉴.</small>
           </div>
           <ol className="archive-grid">
             {palCatalog.map((pal) => {
@@ -686,7 +686,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div><h1>合成路径</h1><span>MERGE ARCHIVE</span></div>
             <div className="page-counter">{routes.filter((route) => route.tiers.some((tier) => discoveredPalIds.has(tier.palId))).length}<small> / {routes.length}</small></div>
           </header>
-          <p className="page-intro">每条路线只显示你已经发现的帕鲁，继续合成可逐步点亮完整路径。</p>
+          <p className="page-intro">每条路线只显示你已经发现的帕鲁，继续合成可逐步点亮完整路径.</p>
           <div className="route-archive-list">
             {routes.map((route) => {
               const foundCount = route.tiers.filter((tier) => discoveredPalIds.has(tier.palId)).length;
@@ -719,13 +719,13 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div><h1>玩法说明</h1><span>HOW TO PLAY</span></div>
             <div className="page-counter">?</div>
           </header>
-          <div className="guide-hero"><PalPortrait tier={currentRoute.tiers[0]} revision={assetRevision} size="large" /><div><span>一分钟上手</span><h2>投掷相同帕鲁<br />合成更高阶伙伴</h2></div></div>
+          <div className="guide-hero"><PalPortrait tier={currentRoute.tiers[0]} revision={assetRevision} size="large" /><div><h4>投掷相同帕鲁<br />合成更高阶伙伴</h4></div></div>
           <div className="guide-steps">
-            <article><b>01</b><div><h3>瞄准投掷</h3><p>按住棋盘拖动方向，松手后帕鲁球会从发射台进入场地。</p></div></article>
-            <article><b>02</b><div><h3>碰撞合成</h3><p>两只同路线、同等级帕鲁稳定接触后，会合成下一阶帕鲁。</p></div></article>
-            <article><b>03</b><div><h3>完成订单</h3><p>把目标帕鲁送入顶部终端；完成本局所有订单即可通关。</p></div></article>
-            <article><b>04</b><div><h3>善用技能</h3><p>发射台两侧技能可整理场地；阴影完全消退时即可再次使用。</p></div></article>
-            <article><b>05</b><div><h3>获得金币并升级</h3><p>完成订单以及合成传说、神话品质的帕鲁会获得金币。前往功能台升级技能、收益与发射冷却。</p></div></article>
+            <article><b>01</b><div><h3>瞄准投掷</h3><p>发射帕鲁球会召唤对应帕鲁进入场地.</p></div></article>
+            <article><b>02</b><div><h3>碰撞合成</h3><p>同等级帕鲁碰撞接触后，会合成下一阶帕鲁.</p></div></article>
+            <article><b>03</b><div><h3>完成订单</h3><p>把目标帕鲁送入顶部终端, 完成本局所有订单即可通关.</p></div></article>
+            <article><b>04</b><div><h3>训练师技能</h3><p>使用强力的训练师技能帮助合成高级帕鲁, 冷却结束后即可再次使用.</p></div></article>
+            <article><b>05</b><div><h3>升级技能</h3><p>完成订单以及合成传说、神话品质的帕鲁会获得金币. 前往功能台升级技能与发射台.</p></div></article>
           </div>
         </section>
       )}
@@ -737,7 +737,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div><h1>设置</h1><span>PREFERENCES</span></div>
             <div className="page-counter page-counter--icon"><UiIcon name="settings" /></div>
           </header>
-          <p className="page-intro">反馈与辅助设置会立即生效，并保存在本机。</p>
+          <p className="page-intro">反馈与辅助设置会立即生效，并保存在本机.</p>
           <div className="settings-content">
             {([
               ["soundEnabled", "音乐与音效", "背景音乐、投掷、合成、订单与完成提示音"],
@@ -771,7 +771,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div><h1>DEV 工具</h1><span>DEVELOPMENT</span></div>
             <div className="page-counter">DEV</div>
           </header>
-          <p className="page-intro">这些操作只在 Vite DEV 环境中显示，并会立即写入本机玩家数据。</p>
+          <p className="page-intro">这些操作只在 Vite DEV 环境中显示，并会立即写入本机玩家数据.</p>
           <div className="dev-actions">
             <button onClick={resetPlayerData}>一键清空玩家数据</button>
             <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
@@ -953,7 +953,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             {phase === "paused" && (
               <div className="game-overlay pause-overlay">
-                <div><span className="eyebrow">远征暂停</span><h2>{confirmRestart ? "返回地图重新挑战？" : currentScene.displayName}</h2><p>{confirmRestart ? "当前棋盘会被清空，并返回地图重新选择关卡；本局已经获得的金币会保留。" : "当前棋盘已经保存。返回其他界面时，会保留游戏进度。"}</p>
+                <div><span className="eyebrow">远征暂停</span><h2>{confirmRestart ? "返回地图重新挑战？" : currentScene.displayName}</h2><p>{confirmRestart ? "当前棋盘会被清空，并返回地图重新选择关卡；本局已经获得的金币会保留." : "当前棋盘已经保存.返回其他界面时，会保留游戏进度."}</p>
                   {confirmRestart ? <>
                     <button className="primary-action" onClick={restartFromMap}>返回地图重开</button>
                     <button className="secondary-action" onClick={() => setConfirmRestart(false)}>取消</button>
