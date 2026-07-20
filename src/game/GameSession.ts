@@ -28,6 +28,7 @@ import { compileRouteIndex, type CompiledRouteIndex } from "../content/routeInde
 import type { LayoutVariant, MergeRoute, PalTier, SceneDefinition, SensorZone, StaticBody, ZoneGeometry } from "../content/schemas";
 import { indexTextureAtlasEntries, selectTextureAtlasVariant } from "../content/textureAtlas";
 import { recordTutorialEvent, type Profile } from "../persistence/profile";
+import { translate, type Language } from "../i18n";
 import { hasPersistableOrders, type RunSave } from "../persistence/runSave";
 import {
   FIXED_STEP_MS,
@@ -178,6 +179,7 @@ interface GameSessionOptions {
   eventSink: GameEventSink;
   contentVersion: string;
   seed: number;
+  language: Language;
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -218,6 +220,10 @@ export class GameSession {
   private readonly dangerZone: SensorZone;
   private readonly modifierZone: SensorZone;
   private readonly restorableRun: RunSave | null;
+
+  private tx(source: string, variables?: Readonly<Record<string, string | number>>) {
+    return translate(this.options.language, source, variables);
+  }
   private readonly sensorTracker = new SceneSensorTracker();
   private readonly eventJournal = new GameEventJournal();
   private readonly renderRecovery = new RenderRecoveryState();
@@ -271,7 +277,7 @@ export class GameSession {
   private mergeCoinFlightUntilTick = 0;
   private mergeSticker: GameSnapshot["mergeSticker"] = null;
   private mergeStickerUntilTick = 0;
-  private pendingToast = "拖动场地，瞄准后松手投掷";
+  private pendingToast = "";
   private smoothedFps = 60;
   private physicsMs = 0;
   private drawCalls = 0;
@@ -287,6 +293,7 @@ export class GameSession {
   ) {
     this.host = host;
     this.options = options;
+    this.pendingToast = this.tx("拖动场地，瞄准后松手投掷");
     this.clockSeed = options.seed >>> 0 || 0x6d2b79f5;
     this.rng = xorshift32(this.clockSeed);
     this.sceneDefinition = sceneDefinition;
@@ -330,7 +337,7 @@ export class GameSession {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     this.renderer.setClearColor(sceneDefinition.palette.sky, 1);
     this.renderer.domElement.className = "game-canvas";
-    this.renderer.domElement.setAttribute("aria-label", `${sceneDefinition.displayName}合成场`);
+    this.renderer.domElement.setAttribute("aria-label", this.tx("{scene}合成场", { scene: sceneDefinition.displayName }));
     this.host.appendChild(this.renderer.domElement);
 
     this.buildScene();
@@ -345,7 +352,7 @@ export class GameSession {
       this.chooseNextPal();
       this.generateOrders();
     } else {
-      this.pendingToast = "已恢复上次远征记录";
+      this.pendingToast = this.tx("已恢复上次远征记录");
     }
     this.runPhase.markReady();
     this.emitSnapshot();
@@ -354,7 +361,7 @@ export class GameSession {
 
   start() {
     if (!this.runPhase.start()) return;
-    this.pendingToast = "朝上方投掷，让同级帕鲁相撞";
+    this.pendingToast = this.tx("朝上方投掷，让同级帕鲁相撞");
     this.recordEvent({ type: "session.started", tick: this.tick, layoutId: this.layout.id, routeId: this.route.id });
     this.emitSnapshot();
   }
@@ -428,7 +435,7 @@ export class GameSession {
     this.runPhase.restart();
     this.chooseNextPal();
     this.generateOrders();
-    this.pendingToast = "新一轮远征开始";
+    this.pendingToast = this.tx("新一轮远征开始");
     this.recordEvent({ type: "session.started", tick: this.tick, layoutId: this.layout.id, routeId: this.route.id });
     this.emitSnapshot();
   }
@@ -457,7 +464,7 @@ export class GameSession {
     const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
     if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
     this.createMagnetPulse();
-    this.pendingToast = "同类磁吸已启动";
+    this.pendingToast = this.tx("同类磁吸已启动");
     this.recordEvent({ type: "skill.used", tick: this.tick, skill: "magnet" });
     this.emitSnapshot();
   }
@@ -471,7 +478,7 @@ export class GameSession {
     this.updraftCooldownTicks = updraftCooldownTicks(profile);
     const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
     if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
-    this.pendingToast = "升空气流启动，帕鲁正在上浮";
+    this.pendingToast = this.tx("升空气流启动，帕鲁正在上浮");
     this.recordEvent({ type: "skill.used", tick: this.tick, skill: "updraft" });
     this.emitSnapshot();
   }
@@ -488,14 +495,14 @@ export class GameSession {
     const profile = this.options.getProfile();
     const cost = rerollCost(profile);
     if (profile.coins < cost) {
-      this.pendingToast = `金币不足，需要 ${cost} 枚`;
+      this.pendingToast = this.tx("金币不足，需要 {cost} 枚", { cost });
       this.options.feedback.emit("error", profile.settings);
       this.emitSnapshot();
       return;
     }
     this.options.onProfile({ ...profile, coins: profile.coins - cost });
     this.chooseNextPal();
-    this.pendingToast = `下一只改为 ${this.nextPal.displayName}`;
+    this.pendingToast = this.tx("下一只改为 {pal}", { pal: this.nextPal.displayName });
     this.recordEvent({ type: "next.rerolled", tick: this.tick, palId: this.nextPal.palId, tier: this.nextPal.tier, cost });
     this.emitSnapshot();
   }
@@ -654,7 +661,7 @@ export class GameSession {
       labelContext.font = "bold 100px 'Microsoft YaHei', '微软雅黑', sans-serif";
       labelContext.textAlign = "center";
       labelContext.textBaseline = "middle";
-      labelContext.fillText("订单交付区", labelCanvas.width / 2, labelCanvas.height / 2);
+      labelContext.fillText(this.tx("订单交付区"), labelCanvas.width / 2, labelCanvas.height / 2);
       const labelTexture = new THREE.CanvasTexture(labelCanvas);
       labelTexture.colorSpace = THREE.SRGBColorSpace;
       this.externalTextures.set("__delivery-zone-label", labelTexture);
@@ -823,7 +830,7 @@ export class GameSession {
     const target = this.pointerToWorld(event);
     const direction = Vector.sub(target, this.layout.launcher);
     if (direction.y > -70) {
-      this.pendingToast = "请朝场地上方瞄准";
+      this.pendingToast = this.tx("请朝场地上方瞄准");
       this.options.feedback.emit("error", this.options.getProfile().settings);
       this.emitSnapshot();
       return;
@@ -852,7 +859,7 @@ export class GameSession {
     if (transition.shouldPause) this.runPhase.pause();
     this.runPhase.finishAim();
     this.aimLine.visible = false;
-    this.pendingToast = "渲染设备暂时中断，远征已安全暂停";
+    this.pendingToast = this.tx("渲染设备暂时中断，远征已安全暂停");
     this.lastDomainEvent = "renderer:context-lost";
     if (this.runPhase.hasStarted || this.entities.size > 0) this.persistRun();
     this.emitSnapshot();
@@ -865,7 +872,7 @@ export class GameSession {
     this.resize();
     if (transition.shouldResume && this.runPhase.hasStarted) this.runPhase.resume();
     this.lastTime = performance.now();
-    this.pendingToast = transition.shouldResume ? "渲染设备已恢复，远征继续" : "渲染设备已恢复";
+    this.pendingToast = transition.shouldResume ? this.tx("渲染设备已恢复，远征继续") : this.tx("渲染设备已恢复");
     this.lastDomainEvent = "renderer:context-restored";
     this.emitSnapshot();
   };
@@ -1022,7 +1029,7 @@ export class GameSession {
     const profile = this.options.getProfile();
     const tutorialProfile = recordTutorialEvent(profile, "thrown");
     if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
-    this.pendingToast = `${thrownPal.displayName}正在抵达`;
+    this.pendingToast = this.tx("{pal}正在抵达", { pal: thrownPal.displayName });
     this.emitSnapshot();
   }
 
@@ -1205,8 +1212,8 @@ export class GameSession {
     }
     this.recordEvent({ type: "pal.merged", tick: this.tick, fromTier: from.tier, toTier: next.tier, combo: this.combo, terminal });
     this.pendingToast = terminal
-      ? `${next.displayName}诞生！继续完成剩余订单`
-      : `${from.displayName}合成为${next.displayName} · ${this.combo}连锁`;
+      ? this.tx("{pal}诞生！继续完成剩余订单", { pal: next.displayName })
+      : this.tx("{from}合成为{to} · {combo}连锁", { from: from.displayName, to: next.displayName, combo: this.combo });
     if (this.startNextMergeCoinFlight()) this.emitSnapshot();
   }
 
@@ -1284,12 +1291,12 @@ export class GameSession {
       endAtTick: timeline.coinFlightEndTick,
     };
     this.pendingToast = manual
-      ? `${entity.tier.displayName}已由订单卡片直接接收`
+      ? this.tx("{pal}已由订单卡片直接接收", { pal: entity.tier.displayName })
       : fulfilled.doubleReward
-        ? "双倍订单完成 · 金币奖励翻倍"
+        ? this.tx("双倍订单完成 · 金币奖励翻倍")
         : entity.rewardMultiplier > 1
-          ? "祝福订单完成 · 金币奖励结算中"
-          : "订单完成 · 金币奖励结算中";
+          ? this.tx("祝福订单完成 · 金币奖励结算中")
+          : this.tx("订单完成 · 金币奖励结算中");
     this.recordEvent({ type: "order.completed", tick: this.tick, orderId: fulfilled.id, tier: fulfilled.pal.tier, reward: deliveredReward });
     this.orders.splice(orderIndex, 1);
     this.orderCompletionUntilTick = timeline.coinFlightEndTick;
@@ -1604,7 +1611,7 @@ export class GameSession {
         ? [...profile.completedSceneIds, this.sceneDefinition.id]
         : profile.completedSceneIds,
     });
-    this.pendingToast = `完成 ${this.ordersCompletedThisRun} 份订单 · 远征胜利`;
+    this.pendingToast = this.tx("完成 {count} 份订单 · 远征胜利", { count: this.ordersCompletedThisRun });
     this.recordEvent({ type: "run.completed", tick: this.tick, routeId: this.route.id, elapsedTicks: this.tick });
     this.options.runRepository.clear();
     this.runPhase.complete();

@@ -160,7 +160,7 @@ export const useGameStore = create<GameViewState>((set) => ({
     recentEvent: "session:boot",
     textureSource: "loading",
   },
-  toast: "拖动瞄准，松手投掷",
+  toast: "",
   setPhase: (phase) => set({ phase }),
   patchView: (patch) => set(patch),
   applyProfile: (profile) => {

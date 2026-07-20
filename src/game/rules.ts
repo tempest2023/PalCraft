@@ -1,4 +1,5 @@
 import type { PalTier } from "../content/schemas";
+import { translate, type Language } from "../i18n";
 
 const PAL_PHYSICS_MASS_BY_TIER = [4.5, 7, 10, 15, 21, 29, 38] as const;
 const LAUNCHER_SAFETY_RADIUS = 88;
@@ -101,12 +102,13 @@ export function mergeCoinReward(tier: number, combo: number, coinsPerTier: numbe
   return Math.round(tier * Math.max(1, combo) * coinsPerTier);
 }
 
-export function tierRarityLabel(tier: number) {
-  if (tier >= 7) return "神话";
-  if (tier === 6) return "传说";
-  if (tier === 5) return "史诗";
-  if (tier === 4) return "稀有";
-  return "普通";
+export function tierRarityLabel(tier: number, languageOrIndex: Language | number = "zh-CN") {
+  const language = typeof languageOrIndex === "string" ? languageOrIndex : "zh-CN";
+  if (tier >= 7) return translate(language, "神话");
+  if (tier === 6) return translate(language, "传说");
+  if (tier === 5) return translate(language, "史诗");
+  if (tier === 4) return translate(language, "稀有");
+  return translate(language, "普通");
 }
 
 export function canMergeOnContact(firstTier: number, secondTier: number, hasNextTier: boolean) {
