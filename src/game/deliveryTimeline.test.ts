@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COIN_FLIGHT_TICKS, DELIVERY_FLIGHT_TICKS, DELIVERY_WAIT_TICKS, ORDER_REFRESH_TICKS, ORDER_RESCUE_WAIT_TICKS, deliveryTimeline } from "./deliveryTimeline";
+import { COIN_FLIGHT_TICKS, DELIVERY_FLIGHT_TICKS, DELIVERY_WAIT_TICKS, ORDER_REFRESH_TICKS, ORDER_RESCUE_WAIT_TICKS, deliveryTimeline, isManualDeliveryReady } from "./deliveryTimeline";
 
 describe("order delivery timeline", () => {
   it("settles for a second, then flies the Pal and reward before refreshing", () => {
@@ -16,5 +16,15 @@ describe("order delivery timeline", () => {
   it("lets manual rescue fly immediately after the five-second eligibility wait", () => {
     expect(ORDER_RESCUE_WAIT_TICKS).toBe(300);
     expect(deliveryTimeline(420, 0).flightStartTick).toBe(420);
+  });
+
+  it("restarts the manual-delivery wait for every new order", () => {
+    expect(isManualDeliveryReady(1_099, 800, 100)).toBe(false);
+    expect(isManualDeliveryReady(1_100, 800, 100)).toBe(true);
+  });
+
+  it("waits from the target spawn when it appears after the order", () => {
+    expect(isManualDeliveryReady(799, 100, 500)).toBe(false);
+    expect(isManualDeliveryReady(800, 100, 500)).toBe(true);
   });
 });

@@ -546,12 +546,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div className="story-overlay audio-consent-overlay" role="dialog" aria-modal="true" aria-labelledby="audio-consent-title">
               <div>
                 <img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" />
-                <span>捣蛋猫的行前提醒</span>
-                <h2 id="audio-consent-title">让岛屿响起音乐？</h2>
-                <p>浏览器需要你亲自点一下，才能开启主界面音乐和游戏音效。之后可随时用右上角的音量按钮调整。</p>
-                {audioUnlockFailed && <small className="audio-consent-error">浏览器还没有放行，请再点一次开启音乐。</small>}
-                <button className="primary-action" onClick={() => void enableMusic()}>开启音乐</button>
-                <button className="audio-quiet-action" onClick={keepMusicOff}>暂时保持安静</button>
+                <span>捣蛋猫的远征提议</span>
+                <h2 id="audio-consent-title">带上岛屿的旋律出发吧</h2>
+                <p>开启音乐与音效，让每次投掷、合成和远征更有气氛。你可以随时使用右上角的音量按钮调整大小或关闭声音。</p>
+                {audioUnlockFailed && <small className="audio-consent-error">音乐还没响起来，再点一次试试吧。</small>}
+                <button className="primary-action" onClick={() => void enableMusic()}>开启冒险音乐</button>
+                <button className="audio-quiet-action" onClick={keepMusicOff}>安静出发</button>
               </div>
             </div>
           ) : storyOpen && !profile.homeStorySeen && (

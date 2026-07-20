@@ -183,8 +183,8 @@ describe("game rules", () => {
     expect(parsed.entities[0].tier).toBe(2);
     expect(parsed.entities[0].ageTicks).toBe(0);
     expect(parsed.orders).toEqual([
-      { tier: 2, reward: 21, doubleReward: false },
-      { tier: 1, reward: 8, doubleReward: false },
+      { tier: 2, reward: 21, doubleReward: false, ageTicks: 0 },
+      { tier: 1, reward: 8, doubleReward: false, ageTicks: 0 },
     ]);
   });
 
@@ -212,7 +212,7 @@ describe("game rules", () => {
     });
     expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.layoutVariantId).toBe("legacy-default");
-    expect(migrated?.orders).toEqual([{ tier: 2, reward: 0, doubleReward: false }]);
+    expect(migrated?.orders).toEqual([{ tier: 2, reward: 0, doubleReward: false, ageTicks: 0 }]);
     expect(migrated?.entities[0].velocityY).toBe(-2);
   });
 

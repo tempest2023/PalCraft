@@ -9,7 +9,7 @@ type CueAudioConfig = { file: string; revision?: string; volume: number; vibrati
 const cueConfig: Record<FeedbackCue, CueAudioConfig> = {
   throw: { file: "throw.ogg", revision: "692ee3a6f182", volume: 0.36, vibration: 12 },
   open: { file: "open.ogg", revision: "5069e3571a77", volume: 0.3, vibration: 18 },
-  merge: { file: "merge.ogg", volume: 0.38, vibration: 28 },
+  merge: { file: "merge.ogg", revision: "183eebee20eb", volume: 0.34, vibration: 28 },
   "merge-good": { file: "merge-good.ogg", volume: 0.44, vibration: 34 },
   "merge-amazing": { file: "merge-amazing.ogg", volume: 0.48, vibration: 45 },
   "merge-unbelievable": { file: "merge-unbelievable.ogg", volume: 0.5, vibration: 60 },

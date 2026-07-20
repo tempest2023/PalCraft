@@ -5,6 +5,11 @@ export const ORDER_REFRESH_TICKS = 30;
 export const ORDER_RESCUE_WAIT_TICKS = 5 * 60;
 export const DELIVERY_CONFIRM_TICKS = 6;
 
+export function isManualDeliveryReady(currentTick: number, orderCreatedAtTick: number, palBornAtTick: number) {
+  const sharedStartTick = Math.max(orderCreatedAtTick, palBornAtTick);
+  return currentTick - sharedStartTick >= ORDER_RESCUE_WAIT_TICKS;
+}
+
 export interface DeliveryTimeline {
   flightStartTick: number;
   flightEndTick: number;

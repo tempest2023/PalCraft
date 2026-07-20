@@ -17,7 +17,7 @@ Original filenames:
 
 - `throw.ogg` — `drop_001.ogg`
 - `open.ogg` — `impactSoft_medium_002.ogg`
-- `merge.ogg` — `pluck_001.ogg`
+- `merge.ogg` — `glass_001.ogg`
 - `merge-good.ogg` — `confirmation_001.ogg`
 - `merge-amazing.ogg` — `maximize_004.ogg`
 - `merge-unbelievable.ogg` — `maximize_005.ogg`

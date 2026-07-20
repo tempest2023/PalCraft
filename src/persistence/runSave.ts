@@ -17,6 +17,7 @@ const SavedOrderSchema = z.object({
   tier: z.number().int().positive(),
   reward: z.number().int().nonnegative(),
   doubleReward: z.boolean().default(false),
+  ageTicks: z.number().int().nonnegative().default(0),
 });
 
 export const RunSaveSchema = z.object({
@@ -108,7 +109,7 @@ export function migrateRunSave(input: unknown): RunSave | null {
     return {
       ...rest,
       schemaVersion: 5,
-      orders: orderTiers.map((tier) => ({ tier, reward: 0, doubleReward: false })),
+      orders: orderTiers.map((tier) => ({ tier, reward: 0, doubleReward: false, ageTicks: 0 })),
       ordersCompletedThisRun: 0,
       coinsEarnedThisRun: 0,
       mergeCounts: {},
@@ -122,7 +123,7 @@ export function migrateRunSave(input: unknown): RunSave | null {
       ...rest,
       schemaVersion: 5,
       layoutVariantId: "legacy-default",
-      orders: orderTiers.map((tier) => ({ tier, reward: 0, doubleReward: false })),
+      orders: orderTiers.map((tier) => ({ tier, reward: 0, doubleReward: false, ageTicks: 0 })),
       ordersCompletedThisRun: 0,
       coinsEarnedThisRun: 0,
       mergeCounts: {},
@@ -140,7 +141,7 @@ export function migrateRunSave(input: unknown): RunSave | null {
     rngState: legacy.data.rngState,
     tick: legacy.data.tick,
     nextTier: legacy.data.nextTier,
-    orders: [{ tier: legacy.data.orderTier, reward: 0, doubleReward: false }],
+    orders: [{ tier: legacy.data.orderTier, reward: 0, doubleReward: false, ageTicks: 0 }],
     highestTier: legacy.data.highestTier,
     ordersCompletedThisRun: 0,
     coinsEarnedThisRun: 0,

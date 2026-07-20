@@ -36,7 +36,7 @@ import {
   WORLD_WIDTH,
 } from "./constants";
 import { formatGameEvent, GameCommandSchema, GameEventJournal, type GameCommand, type GameEvent } from "./domain";
-import { DELIVERY_CONFIRM_TICKS, ORDER_RESCUE_WAIT_TICKS, deliveryTimeline, type DeliveryTimeline } from "./deliveryTimeline";
+import { DELIVERY_CONFIRM_TICKS, deliveryTimeline, isManualDeliveryReady, type DeliveryTimeline } from "./deliveryTimeline";
 import { pointerToWorldPoint } from "./input";
 import { PalVisualPool, type PalVisualMesh } from "./palVisualPool";
 import type { FeedbackPort, GameEventSink, RunRepository } from "./ports";
@@ -111,6 +111,7 @@ interface PendingMergeCoinReward {
 interface ActiveOrder {
   id: string;
   pal: PalTier;
+  createdAtTick: number;
   baseReward: number;
   rolledDoubleReward: boolean;
   reward: number;
@@ -315,6 +316,7 @@ export class GameSession {
     this.orders = [{
       id: "order-0",
       pal: route.tiers[0],
+      createdAtTick: 0,
       baseReward: route.tiers[0].deliveryValue,
       rolledDoubleReward: false,
       reward: route.tiers[0].deliveryValue,
@@ -1304,7 +1306,7 @@ export class GameSession {
       if (
         entity.state !== "active"
         || entity.tier.tier !== order.pal.tier
-        || this.tick - entity.bornAtTick < ORDER_RESCUE_WAIT_TICKS
+        || !isManualDeliveryReady(this.tick, order.createdAtTick, entity.bornAtTick)
       ) continue;
       if (!oldest || entity.bornAtTick < oldest.bornAtTick) oldest = entity;
     }
@@ -1574,6 +1576,7 @@ export class GameSession {
     return {
       id: `order-${this.tick}-${++this.idCounter}`,
       pal,
+      createdAtTick: this.tick,
       baseReward,
       rolledDoubleReward,
       reward: baseReward * (doubleReward ? 2 : 1),
@@ -1631,6 +1634,7 @@ export class GameSession {
         tier: order.pal.tier,
         reward: order.baseReward * (order.rolledDoubleReward ? 2 : 1),
         doubleReward: order.rolledDoubleReward,
+        ageTicks: Math.max(0, this.tick - order.createdAtTick),
       })),
       highestTier: this.highestTier,
       ordersCompletedThisRun: this.ordersCompletedThisRun,
@@ -1681,6 +1685,7 @@ export class GameSession {
       return {
         id: `order-restored-${index}`,
         pal,
+        createdAtTick: Math.max(0, this.tick - Math.min(this.tick, saved.ageTicks)),
         baseReward,
         rolledDoubleReward: saved.doubleReward,
         reward: baseReward * (doubleReward ? 2 : 1),
