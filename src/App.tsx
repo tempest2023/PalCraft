@@ -20,7 +20,7 @@ import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persist
 import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
 import { useGameStore } from "./state/gameStore";
-import { preloadFeedbackAudio, setBackgroundMusic, stopBackgroundMusic } from "./platform/feedback";
+import { isAudioUnlocked, preloadFeedbackAudio, setBackgroundMusic, stopBackgroundMusic, unlockAudio } from "./platform/feedback";
 
 function freshSelectionSeed() {
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
@@ -89,6 +89,17 @@ function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
   return <img className="ui-icon" src={`${UI_ASSET_ROOT}/${name}.png`} alt={alt} />;
 }
 
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg className="sound-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M5 12h6l7-6v20l-7-6H5z" />
+      {muted
+        ? <path d="m23 12 6 8m0-8-6 8" />
+        : <><path d="M22 11c2.7 2.7 2.7 7.3 0 10" /><path d="M26 7c4.8 4.8 4.8 13.2 0 18" /></>}
+    </svg>
+  );
+}
+
 function tierRarityClass(tier: number) {
   return tier >= 4 ? `tier-rarity tier-rarity--${Math.min(tier, 7)}` : "tier-rarity";
 }
@@ -152,13 +163,21 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     return [...byId.values()].map((pal) => ({ ...pal, id: pal.palId, gameplay: { rarity: pal.rarity } }));
   }, [routes]);
   const sessionRef = useRef<GameSession | null>(null);
+  const doubleOrderOverrideRef = useRef(false);
   const unlockedScenesAtStart = useRef<Set<string>>(new Set());
   const [selection, setSelection] = useState(() => initialSelection(useGameStore.getState().profile, runtimeContent));
   const [sessionEpoch, setSessionEpoch] = useState(0);
   const [screen, setScreen] = useState<AppScreen>("home");
   const [routePanelOpen, setRoutePanelOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(() => !useGameStore.getState().profile.homeStorySeen);
+  const [audioPromptOpen, setAudioPromptOpen] = useState(
+    () => useGameStore.getState().profile.settings.soundEnabled && !isAudioUnlocked(),
+  );
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const [audioUnlockFailed, setAudioUnlockFailed] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  const [doubleOrderControlVisible, setDoubleOrderControlVisible] = useState(false);
+  const [doubleOrderOverride, setDoubleOrderOverride] = useState(false);
   const startRequested = useRef(false);
   const phase = useGameStore((state) => state.phase);
   const setPhase = useGameStore((state) => state.setPhase);
@@ -232,12 +251,13 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
   useEffect(() => {
     setBackgroundMusic(screen === "game" ? "game" : "menu", profile.settings);
-  }, [profile.settings.soundEnabled, screen]);
+  }, [profile.settings.musicVolume, profile.settings.soundEnabled, screen]);
 
   useEffect(() => () => stopBackgroundMusic(), []);
 
   const handleSessionReady = useCallback((session: GameSession) => {
     sessionRef.current = session;
+    session.setDoubleOrderOverride(doubleOrderOverrideRef.current);
     if (startRequested.current) {
       session.start();
       useGameStore.getState().setPhase("playing");
@@ -272,10 +292,17 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setPhase(paused ? "paused" : "playing");
   };
 
-  const restart = () => {
-    sessionRef.current?.restart();
+  const restartFromMap = () => {
+    if (sessionRef.current) sessionRef.current.abandonRun();
+    else clearRunSave();
+    sessionRef.current = null;
+    startRequested.current = false;
     setConfirmRestart(false);
-    setPhase("playing");
+    setRoutePanelOpen(false);
+    setSelection((current) => ({ ...current, seed: nextSelectionSeed(current.seed) }));
+    setSessionEpoch((value) => value + 1);
+    setPhase("intro");
+    setScreen("map");
   };
 
   const advanceToNextMap = () => {
@@ -315,8 +342,39 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     sessionRef.current?.refreshProfileBenefits();
   };
 
-  const updateSetting = (setting: keyof PlayerSettings, value: boolean) => {
+  const updateSetting = <K extends keyof PlayerSettings,>(setting: K, value: PlayerSettings[K]) => {
     applyProfile({ ...profile, settings: { ...profile.settings, [setting]: value } });
+  };
+
+  const enableMusic = async () => {
+    setAudioUnlockFailed(false);
+    if (!profile.settings.soundEnabled) updateSetting("soundEnabled", true);
+    const unlocked = await unlockAudio();
+    if (unlocked) {
+      setAudioPromptOpen(false);
+      return;
+    }
+    setAudioUnlockFailed(true);
+  };
+
+  const keepMusicOff = () => {
+    updateSetting("soundEnabled", false);
+    setAudioPromptOpen(false);
+    setAudioUnlockFailed(false);
+  };
+
+  const toggleMusic = async () => {
+    if (profile.settings.soundEnabled) {
+      updateSetting("soundEnabled", false);
+      return;
+    }
+    updateSetting("soundEnabled", true);
+    setAudioUnlockFailed(!(await unlockAudio()));
+  };
+
+  const openVolumeControl = () => {
+    setVolumeOpen((open) => !open);
+    if (profile.settings.soundEnabled) void unlockAudio();
   };
 
   const dismissTutorial = () => {
@@ -354,6 +412,21 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   };
 
   const applyDevProfile = (patch: Partial<typeof profile>) => applyProfile({ ...profile, ...patch });
+
+  const applyDoubleOrderOverride = (enabled: boolean) => {
+    doubleOrderOverrideRef.current = enabled;
+    setDoubleOrderOverride(enabled);
+    if (screen === "game") sessionRef.current?.setDoubleOrderOverride(enabled);
+  };
+
+  const toggleDoubleOrderControl = () => {
+    if (doubleOrderControlVisible) {
+      applyDoubleOrderOverride(false);
+      setDoubleOrderControlVisible(false);
+      return;
+    }
+    setDoubleOrderControlVisible(true);
+  };
 
   const heroPal = currentRoute.tiers[currentRoute.tiers.length - 1];
   const activeRun = reconcileRunSave(loadRunSave(), runtimeContent);
@@ -411,8 +484,33 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <button className="currency-pill" onClick={() => setScreen("research")} aria-label="打开功能台">
               <UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong>
             </button>
+            <button
+              className={`round-button audio-button${profile.settings.soundEnabled ? "" : " is-muted"}`}
+              onClick={openVolumeControl}
+              aria-label={profile.settings.soundEnabled ? `音乐音量 ${Math.round(profile.settings.musicVolume * 100)}%` : "开启音乐"}
+              aria-expanded={volumeOpen}
+            ><SoundIcon muted={!profile.settings.soundEnabled || profile.settings.musicVolume === 0} /></button>
             <button className="round-button" onClick={() => setScreen("settings")} aria-label="设置"><UiIcon name="settings" /></button>
           </header>
+
+          {volumeOpen && (
+            <aside className="volume-popover" aria-label="音乐音量控制">
+              <div><span>岛屿音乐</span><strong>{profile.settings.soundEnabled ? `${Math.round(profile.settings.musicVolume * 100)}%` : "已关闭"}</strong></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value={Math.round(profile.settings.musicVolume * 100)}
+                style={{ "--volume-level": `${profile.settings.musicVolume * 100}%` } as CSSProperties}
+                onPointerDown={() => { if (profile.settings.soundEnabled) void unlockAudio(); }}
+                onInput={(event) => updateSetting("musicVolume", Number(event.currentTarget.value) / 100)}
+                aria-label="背景音乐音量"
+                disabled={!profile.settings.soundEnabled}
+              />
+              <button onClick={() => void toggleMusic()}>{profile.settings.soundEnabled ? "关闭音乐" : "开启音乐"}</button>
+            </aside>
+          )}
 
           <div className="home-hero" aria-labelledby="game-title">
             <div className="hero-sun" />
@@ -444,7 +542,19 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             </nav>
             {import.meta.env.DEV && <button className="dev-entry" onClick={() => setScreen("dev")}>DEV</button>}
           </div>
-          {storyOpen && !profile.homeStorySeen && (
+          {audioPromptOpen ? (
+            <div className="story-overlay audio-consent-overlay" role="dialog" aria-modal="true" aria-labelledby="audio-consent-title">
+              <div>
+                <img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" />
+                <span>捣蛋猫的行前提醒</span>
+                <h2 id="audio-consent-title">让岛屿响起音乐？</h2>
+                <p>浏览器需要你亲自点一下，才能开启主界面音乐和游戏音效。之后可随时用右上角的音量按钮调整。</p>
+                {audioUnlockFailed && <small className="audio-consent-error">浏览器还没有放行，请再点一次开启音乐。</small>}
+                <button className="primary-action" onClick={() => void enableMusic()}>开启音乐</button>
+                <button className="audio-quiet-action" onClick={keepMusicOff}>暂时保持安静</button>
+              </div>
+            </div>
+          ) : storyOpen && !profile.homeStorySeen && (
             <div className="story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-title">
               <div><img src="/assets/pals/cattiva/portrait.png" alt="捣蛋猫" /><span>训练师冒险日志</span><h2 id="story-title">{currentScene.displayName}</h2><p>{currentScene.campaign.story}</p><button className="primary-action" onClick={dismissStory}>继续冒险</button></div>
             </div>
@@ -635,7 +745,14 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             ] as const).map(([key, label, description]) => (
               <label className="setting-row" key={key}>
                 <span><strong>{label}</strong><small>{description}</small></span>
-                <input type="checkbox" checked={profile.settings[key]} onChange={(event) => updateSetting(key, event.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={profile.settings[key]}
+                  onChange={(event) => {
+                    updateSetting(key, event.target.checked);
+                    if (key === "soundEnabled" && event.target.checked) void unlockAudio();
+                  }}
+                />
                 <i aria-hidden="true" />
               </label>
             ))}
@@ -662,6 +779,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               aria-pressed={profile.settings.showSpawnPool}
               onClick={() => updateSetting("showSpawnPool", !profile.settings.showSpawnPool)}
             >{profile.settings.showSpawnPool ? "隐藏" : "显示"}本局帕鲁生成概率</button>
+            <button
+              aria-pressed={doubleOrderControlVisible}
+              onClick={toggleDoubleOrderControl}
+            >{doubleOrderControlVisible ? "隐藏" : "显示"}双倍订单控制浮窗</button>
           </div>
         </section>
       )}
@@ -677,6 +798,19 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               seed={selection.seed}
               onSessionReady={handleSessionReady}
             />
+
+            {import.meta.env.DEV && doubleOrderControlVisible && (
+              <aside className="dev-double-order-control" aria-label="DEV 双倍订单控制">
+                <span><small>DEV ORDER</small><strong>强制双倍订单</strong></span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={doubleOrderOverride}
+                  aria-label={doubleOrderOverride ? "关闭强制双倍订单" : "打开强制双倍订单"}
+                  onClick={() => applyDoubleOrderOverride(!doubleOrderOverride)}
+                ><i aria-hidden="true" /></button>
+              </aside>
+            )}
 
             <header className="game-top-hud">
               <div className="game-coin" title={`${profile.coins} 金币`}><UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong></div>
@@ -816,9 +950,9 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             {phase === "paused" && (
               <div className="game-overlay pause-overlay">
-                <div><span className="eyebrow">远征暂停</span><h2>{confirmRestart ? "确认重新挑战？" : currentScene.displayName}</h2><p>{confirmRestart ? "当前棋盘会被清空，但本局已经获得的金币会保留。" : "当前棋盘已经保存。返回其他界面时，会保留游戏进度。"}</p>
+                <div><span className="eyebrow">远征暂停</span><h2>{confirmRestart ? "返回地图重新挑战？" : currentScene.displayName}</h2><p>{confirmRestart ? "当前棋盘会被清空，并返回地图重新选择关卡；本局已经获得的金币会保留。" : "当前棋盘已经保存。返回其他界面时，会保留游戏进度。"}</p>
                   {confirmRestart ? <>
-                    <button className="primary-action" onClick={restart}>确认重来</button>
+                    <button className="primary-action" onClick={restartFromMap}>返回地图重开</button>
                     <button className="secondary-action" onClick={() => setConfirmRestart(false)}>取消</button>
                   </> : <>
                     <button className="primary-action" onClick={togglePause}>继续游戏</button>

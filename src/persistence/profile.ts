@@ -23,6 +23,7 @@ const UpgradeLevelsSchema = z.object({
 
 const PlayerSettingsSchema = z.object({
   soundEnabled: z.boolean(),
+  musicVolume: z.number().min(0).max(1).catch(1).default(1),
   hapticsEnabled: z.boolean(),
   reducedMotion: z.boolean(),
   highContrast: z.boolean(),
@@ -106,6 +107,7 @@ export const defaultProfile: Profile = {
   },
   settings: {
     soundEnabled: true,
+    musicVolume: 1,
     hapticsEnabled: true,
     reducedMotion: false,
     highContrast: false,

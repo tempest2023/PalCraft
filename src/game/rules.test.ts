@@ -10,6 +10,7 @@ import {
 import {
   magnetCooldownTicks,
   magnetDetectionRange,
+  MAGNET_DURATION_TICKS,
   launcherCooldownTicks,
   orderRewardMultiplier,
   rerollCost,
@@ -125,10 +126,10 @@ describe("game rules", () => {
     expect(new Set(plans.map((plan) => plan.slice(0, 12).join(","))).size).toBeGreaterThan(20);
   });
 
-  it("keeps double orders at a five-percent boundary", () => {
+  it("keeps double orders at a ten-percent boundary", () => {
     expect(isDoubleOrderRoll(0)).toBe(true);
-    expect(isDoubleOrderRoll(0.049999)).toBe(true);
-    expect(isDoubleOrderRoll(0.05)).toBe(false);
+    expect(isDoubleOrderRoll(0.099999)).toBe(true);
+    expect(isDoubleOrderRoll(0.1)).toBe(false);
   });
 
   it("only awards merge coins for T6 and T7", () => {
@@ -293,6 +294,7 @@ describe("game rules", () => {
     expect(orderRewardMultiplier(upgraded)).toBeCloseTo(1.3);
     expect(rerollCost(upgraded)).toBe(16);
     expect(magnetCooldownTicks(upgraded)).toBe(552);
+    expect(MAGNET_DURATION_TICKS).toBe(90);
     expect(launcherCooldownTicks(upgraded)).toBe(38);
     expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(384);
     expect(updraftCooldownTicks(upgraded)).toBe(684);

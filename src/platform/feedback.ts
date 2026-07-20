@@ -27,13 +27,14 @@ const musicConfig = {
 export type BackgroundMusicMode = keyof typeof musicConfig | "off";
 
 let audioContext: AudioContext | null = null;
+const rawAudioData = new Map<string, Promise<ArrayBuffer | null>>();
 const decodedBuffers = new Map<string, Promise<AudioBuffer | null>>();
 let desiredMusic: BackgroundMusicMode = "off";
+let desiredMusicVolume = 1;
 let currentMusicMode: Exclude<BackgroundMusicMode, "off"> | null = null;
 let currentMusicSource: AudioBufferSourceNode | null = null;
 let currentMusicGain: GainNode | null = null;
 let musicRevision = 0;
-let unlockListenerInstalled = false;
 
 function getAudioContext() {
   if (typeof window === "undefined") return null;
@@ -44,17 +45,26 @@ function getAudioContext() {
   return audioContext;
 }
 
-function loadAudioBuffer(path: string) {
-  const cached = decodedBuffers.get(path);
+function fetchAudioData(path: string) {
+  const cached = rawAudioData.get(path);
   if (cached) return cached;
-  const context = getAudioContext();
-  if (!context) return Promise.resolve(null);
   const request = fetch(path, { cache: "no-store" })
     .then((response) => {
       if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
       return response.arrayBuffer();
     })
-    .then((data) => context.decodeAudioData(data))
+    .catch(() => null);
+  rawAudioData.set(path, request);
+  return request;
+}
+
+function loadAudioBuffer(path: string) {
+  const cached = decodedBuffers.get(path);
+  if (cached) return cached;
+  const context = audioContext;
+  if (!context) return Promise.resolve(null);
+  const request = fetchAudioData(path)
+    .then((data) => data ? context.decodeAudioData(data.slice(0)) : null)
     .catch(() => null);
   decodedBuffers.set(path, request);
   return request;
@@ -63,17 +73,6 @@ function loadAudioBuffer(path: string) {
 function audioAssetPath(folder: "music" | "sfx", file: string, revision?: string) {
   const path = `${AUDIO_ROOT}/${folder}/${file}`;
   return revision ? `${path}?v=${revision}` : path;
-}
-
-function installAudioUnlockListener() {
-  if (unlockListenerInstalled || typeof document === "undefined") return;
-  unlockListenerInstalled = true;
-  document.addEventListener("pointerdown", () => {
-    unlockListenerInstalled = false;
-    const context = getAudioContext();
-    if (context?.state === "suspended") void context.resume();
-    void syncBackgroundMusic();
-  }, { capture: true, once: true });
 }
 
 function stopMusicSource() {
@@ -98,10 +97,13 @@ async function syncBackgroundMusic() {
     return;
   }
   const requestedMode = desiredMusic;
-  if (currentMusicMode === desiredMusic && currentMusicSource) return;
-  const context = getAudioContext();
-  if (!context) return;
+  const context = audioContext;
+  if (!context || context.state !== "running") return;
   const config = musicConfig[requestedMode];
+  if (currentMusicMode === requestedMode && currentMusicSource && currentMusicGain) {
+    currentMusicGain.gain.setValueAtTime(config.volume * desiredMusicVolume, context.currentTime);
+    return;
+  }
   const path = audioAssetPath("music", config.file);
   const buffer = await loadAudioBuffer(path);
   if (!buffer || revision !== musicRevision || desiredMusic !== requestedMode) return;
@@ -111,26 +113,21 @@ async function syncBackgroundMusic() {
   const gain = context.createGain();
   source.buffer = buffer;
   source.loop = true;
-  gain.gain.value = config.volume;
+  gain.gain.value = config.volume * desiredMusicVolume;
   source.connect(gain).connect(context.destination);
   source.start();
   currentMusicSource = source;
   currentMusicGain = gain;
   currentMusicMode = requestedMode;
-  if (context.state === "suspended") installAudioUnlockListener();
 }
 
 async function playSound(cue: FeedbackCue) {
-  const context = getAudioContext();
-  if (!context) return;
+  const context = audioContext;
+  if (!context || context.state !== "running") return;
   const config = cueConfig[cue];
   const path = audioAssetPath("sfx", config.file, config.revision);
   const buffer = await loadAudioBuffer(path);
   if (!buffer) return;
-  if (context.state === "suspended") {
-    installAudioUnlockListener();
-    return;
-  }
   const source = context.createBufferSource();
   const gain = context.createGain();
   source.buffer = buffer;
@@ -144,17 +141,33 @@ async function playSound(cue: FeedbackCue) {
 }
 
 export function preloadFeedbackAudio() {
-  if (!getAudioContext()) return Promise.resolve([]);
   const paths = [
     ...Object.values(cueConfig).map((config) => audioAssetPath("sfx", config.file, config.revision)),
     ...Object.values(musicConfig).map((config) => audioAssetPath("music", config.file)),
   ];
-  installAudioUnlockListener();
-  return Promise.all(paths.map((path) => loadAudioBuffer(path)));
+  return Promise.all(paths.map((path) => fetchAudioData(path)));
+}
+
+export function isAudioUnlocked() {
+  return audioContext?.state === "running";
+}
+
+export async function unlockAudio() {
+  const context = getAudioContext();
+  if (!context) return false;
+  try {
+    if (context.state !== "running") await context.resume();
+  } catch {
+    return false;
+  }
+  if (context.state !== "running") return false;
+  await syncBackgroundMusic();
+  return true;
 }
 
 export function setBackgroundMusic(mode: BackgroundMusicMode, settings: PlayerSettings) {
   desiredMusic = settings.soundEnabled ? mode : "off";
+  desiredMusicVolume = Math.max(0, Math.min(1, settings.musicVolume));
   void syncBackgroundMusic();
 }
 

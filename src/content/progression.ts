@@ -3,6 +3,8 @@ import type { SceneDefinition } from "./schemas";
 import { z } from "zod";
 import { balanceConfig } from "./balanceConfig";
 
+export const MAGNET_DURATION_TICKS = 90;
+
 export interface UpgradeDefinition {
   id: UpgradeId;
   name: string;

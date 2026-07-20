@@ -19,4 +19,12 @@ describe("profile migration", () => {
     expect(migrated.discoveredPalIds).toEqual(["lifmunk", "vixy"]);
     expect(migrated.discoveredPalIds).not.toContain("gumoss");
   });
+
+  it("adds the default music volume to profiles saved before volume controls existed", () => {
+    const profile = structuredClone(defaultProfile);
+    const { musicVolume: _musicVolume, ...legacySettings } = profile.settings;
+    const savedProfile = { ...profile, settings: legacySettings };
+
+    expect(migrateProfile(savedProfile).settings.musicVolume).toBe(1);
+  });
 });

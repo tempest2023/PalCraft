@@ -13,6 +13,7 @@ import { loadAssetManifest, loadTextureAtlasManifest, versionedAssetUrl } from "
 import type { TextureAtlasEntry } from "../content/assetSchemas";
 import { balanceConfig } from "../content/balanceConfig";
 import {
+  MAGNET_DURATION_TICKS,
   magnetDetectionRange,
   magnetCooldownTicks,
   launcherCooldownTicks,
@@ -110,6 +111,8 @@ interface PendingMergeCoinReward {
 interface ActiveOrder {
   id: string;
   pal: PalTier;
+  baseReward: number;
+  rolledDoubleReward: boolean;
   reward: number;
   doubleReward: boolean;
 }
@@ -234,6 +237,8 @@ export class GameSession {
   private idCounter = 0;
   private pauseRevision = 0;
   private disposed = false;
+  private abandoned = false;
+  private forceDoubleOrders = false;
   private aimPoint = new THREE.Vector2();
   private aimLine!: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   private launcher!: THREE.Group;
@@ -307,7 +312,14 @@ export class GameSession {
     this.modifierZone = getSensorZone(this.layout, "modifier");
     this.aimPoint.set(this.layout.launcher.x, this.layout.launcher.y - 260);
     this.nextPal = route.tiers[0];
-    this.orders = [{ id: "order-0", pal: route.tiers[0], reward: route.tiers[0].deliveryValue, doubleReward: false }];
+    this.orders = [{
+      id: "order-0",
+      pal: route.tiers[0],
+      baseReward: route.tiers[0].deliveryValue,
+      rolledDoubleReward: false,
+      reward: route.tiers[0].deliveryValue,
+      doubleReward: false,
+    }];
     this.engine.gravity.x = 0;
     this.engine.gravity.y = 0;
     this.engine.gravity.scale = 0;
@@ -350,6 +362,27 @@ export class GameSession {
     const changed = paused ? this.runPhase.pause() : this.runPhase.resume();
     if (changed) this.pauseRevision += 1;
     this.lastTime = performance.now();
+  }
+
+  setDoubleOrderOverride(enabled: boolean) {
+    this.forceDoubleOrders = enabled;
+    let changed = false;
+    for (const order of this.orders) {
+      const doubleReward = enabled || order.rolledDoubleReward;
+      const reward = order.baseReward * (doubleReward ? 2 : 1);
+      if (order.doubleReward === doubleReward && order.reward === reward) continue;
+      order.doubleReward = doubleReward;
+      order.reward = reward;
+      changed = true;
+    }
+    if (!changed) return;
+    this.pendingToast = enabled ? "DEV：当前订单已强制切换为双倍" : "DEV：双倍订单强制模式已关闭";
+    this.emitSnapshot();
+  }
+
+  abandonRun() {
+    this.abandoned = true;
+    this.options.runRepository.clear();
   }
 
   restart() {
@@ -416,7 +449,7 @@ export class GameSession {
 
   private executeMagnet() {
     if (this.magnetCooldownTicks > 0) return;
-    this.magnetTicks = 150;
+    this.magnetTicks = MAGNET_DURATION_TICKS;
     const profile = this.options.getProfile();
     this.magnetCooldownTicks = magnetCooldownTicks(profile);
     const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
@@ -524,7 +557,7 @@ export class GameSession {
     cancelAnimationFrame(this.rafId);
     this.resizeObserver.disconnect();
     this.finishPendingDeliveryForSave();
-    if (this.runPhase.hasStarted || this.entities.size > 0) this.persistRun();
+    if (!this.abandoned && (this.runPhase.hasStarted || this.entities.size > 0)) this.persistRun();
     this.disposed = true;
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
     this.renderer.domElement.removeEventListener("webglcontextlost", this.onWebGlContextLost);
@@ -1535,11 +1568,15 @@ export class GameSession {
   private generateOrder(): ActiveOrder {
     const targetTier = Math.min(this.route.tiers.length, this.orderTierPlan[this.ordersCompletedThisRun] ?? this.route.tiers.length);
     const pal = this.routeIndex.tierByNumber.get(targetTier) ?? this.route.tiers[this.route.tiers.length - 1];
-    const doubleReward = isDoubleOrderRoll(this.rng.next());
+    const rolledDoubleReward = isDoubleOrderRoll(this.rng.next());
+    const doubleReward = this.forceDoubleOrders || rolledDoubleReward;
+    const baseReward = this.rewardForOrder(pal);
     return {
       id: `order-${this.tick}-${++this.idCounter}`,
       pal,
-      reward: this.rewardForOrder(pal) * (doubleReward ? 2 : 1),
+      baseReward,
+      rolledDoubleReward,
+      reward: baseReward * (doubleReward ? 2 : 1),
       doubleReward,
     };
   }
@@ -1588,7 +1625,13 @@ export class GameSession {
       rngState: this.rng.getState(),
       tick: this.tick,
       nextTier: this.nextPal.tier,
-      orders: this.orders.map((order) => ({ tier: order.pal.tier, reward: order.reward, doubleReward: order.doubleReward })),
+      // DEV forced-double mode is intentionally ephemeral and must not turn
+      // into a naturally rolled double order after loading the save again.
+      orders: this.orders.map((order) => ({
+        tier: order.pal.tier,
+        reward: order.baseReward * (order.rolledDoubleReward ? 2 : 1),
+        doubleReward: order.rolledDoubleReward,
+      })),
       highestTier: this.highestTier,
       ordersCompletedThisRun: this.ordersCompletedThisRun,
       coinsEarnedThisRun: this.coinsEarnedThisRun,
@@ -1631,12 +1674,19 @@ export class GameSession {
     this.nextPal = nextPal;
     this.magnetCooldownTicks = run.magnetCooldownTicks;
     this.updraftCooldownTicks = run.shakeCooldownTicks;
-    this.orders = savedOrders.map(({ pal, saved }, index) => ({
-      id: `order-restored-${index}`,
-      pal,
-      reward: saved.reward > 0 ? saved.reward : this.rewardForOrder(pal),
-      doubleReward: saved.doubleReward,
-    }));
+    this.orders = savedOrders.map(({ pal, saved }, index) => {
+      const savedReward = saved.reward > 0 ? saved.reward : this.rewardForOrder(pal);
+      const baseReward = saved.doubleReward ? savedReward / 2 : savedReward;
+      const doubleReward = this.forceDoubleOrders || saved.doubleReward;
+      return {
+        id: `order-restored-${index}`,
+        pal,
+        baseReward,
+        rolledDoubleReward: saved.doubleReward,
+        reward: baseReward * (doubleReward ? 2 : 1),
+        doubleReward,
+      };
+    });
     this.fillOrderSlots();
     for (const saved of run.entities) {
       const tier = this.routeIndex.tierByNumber.get(saved.tier);

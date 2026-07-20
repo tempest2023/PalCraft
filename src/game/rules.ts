@@ -93,7 +93,7 @@ export function buildOrderTierPlan(targetOrders: number, random: () => number) {
 }
 
 export function isDoubleOrderRoll(roll: number) {
-  return Math.max(0, Math.min(0.999999, roll)) < 0.05;
+  return Math.max(0, Math.min(0.999999, roll)) < 0.1;
 }
 
 export function mergeCoinReward(tier: number, combo: number, coinsPerTier: number) {
