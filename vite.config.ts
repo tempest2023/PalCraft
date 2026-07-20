@@ -112,9 +112,39 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
   };
 }
 
+function sitesHostingPlugin(): Plugin {
+  const workerSource = `const worker = {
+  async fetch(request, env) {
+    const response = await env.ASSETS.fetch(request);
+    if (response.status !== 404 || request.method !== "GET") return response;
+
+    const accept = request.headers.get("accept") ?? "";
+    if (!accept.includes("text/html")) return response;
+
+    const indexUrl = new URL("/index.html", request.url);
+    return env.ASSETS.fetch(new Request(indexUrl, request));
+  },
+};
+
+export default worker;
+`;
+
+  return {
+    name: "palcraft-sites-hosting",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "server/index.js",
+        source: workerSource,
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [react(), seoPlugin(resolveSiteUrl())],
+  plugins: [react(), seoPlugin(resolveSiteUrl()), sitesHostingPlugin()],
   build: {
     chunkSizeWarningLimit: 550,
     rollupOptions: {
