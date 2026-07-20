@@ -1,7 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { cloudflare } from "@cloudflare/vite-plugin";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -114,57 +113,33 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
   };
 }
 
-function sitesHostingPlugin(): Plugin {
-  const workerSource = `const worker = {
-  async fetch(request, env) {
-    const response = await env.ASSETS.fetch(request);
-    if (response.status !== 404 || request.method !== "GET") return response;
-
-    const accept = request.headers.get("accept") ?? "";
-    if (!accept.includes("text/html")) return response;
-
-    const indexUrl = new URL("/index.html", request.url);
-    return env.ASSETS.fetch(new Request(indexUrl, request));
-  },
-};
-
-export default worker;
-`;
-
-  let root = process.cwd();
-
-  return {
-    name: "palcraft-sites-hosting",
-    apply: "build",
-    configResolved(config) {
-      root = config.root;
-    },
-    async buildStart() {
-      await rm(resolve(root, "dist"), { recursive: true, force: true });
-    },
-    async closeBundle() {
-      const serverDirectory = resolve(root, "dist", "server");
-      const metadataDirectory = resolve(root, "dist", ".openai");
-      await mkdir(serverDirectory, { recursive: true });
-      await mkdir(metadataDirectory, { recursive: true });
-      await writeFile(resolve(serverDirectory, "index.js"), workerSource);
-      await cp(resolve(root, ".openai", "hosting.json"), resolve(metadataDirectory, "hosting.json"));
-    },
-  };
-}
-
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [react(), seoPlugin(resolveSiteUrl()), sitesHostingPlugin()],
+  plugins: [
+    react(),
+    seoPlugin(resolveSiteUrl()),
+    cloudflare({
+      config: {
+        name: "palcraft",
+        main: "./worker/index.ts",
+        compatibility_date: "2026-05-22",
+        assets: {
+          binding: "ASSETS",
+          not_found_handling: "single-page-application",
+        },
+      },
+    }),
+  ],
   build: {
-    outDir: "dist/static",
     chunkSizeWarningLimit: 550,
     rollupOptions: {
       output: {
-        manualChunks: {
-          rendering: ["three"],
-          physics: ["matter-js"],
-          interface: ["react", "react-dom", "zustand", "zod"],
+        manualChunks(id) {
+          if (id.includes("/node_modules/three/")) return "rendering";
+          if (id.includes("/node_modules/matter-js/")) return "physics";
+          if (["react", "react-dom", "zustand", "zod"].some((name) => id.includes(`/node_modules/${name}/`))) {
+            return "interface";
+          }
         },
       },
     },

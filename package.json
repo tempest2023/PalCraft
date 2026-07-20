@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run content:compile && bunx --bun vite",
-    "build": "bun run content:validate && bunx --bun tsc && bunx --bun vite build",
+    "build": "bun run content:validate && bunx --bun tsc && bunx --bun vite build && bun scripts/prepare-sites-build.ts",
     "test": "vitest run",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "verify": "bun run test && bun run test:rust && bun run build",
@@ -35,15 +35,18 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.37.1",
     "@tauri-apps/cli": "^2",
     "@types/matter-js": "^0.20.2",
+    "@types/node": "22.19.19",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@types/three": "^0.185.1",
-    "@vitejs/plugin-react": "^4.6.0",
+    "@vitejs/plugin-react": "6.0.2",
     "image-size": "^2.0.2",
     "typescript": "~5.8.3",
-    "vite": "^7.0.4",
-    "vitest": "^4.1.10"
+    "vite": "8.0.13",
+    "vitest": "^4.1.10",
+    "wrangler": "4.92.0"
   }
 }
