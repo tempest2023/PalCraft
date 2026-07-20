@@ -49,5 +49,6 @@ describe("scene progression", () => {
     const progress = sceneUnlockProgress(worldTreeScene, defaultProfile);
     expect(progress).toMatchObject({ unlocked: false, missingRoutes: 9, missingTiers: 0 });
     expect(sceneUnlockLabel(worldTreeScene, progress)).toBe("再完成 9 条路线");
+    expect(sceneUnlockLabel(worldTreeScene, { ...progress, missingTiers: 1 })).toBe("再完成 9 条路线 · 提升最高合成品质");
   });
 });

@@ -4,9 +4,11 @@ import type { FeedbackCue } from "../game/ports";
 
 const AUDIO_ROOT = "/assets/audio";
 
-const cueConfig: Record<FeedbackCue, { file: string; volume: number; vibration?: number }> = {
-  throw: { file: "throw.ogg", volume: 0.26, vibration: 12 },
-  open: { file: "open.ogg", volume: 0.34, vibration: 18 },
+type CueAudioConfig = { file: string; revision?: string; volume: number; vibration?: number };
+
+const cueConfig: Record<FeedbackCue, CueAudioConfig> = {
+  throw: { file: "throw.ogg", revision: "692ee3a6f182", volume: 0.36, vibration: 12 },
+  open: { file: "open.ogg", revision: "5069e3571a77", volume: 0.3, vibration: 18 },
   merge: { file: "merge.ogg", volume: 0.38, vibration: 28 },
   "merge-good": { file: "merge-good.ogg", volume: 0.44, vibration: 34 },
   "merge-amazing": { file: "merge-amazing.ogg", volume: 0.48, vibration: 45 },
@@ -47,7 +49,7 @@ function loadAudioBuffer(path: string) {
   if (cached) return cached;
   const context = getAudioContext();
   if (!context) return Promise.resolve(null);
-  const request = fetch(path)
+  const request = fetch(path, { cache: "no-store" })
     .then((response) => {
       if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
       return response.arrayBuffer();
@@ -56,6 +58,11 @@ function loadAudioBuffer(path: string) {
     .catch(() => null);
   decodedBuffers.set(path, request);
   return request;
+}
+
+function audioAssetPath(folder: "music" | "sfx", file: string, revision?: string) {
+  const path = `${AUDIO_ROOT}/${folder}/${file}`;
+  return revision ? `${path}?v=${revision}` : path;
 }
 
 function installAudioUnlockListener() {
@@ -95,7 +102,7 @@ async function syncBackgroundMusic() {
   const context = getAudioContext();
   if (!context) return;
   const config = musicConfig[requestedMode];
-  const path = `${AUDIO_ROOT}/music/${config.file}`;
+  const path = audioAssetPath("music", config.file);
   const buffer = await loadAudioBuffer(path);
   if (!buffer || revision !== musicRevision || desiredMusic !== requestedMode) return;
 
@@ -117,7 +124,7 @@ async function playSound(cue: FeedbackCue) {
   const context = getAudioContext();
   if (!context) return;
   const config = cueConfig[cue];
-  const path = `${AUDIO_ROOT}/sfx/${config.file}`;
+  const path = audioAssetPath("sfx", config.file, config.revision);
   const buffer = await loadAudioBuffer(path);
   if (!buffer) return;
   if (context.state === "suspended") {
@@ -139,8 +146,8 @@ async function playSound(cue: FeedbackCue) {
 export function preloadFeedbackAudio() {
   if (!getAudioContext()) return Promise.resolve([]);
   const paths = [
-    ...Object.values(cueConfig).map((config) => `${AUDIO_ROOT}/sfx/${config.file}`),
-    ...Object.values(musicConfig).map((config) => `${AUDIO_ROOT}/music/${config.file}`),
+    ...Object.values(cueConfig).map((config) => audioAssetPath("sfx", config.file, config.revision)),
+    ...Object.values(musicConfig).map((config) => audioAssetPath("music", config.file)),
   ];
   installAudioUnlockListener();
   return Promise.all(paths.map((path) => loadAudioBuffer(path)));

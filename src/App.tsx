@@ -567,7 +567,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <article><b>02</b><div><h3>碰撞合成</h3><p>两只同路线、同等级帕鲁稳定接触后，会合成下一阶帕鲁。</p></div></article>
             <article><b>03</b><div><h3>完成订单</h3><p>把目标帕鲁送入顶部终端；完成本局所有订单即可通关。</p></div></article>
             <article><b>04</b><div><h3>善用技能</h3><p>发射台两侧技能可整理场地；阴影完全消退时即可再次使用。</p></div></article>
-            <article><b>05</b><div><h3>获得金币并升级</h3><p>完成订单以及合成 T6、T7 帕鲁会获得金币。前往功能台升级技能、收益与发射冷却。</p></div></article>
+            <article><b>05</b><div><h3>获得金币并升级</h3><p>完成订单以及合成传说、神话品质的帕鲁会获得金币。前往功能台升级技能、收益与发射冷却。</p></div></article>
           </div>
         </section>
       )}
@@ -678,11 +678,11 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             )}
             {mergeSticker && (
               <span
-                className={`merge-sticker merge-sticker--${mergeSticker.tier}`}
+                className={`merge-sticker merge-sticker--${mergeSticker.label.toLowerCase()}`}
                 key={mergeSticker.id}
                 style={{ "--sticker-x": `${mergeSticker.startXPercent}%`, "--sticker-y": `calc(var(--game-top-reserve) + ${mergeSticker.startYPixels}px)` } as CSSProperties}
                 role="status"
-              ><small>T{mergeSticker.tier} MERGE</small><strong>{mergeSticker.label}!</strong></span>
+              ><strong>{mergeSticker.label}</strong></span>
             )}
 
             {combo > 1 && <div className="combo-badge">{combo} COMBO</div>}
@@ -698,7 +698,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   {currentRoute.tiers.map((tier, index) => (
                     <li className={isTierDiscovered(tier, discoveredPalIds) ? "is-found" : ""} key={tier.palId}>
                       <PalPortrait tier={tier} revision={assetRevision} size="small" unknown={!isTierDiscovered(tier, discoveredPalIds)} />
-                      <small className={tierRarityClass(tier.tier)}>T{tier.tier}</small>
                       {index < currentRoute.tiers.length - 1 && <i>›</i>}
                     </li>
                   ))}
@@ -754,7 +753,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <aside className="spawn-pool-panel" aria-label="本局可生成帕鲁及概率">
                 <strong>本局生成池</strong>
                 <ol>{spawnPool.map(({ tier, probability }) => (
-                  <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span className={tierRarityClass(tier.tier)}>T{tier.tier} {tier.displayName}</span><b>{probability.toFixed(probability % 1 === 0 ? 0 : 1)}%</b></li>
+                  <li key={tier.palId}><PalPortrait tier={tier} revision={assetRevision} size="small" /><span className={tierRarityClass(tier.tier)}>{tier.displayName}</span><b>{probability.toFixed(probability % 1 === 0 ? 0 : 1)}%</b></li>
                 ))}</ol>
               </aside>
             )}

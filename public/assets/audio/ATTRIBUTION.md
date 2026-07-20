@@ -9,12 +9,14 @@ All audio added in this directory is available for commercial use under Creative
 
 ## Sound effects
 
-The files in `sfx/` are selected and renamed sounds from Kenney's “Interface Sounds” pack, licensed CC0: https://kenney.nl/assets/interface-sounds
+Most files in `sfx/` are selected and renamed sounds from Kenney's “Interface Sounds” pack, licensed CC0: https://kenney.nl/assets/interface-sounds
+
+`open.ogg` comes from Kenney's “Impact Sounds” pack, also licensed CC0: https://kenney.nl/assets/impact-sounds
 
 Original filenames:
 
-- `throw.ogg` — `bong_001.ogg`
-- `open.ogg` — `open_001.ogg`
+- `throw.ogg` — `drop_001.ogg`
+- `open.ogg` — `impactSoft_medium_002.ogg`
 - `merge.ogg` — `pluck_001.ogg`
 - `merge-good.ogg` — `confirmation_001.ogg`
 - `merge-amazing.ogg` — `maximize_004.ogg`

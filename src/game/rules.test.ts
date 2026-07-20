@@ -105,7 +105,7 @@ describe("game rules", () => {
   });
 
   it("calculates a stable order reward", () => {
-    expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(24);
+    expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(12);
   });
 
   it("randomizes T3-T5 orders without changing their totals or the T6-T7 ending", () => {
@@ -131,8 +131,8 @@ describe("game rules", () => {
 
   it("only awards merge coins for T6 and T7", () => {
     expect(mergeCoinReward(5, 8, 1)).toBe(0);
-    expect(mergeCoinReward(6, 2, 0.5)).toBe(6);
-    expect(mergeCoinReward(7, 3, 0.5)).toBe(11);
+    expect(mergeCoinReward(6, 2, 0.25)).toBe(3);
+    expect(mergeCoinReward(7, 3, 0.25)).toBe(5);
     expect([4, 5, 6, 7].map(tierRarityLabel)).toEqual(["稀有", "史诗", "传说", "神话"]);
   });
 

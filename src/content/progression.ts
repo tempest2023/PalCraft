@@ -207,10 +207,10 @@ export function sceneUnlockProgress(
   };
 }
 
-export function sceneUnlockLabel(scene: SceneDefinition, progress: SceneUnlockProgress) {
+export function sceneUnlockLabel(_scene: SceneDefinition, progress: SceneUnlockProgress) {
   if (progress.unlocked) return "已开放";
   const requirements: string[] = [];
   if (progress.missingRoutes > 0) requirements.push(`再完成 ${progress.missingRoutes} 条路线`);
-  if (progress.missingTiers > 0) requirements.push(`最高达到 T${scene.unlock.minBestTier}`);
+  if (progress.missingTiers > 0) requirements.push("提升最高合成品质");
   return requirements.join(" · ");
 }
