@@ -42,7 +42,7 @@ export const bambooValleyRoute = fixedRoute(
   ["chikipi", "lifmunk", "gumoss", "daedream", "galeclaw", "chillette", "dinossom"],
 );
 export const tideIslandsRoute = fixedRoute(
-  "tide-islands-route", "万潮之路", "跨过群岛与深蓝海沟，最终与万潮之主海誓龙会合。",
+  "tide-islands-route", "万潮之路", "跨过群岛与深蓝海沟，最终与万潮之主覆海龙会合。",
   ["water", "flying", "dragon"], "normal",
   ["fuack", "teafant", "pengullet", "celaray", "surfent", "azurobe", "jormuntide"],
 );
@@ -77,7 +77,7 @@ export const sunshineRoute = fixedRoute(
   ["chikipi", "galeclaw", "nitewing", "beakon", "ragnahawk", "frostallion", "jetragon"],
 );
 export const worldTreeRoute = fixedRoute(
-  "world-tree-route", "终星树冠", "登上世界树冠层，在群星阴影中挑战隐藏的最终首领枯星龙。",
+  "world-tree-route", "终星树冠", "登上世界树冠层，在群星阴影中挑战隐藏的最终首领杰诺多兰。",
   ["dark", "dragon", "legendary", "endgame"], "hard",
   ["lifmunk", "daedream", "tombat", "menasting", "astegon", "jetragon", "xenolord"],
 );
@@ -169,8 +169,8 @@ export const bambooValleyScene = makeScene({
 export const oceanScene = makeScene({
   id: "tide-islands", displayName: "潮风群岛", subtitle: "外海群岛 · 主线 03", description: "横向海流周期改变帕鲁轨迹。",
   route: tideIslandsRoute, order: 3, targetOrders: 15, sphereAsset: "giga", layoutKey: "azure-current",
-  story: "海图被潮水撕成碎片，海誓龙的低鸣却从每一座岛下传来。只有完成群岛订单，才能让航路再次连成一线。",
-  victoryStory: "海誓龙托起沉没的航标，黑色火山在西方露出轮廓。下一站是遍布熔岩的黑曜焦土。",
+  story: "海图被潮水撕成碎片，覆海龙的低鸣却从每一座岛下传来。只有完成群岛订单，才能让航路再次连成一线。",
+  victoryStory: "覆海龙托起沉没的航标，黑色火山在西方露出轮廓。下一站是遍布熔岩的黑曜焦土。",
   modifier: { type: "flow-zone", zoneId: "tidal-stream", label: "周期海流", strength: 1.05, direction: [1, 0] },
   palette: { sky: "#c8e8e2", ground: "#69aeb1", boundary: "#244f5c", accent: "#f2d486" },
 });
@@ -225,8 +225,8 @@ export const sunshineScene = makeScene({
 export const worldTreeScene = makeScene({
   id: "world-tree", displayName: "世界树", subtitle: "树冠禁域 · 主线 10", description: "最终调查区汇集了最危险的环境变化。",
   route: worldTreeRoute, order: 10, targetOrders: 18, sphereAsset: "ancient-2", layoutKey: "world-tree-crown",
-  story: "树冠深处没有庆典，只有来自群星之外的枯星龙。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
-  victoryStory: "枯星龙的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
+  story: "树冠深处没有庆典，只有来自群星之外的杰诺多兰。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
+  victoryStory: "杰诺多兰的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
   modifier: { type: "reward-zone", zoneId: "canopy-blessing", label: "树冠祝福", strength: 1.42 },
   palette: { sky: "#d9e8ca", ground: "#5f8a62", boundary: "#23483b", accent: "#e6d486" },
 });

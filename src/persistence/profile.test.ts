@@ -27,4 +27,12 @@ describe("profile migration", () => {
 
     expect(migrateProfile(savedProfile).settings.musicVolume).toBe(1);
   });
+
+  it("adds Chinese as the default language to older profiles", () => {
+    const profile = structuredClone(defaultProfile);
+    const { language: _language, ...legacySettings } = profile.settings;
+    const savedProfile = { ...profile, settings: legacySettings };
+
+    expect(migrateProfile(savedProfile).settings.language).toBe("zh-CN");
+  });
 });

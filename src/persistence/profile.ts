@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { readPersistenceRecord, writePersistenceRecord } from "../platform/persistence";
+import { supportedLanguages } from "../i18n";
 
 export const UpgradeIdSchema = z.enum([
   "field-capacitor",
@@ -22,6 +23,7 @@ const UpgradeLevelsSchema = z.object({
 });
 
 const PlayerSettingsSchema = z.object({
+  language: z.enum(supportedLanguages).catch("zh-CN").default("zh-CN"),
   soundEnabled: z.boolean(),
   musicVolume: z.number().min(0).max(1).catch(1).default(1),
   hapticsEnabled: z.boolean(),
@@ -106,6 +108,7 @@ export const defaultProfile: Profile = {
     dismissed: false,
   },
   settings: {
+    language: "zh-CN",
     soundEnabled: true,
     musicVolume: 1,
     hapticsEnabled: true,

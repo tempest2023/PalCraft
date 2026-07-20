@@ -208,7 +208,7 @@
         {
           "tier": 5,
           "palId": "galeclaw",
-          "displayName": "疾风隼",
+          "displayName": "天擒鸟",
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
@@ -258,7 +258,7 @@
     {
       "id": "tide-islands-route",
       "displayName": "万潮之路",
-      "description": "跨过群岛与深蓝海沟，最终与万潮之主海誓龙会合。",
+      "description": "跨过群岛与深蓝海沟，最终与万潮之主覆海龙会合。",
       "sceneTags": [
         "water",
         "flying",
@@ -319,7 +319,7 @@
         {
           "tier": 4,
           "palId": "celaray",
-          "displayName": "滑水蛇",
+          "displayName": "鲁米儿",
           "epithet": "潮面飞行",
           "color": "#85d3c7",
           "accent": "#347b75",
@@ -335,7 +335,7 @@
         {
           "tier": 5,
           "palId": "surfent",
-          "displayName": "覆海龙",
+          "displayName": "滑水蛇",
           "epithet": "碧潮长躯",
           "color": "#559ebc",
           "accent": "#285069",
@@ -367,7 +367,7 @@
         {
           "tier": 7,
           "palId": "jormuntide",
-          "displayName": "海誓龙",
+          "displayName": "覆海龙",
           "epithet": "万潮之主",
           "color": "#365f76",
           "accent": "#d0b465",
@@ -699,7 +699,7 @@
         {
           "tier": 4,
           "palId": "galeclaw",
-          "displayName": "疾风隼",
+          "displayName": "天擒鸟",
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
@@ -715,7 +715,7 @@
         {
           "tier": 5,
           "palId": "nitewing",
-          "displayName": "天擒鸟",
+          "displayName": "疾风隼",
           "epithet": "夜空猎手",
           "color": "#8ba7c2",
           "accent": "#3f4a6d",
@@ -826,7 +826,7 @@
         {
           "tier": 4,
           "palId": "galeclaw",
-          "displayName": "疾风隼",
+          "displayName": "天擒鸟",
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
@@ -842,7 +842,7 @@
         {
           "tier": 5,
           "palId": "nitewing",
-          "displayName": "天擒鸟",
+          "displayName": "疾风隼",
           "epithet": "夜空猎手",
           "color": "#8ba7c2",
           "accent": "#3f4a6d",
@@ -937,7 +937,7 @@
         {
           "tier": 3,
           "palId": "galeclaw",
-          "displayName": "疾风隼",
+          "displayName": "天擒鸟",
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
@@ -1048,7 +1048,7 @@
         {
           "tier": 2,
           "palId": "galeclaw",
-          "displayName": "疾风隼",
+          "displayName": "天擒鸟",
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
@@ -1064,7 +1064,7 @@
         {
           "tier": 3,
           "palId": "nitewing",
-          "displayName": "天擒鸟",
+          "displayName": "疾风隼",
           "epithet": "夜空猎手",
           "color": "#8ba7c2",
           "accent": "#3f4a6d",
@@ -1146,7 +1146,7 @@
     {
       "id": "world-tree-route",
       "displayName": "终星树冠",
-      "description": "登上世界树冠层，在群星阴影中挑战隐藏的最终首领枯星龙。",
+      "description": "登上世界树冠层，在群星阴影中挑战隐藏的最终首领杰诺多兰。",
       "sceneTags": [
         "dark",
         "dragon",
@@ -1256,7 +1256,7 @@
         {
           "tier": 7,
           "palId": "xenolord",
-          "displayName": "枯星龙",
+          "displayName": "杰诺多兰",
           "epithet": "终星的灾厄",
           "color": "#77748d",
           "accent": "#d367b5",
@@ -1709,8 +1709,8 @@
         "order": 3,
         "sphereAsset": "giga",
         "targetOrders": 15,
-        "story": "海图被潮水撕成碎片，海誓龙的低鸣却从每一座岛下传来。只有完成群岛订单，才能让航路再次连成一线。",
-        "victoryStory": "海誓龙托起沉没的航标，黑色火山在西方露出轮廓。下一站是遍布熔岩的黑曜焦土。",
+        "story": "海图被潮水撕成碎片，覆海龙的低鸣却从每一座岛下传来。只有完成群岛订单，才能让航路再次连成一线。",
+        "victoryStory": "覆海龙托起沉没的航标，黑色火山在西方露出轮廓。下一站是遍布熔岩的黑曜焦土。",
         "available": true
       },
       "palette": {
@@ -3144,8 +3144,8 @@
         "order": 10,
         "sphereAsset": "ancient-2",
         "targetOrders": 18,
-        "story": "树冠深处没有庆典，只有来自群星之外的枯星龙。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
-        "victoryStory": "枯星龙的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
+        "story": "树冠深处没有庆典，只有来自群星之外的杰诺多兰。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
+        "victoryStory": "杰诺多兰的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
         "available": true
       },
       "palette": {
@@ -4131,5 +4131,5 @@
       }
     }
   ],
-  "contentHash": "d304723ee977e1a9f010298d91456cd120558fdc3a05923be22a7ece41dfbb83"
+  "contentHash": "96c8ace481c1b80af722482e714bf4ef4e82329732664cc842b58d0e8ce28d27"
 }

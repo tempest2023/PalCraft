@@ -4,16 +4,18 @@ import { clearRunSave, loadRunSave, saveRun } from "../persistence/runSave";
 import { emitFeedback, feedbackCueForEvent } from "../platform/feedback";
 import { useGameStore } from "../state/gameStore";
 import { GameSession, type GameSnapshot } from "./GameSession";
+import type { Language } from "../i18n";
 
 interface GameBoardProps {
   scene: SceneDefinition;
   route: MergeRoute;
   contentVersion: string;
   seed: number;
+  language: Language;
   onSessionReady: (session: GameSession) => void;
 }
 
-export function GameBoard({ scene, route, contentVersion, seed, onSessionReady }: GameBoardProps) {
+export function GameBoard({ scene, route, contentVersion, seed, language, onSessionReady }: GameBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,13 +64,14 @@ export function GameBoard({ scene, route, contentVersion, seed, onSessionReady }
       },
       contentVersion,
       seed,
+      language,
     });
     onSessionReady(session);
     return () => {
       window.clearTimeout(completionTimer);
       session.dispose();
     };
-  }, [contentVersion, onSessionReady, route, scene, seed]);
+  }, [contentVersion, language, onSessionReady, route, scene, seed]);
 
   return <div className="game-host" ref={hostRef} />;
 }

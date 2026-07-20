@@ -2,6 +2,7 @@ import { defaultProfile, type Profile, type UpgradeId } from "../persistence/pro
 import type { SceneDefinition } from "./schemas";
 import { z } from "zod";
 import { balanceConfig } from "./balanceConfig";
+import { translate, type Language } from "../i18n";
 
 export const MAGNET_DURATION_TICKS = 90;
 
@@ -167,21 +168,25 @@ function profileAtLevel(upgradeId: UpgradeId, level: number): Profile {
   };
 }
 
-export function upgradeEffectDescription(upgradeId: UpgradeId, level: number) {
+export function upgradeEffectDescription(upgradeId: UpgradeId, level: number, language: Language = "zh-CN") {
   const profile = profileAtLevel(upgradeId, level);
   switch (upgradeId) {
     case "field-capacitor":
-      return `磁吸 ${magnetCooldownTicks(profile) / 60} 秒 · 气流 ${updraftCooldownTicks(profile) / 60} 秒`;
+      return translate(language, "磁吸 {magnet} 秒 · 气流 {updraft} 秒", { magnet: magnetCooldownTicks(profile) / 60, updraft: updraftCooldownTicks(profile) / 60 });
     case "trade-ledger":
-      return `订单金币 +${Math.round((orderRewardMultiplier(profile) - 1) * 100)}%`;
+      return translate(language, "订单金币 +{percent}%", { percent: Math.round((orderRewardMultiplier(profile) - 1) * 100) });
     case "signal-lens":
-      return `重抽消耗 ${rerollCost(profile)} 金币`;
+      return translate(language, "重抽消耗 {cost} 金币", { cost: rerollCost(profile) });
     case "magnet-coil":
-      return ["基础范围 384", "范围 640", "范围 880", "范围 1080", "范围 1240", "全场覆盖"][level] ?? "基础范围 384";
+      return level === 0
+        ? translate(language, "基础范围 384")
+        : level >= 5
+          ? translate(language, "全场覆盖")
+          : translate(language, "范围 {range}", { range: [384, 640, 880, 1080, 1240][level] ?? 384 });
     case "shake-amplifier":
-      return ["气流 1.8 秒", "气流 2.0 秒", "气流 2.2 秒", "气流 2.4 秒", "气流 2.7 秒", "气流 3.0 秒"][level] ?? "气流 1.8 秒";
+      return translate(language, "气流 {seconds} 秒", { seconds: [1.8, 2.0, 2.2, 2.4, 2.7, 3.0][level] ?? 1.8 });
     case "launcher-cooler":
-      return `发射冷却 ${(launcherCooldownTicks(profile) / 60).toFixed(1)} 秒`;
+      return translate(language, "发射冷却 {seconds} 秒", { seconds: (launcherCooldownTicks(profile) / 60).toFixed(1) });
   }
 }
 
