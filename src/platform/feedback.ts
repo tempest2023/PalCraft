@@ -1,90 +1,164 @@
 import type { PlayerSettings } from "../persistence/profile";
-import type { FeedbackCue } from "../game/ports";
 import type { GameEvent } from "../game/domain";
+import type { FeedbackCue } from "../game/ports";
 
 const AUDIO_ROOT = "/assets/audio";
 
 const cueConfig: Record<FeedbackCue, { file: string; volume: number; vibration?: number }> = {
-  throw: { file: "throw.ogg", volume: 0.36, vibration: 12 },
-  open: { file: "open.ogg", volume: 0.38, vibration: 18 },
-  merge: { file: "merge.ogg", volume: 0.42, vibration: 28 },
-  "merge-good": { file: "merge-good.ogg", volume: 0.48, vibration: 34 },
-  "merge-amazing": { file: "merge-amazing.ogg", volume: 0.52, vibration: 45 },
-  "merge-unbelievable": { file: "merge-unbelievable.ogg", volume: 0.56, vibration: 60 },
-  order: { file: "order.ogg", volume: 0.46, vibration: 34 },
-  skill: { file: "skill.ogg", volume: 0.4, vibration: 24 },
-  complete: { file: "complete.ogg", volume: 0.55, vibration: 55 },
-  error: { file: "error.ogg", volume: 0.38, vibration: 20 },
+  throw: { file: "throw.ogg", volume: 0.26, vibration: 12 },
+  open: { file: "open.ogg", volume: 0.34, vibration: 18 },
+  merge: { file: "merge.ogg", volume: 0.38, vibration: 28 },
+  "merge-good": { file: "merge-good.ogg", volume: 0.44, vibration: 34 },
+  "merge-amazing": { file: "merge-amazing.ogg", volume: 0.48, vibration: 45 },
+  "merge-unbelievable": { file: "merge-unbelievable.ogg", volume: 0.5, vibration: 60 },
+  order: { file: "order.ogg", volume: 0.42, vibration: 34 },
+  skill: { file: "skill.ogg", volume: 0.36, vibration: 24 },
+  complete: { file: "complete.ogg", volume: 0.48, vibration: 55 },
+  error: { file: "error.ogg", volume: 0.34, vibration: 20 },
 };
 
-const soundPool = new Map<FeedbackCue, HTMLAudioElement[]>();
-let backgroundMusic: HTMLAudioElement | null = null;
+const musicConfig = {
+  menu: { file: "menu-meadow.ogg", volume: 0.11 },
+  game: { file: "game-upbeat.ogg", volume: 0.17 },
+} as const;
+
+export type BackgroundMusicMode = keyof typeof musicConfig | "off";
+
+let audioContext: AudioContext | null = null;
+const decodedBuffers = new Map<string, Promise<AudioBuffer | null>>();
 let desiredMusic: BackgroundMusicMode = "off";
+let currentMusicMode: Exclude<BackgroundMusicMode, "off"> | null = null;
+let currentMusicSource: AudioBufferSourceNode | null = null;
+let currentMusicGain: GainNode | null = null;
+let musicRevision = 0;
 let unlockListenerInstalled = false;
 
-export type BackgroundMusicMode = "menu" | "game" | "off";
-
-function playableSound(cue: FeedbackCue) {
-  if (typeof Audio === "undefined") return null;
-  const pool = soundPool.get(cue) ?? [];
-  const sound = pool.find((candidate) => candidate.paused || candidate.ended)
-    ?? new Audio(`${AUDIO_ROOT}/sfx/${cueConfig[cue].file}`);
-  if (!pool.includes(sound)) {
-    sound.preload = "auto";
-    pool.push(sound);
-    if (pool.length > 4) pool.shift();
-    soundPool.set(cue, pool);
-  }
-  sound.volume = cueConfig[cue].volume;
-  sound.currentTime = 0;
-  return sound;
+function getAudioContext() {
+  if (typeof window === "undefined") return null;
+  const AudioContextConstructor = window.AudioContext
+    ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextConstructor) return null;
+  audioContext ??= new AudioContextConstructor({ latencyHint: "interactive" });
+  return audioContext;
 }
 
-function playSound(cue: FeedbackCue) {
-  const sound = playableSound(cue);
-  if (sound) void sound.play().catch(() => undefined);
+function loadAudioBuffer(path: string) {
+  const cached = decodedBuffers.get(path);
+  if (cached) return cached;
+  const context = getAudioContext();
+  if (!context) return Promise.resolve(null);
+  const request = fetch(path)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
+      return response.arrayBuffer();
+    })
+    .then((data) => context.decodeAudioData(data))
+    .catch(() => null);
+  decodedBuffers.set(path, request);
+  return request;
 }
 
-function musicFile(mode: Exclude<BackgroundMusicMode, "off">) {
-  return mode === "game" ? `${AUDIO_ROOT}/music/game-upbeat.ogg` : `${AUDIO_ROOT}/music/menu-calm.mp3`;
-}
-
-function installMusicUnlockListener() {
+function installAudioUnlockListener() {
   if (unlockListenerInstalled || typeof document === "undefined") return;
   unlockListenerInstalled = true;
   document.addEventListener("pointerdown", () => {
     unlockListenerInstalled = false;
-    if (desiredMusic !== "off") void backgroundMusic?.play().catch(installMusicUnlockListener);
+    const context = getAudioContext();
+    if (context?.state === "suspended") void context.resume();
+    void syncBackgroundMusic();
   }, { capture: true, once: true });
+}
+
+function stopMusicSource() {
+  if (currentMusicSource) {
+    try {
+      currentMusicSource.stop();
+    } catch {
+      // A source that already ended can be safely discarded.
+    }
+    currentMusicSource.disconnect();
+  }
+  currentMusicGain?.disconnect();
+  currentMusicSource = null;
+  currentMusicGain = null;
+  currentMusicMode = null;
+}
+
+async function syncBackgroundMusic() {
+  const revision = ++musicRevision;
+  if (desiredMusic === "off") {
+    stopMusicSource();
+    return;
+  }
+  const requestedMode = desiredMusic;
+  if (currentMusicMode === desiredMusic && currentMusicSource) return;
+  const context = getAudioContext();
+  if (!context) return;
+  const config = musicConfig[requestedMode];
+  const path = `${AUDIO_ROOT}/music/${config.file}`;
+  const buffer = await loadAudioBuffer(path);
+  if (!buffer || revision !== musicRevision || desiredMusic !== requestedMode) return;
+
+  stopMusicSource();
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  gain.gain.value = config.volume;
+  source.connect(gain).connect(context.destination);
+  source.start();
+  currentMusicSource = source;
+  currentMusicGain = gain;
+  currentMusicMode = requestedMode;
+  if (context.state === "suspended") installAudioUnlockListener();
+}
+
+async function playSound(cue: FeedbackCue) {
+  const context = getAudioContext();
+  if (!context) return;
+  const config = cueConfig[cue];
+  const path = `${AUDIO_ROOT}/sfx/${config.file}`;
+  const buffer = await loadAudioBuffer(path);
+  if (!buffer) return;
+  if (context.state === "suspended") {
+    installAudioUnlockListener();
+    return;
+  }
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  gain.gain.value = config.volume;
+  source.connect(gain).connect(context.destination);
+  source.addEventListener("ended", () => {
+    source.disconnect();
+    gain.disconnect();
+  }, { once: true });
+  source.start();
+}
+
+export function preloadFeedbackAudio() {
+  if (!getAudioContext()) return Promise.resolve([]);
+  const paths = [
+    ...Object.values(cueConfig).map((config) => `${AUDIO_ROOT}/sfx/${config.file}`),
+    ...Object.values(musicConfig).map((config) => `${AUDIO_ROOT}/music/${config.file}`),
+  ];
+  installAudioUnlockListener();
+  return Promise.all(paths.map((path) => loadAudioBuffer(path)));
 }
 
 export function setBackgroundMusic(mode: BackgroundMusicMode, settings: PlayerSettings) {
   desiredMusic = settings.soundEnabled ? mode : "off";
-  if (typeof Audio === "undefined") return;
-  backgroundMusic ??= new Audio();
-  if (desiredMusic === "off") {
-    backgroundMusic.pause();
-    return;
-  }
-  const nextSource = musicFile(desiredMusic);
-  if (!backgroundMusic.src.endsWith(nextSource)) {
-    backgroundMusic.pause();
-    backgroundMusic.src = nextSource;
-    backgroundMusic.load();
-  }
-  backgroundMusic.loop = true;
-  backgroundMusic.preload = "auto";
-  backgroundMusic.volume = desiredMusic === "game" ? 0.2 : 0.16;
-  void backgroundMusic.play().catch(installMusicUnlockListener);
+  void syncBackgroundMusic();
 }
 
 export function stopBackgroundMusic() {
   desiredMusic = "off";
-  backgroundMusic?.pause();
+  musicRevision += 1;
+  stopMusicSource();
 }
 
 export function emitFeedback(cue: FeedbackCue, settings: PlayerSettings) {
-  if (settings.soundEnabled) playSound(cue);
+  if (settings.soundEnabled) void playSound(cue);
   if (settings.hapticsEnabled && typeof navigator !== "undefined" && "vibrate" in navigator) {
     navigator.vibrate(cueConfig[cue].vibration ?? 12);
   }

@@ -179,5 +179,5 @@ export function recordTutorialEvent(profile: Profile, event: TutorialEvent): Pro
 }
 
 export function tutorialComplete(profile: Profile) {
-  return profile.tutorial.thrown && profile.tutorial.merged;
+  return profile.tutorial.thrown && profile.tutorial.merged && profile.tutorial.delivered;
 }

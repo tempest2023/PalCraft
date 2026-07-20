@@ -7,6 +7,15 @@ describe("BalanceConfigSchema", () => {
     expect(balanceConfig.routeCurves.renderDiameters.slice(0, 3)).toEqual([64, 76, 90]);
     expect(balanceConfig.routeCurves.renderDiameters.slice(3)).toEqual([216, 260, 312, 376]);
     expect(Object.values(balanceConfig.routeGenerationWeights).reduce((sum, value) => sum + value, 0)).toBeCloseTo(1);
+    expect(balanceConfig.economy).toMatchObject({
+      mergeCoinsPerTier: 0.5,
+      firstRouteCompletionCoins: 90,
+      repeatRouteCompletionCoins: 30,
+    });
+    expect(balanceConfig.contentGate).toMatchObject({
+      minimumAverageCoins: 25,
+      maximumAverageCoins: 100,
+    });
   });
 
   it("rejects drifting curve lengths and scoring totals", () => {

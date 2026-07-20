@@ -4,7 +4,7 @@ All audio added in this directory is available for commercial use under Creative
 
 ## Background music
 
-- `music/menu-calm.mp3` — “Calm Loop” by wipics, OpenGameArt, CC0 / Public Domain: https://opengameart.org/content/calm-loop
+- `music/menu-meadow.ogg` — “A Small Fire Will Do (Calming Loop)” by Cal McEachern, OpenGameArt, CC0: https://opengameart.org/content/a-small-fire-will-do-calming-loop
 - `music/game-upbeat.ogg` — “Upbeat short Music Loop” by BenjaTheMaker, OpenGameArt, CC0: https://opengameart.org/content/upbeat-short-music-loop-vorbis-oog
 
 ## Sound effects
@@ -13,7 +13,7 @@ The files in `sfx/` are selected and renamed sounds from Kenney's “Interface S
 
 Original filenames:
 
-- `throw.ogg` — `drop_001.ogg`
+- `throw.ogg` — `bong_001.ogg`
 - `open.ogg` — `open_001.ogg`
 - `merge.ogg` — `pluck_001.ogg`
 - `merge-good.ogg` — `confirmation_001.ogg`

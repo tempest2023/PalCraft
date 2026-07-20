@@ -5,7 +5,7 @@ export function getNextTier(tiers: readonly PalTier[], currentTier: number) {
 }
 
 export function orderReward(tier: PalTier, routeMultiplier = 1) {
-  return Math.round(tier.deliveryValue * routeMultiplier);
+  return Math.round(tier.deliveryValue * routeMultiplier * 0.5);
 }
 
 export function orderTierForIndex(orderIndex: number) {

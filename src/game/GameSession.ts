@@ -186,6 +186,8 @@ export class GameSession {
     100,
   );
   private readonly renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  private readonly burstGeometry = new THREE.RingGeometry(18, 25, 32);
+  private readonly ballTexture: THREE.Texture;
   private readonly clockSeed: number;
   private rng: ReturnType<typeof xorshift32>;
   private readonly entities = new Map<string, PalEntity>();
@@ -218,6 +220,7 @@ export class GameSession {
   private nextPal: PalTier;
   private orders: ActiveOrder[] = [];
   private mergeCandidates: MergeCandidate[] = [];
+  private readonly mergeCandidateKeys = new Set<string>();
   private rafId = 0;
   private lastTime = 0;
   private accumulator = 0;
@@ -276,6 +279,10 @@ export class GameSession {
     this.routeIndex = compileRouteIndex(route);
     const orderRng = xorshift32(this.clockSeed ^ 0xa511e9b3);
     this.orderTierPlan = buildOrderTierPlan(sceneDefinition.campaign.targetOrders, () => orderRng.next());
+    this.ballTexture = new THREE.TextureLoader().load(`/assets/spheres/${sceneDefinition.campaign.sphereAsset}.webp`);
+    this.ballTexture.colorSpace = THREE.SRGBColorSpace;
+    this.ballTexture.minFilter = THREE.LinearFilter;
+    this.ballTexture.magFilter = THREE.LinearFilter;
     const savedRun = this.options.runRepository.load();
     this.restorableRun = savedRun
       && savedRun.contentVersion === this.options.contentVersion
@@ -396,7 +403,8 @@ export class GameSession {
     this.magnetTicks = 150;
     const profile = this.options.getProfile();
     this.magnetCooldownTicks = magnetCooldownTicks(profile);
-    this.options.onProfile(recordTutorialEvent(profile, "usedSkill"));
+    const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
+    if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
     this.createMagnetPulse();
     this.pendingToast = "同类磁吸已启动";
     this.recordEvent({ type: "skill.used", tick: this.tick, skill: "magnet" });
@@ -418,7 +426,8 @@ export class GameSession {
       Sleeping.set(entity.body, false);
     }
     this.shakeCooldownTicks = shakeCooldownTicks(profile);
-    this.options.onProfile(recordTutorialEvent(profile, "usedSkill"));
+    const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
+    if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
     this.pendingToast = "场地震荡，棋盘重新洗牌";
     this.recordEvent({ type: "skill.used", tick: this.tick, skill: "shake" });
     this.emitSnapshot();
@@ -512,7 +521,9 @@ export class GameSession {
       ...this.tierTextures.values(),
       ...this.externalTextures.values(),
       this.atlasTexture,
+      this.ballTexture,
     ]);
+    this.burstGeometry.dispose();
     disposeSceneGraphResources(this.scene);
     this.renderer.dispose();
     this.renderer.domElement.remove();
@@ -822,7 +833,11 @@ export class GameSession {
       const b = this.bodyToEntity.get(pair.bodyB.id);
       if (a && b) {
         const [first, second] = a < b ? [a, b] : [b, a];
-        this.mergeCandidates.push({ a: first, b: second });
+        const key = `${first}:${second}`;
+        if (!this.mergeCandidateKeys.has(key)) {
+          this.mergeCandidateKeys.add(key);
+          this.mergeCandidates.push({ a: first, b: second });
+        }
       }
     }
   };
@@ -867,6 +882,7 @@ export class GameSession {
     const updateStartedAt = performance.now();
     this.tick += 1;
     this.mergeCandidates = [];
+    this.mergeCandidateKeys.clear();
     this.processCommands();
     for (const ball of [...this.balls.values()]) if (this.tick - ball.bornAtTick >= 12) this.openBall(ball);
     this.applyMagnet();
@@ -935,10 +951,9 @@ export class GameSession {
     });
     Body.setVelocity(body, velocity);
     const thrownPal = this.nextPal;
-    const texture = this.createBallTexture();
     const view = new THREE.Mesh(
       new THREE.PlaneGeometry(radius * 2.4, radius * 2.4),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ map: this.ballTexture, transparent: true, depthWrite: false }),
     );
     view.position.z = 4;
     this.scene.add(view);
@@ -948,7 +963,8 @@ export class GameSession {
     this.chooseNextPal();
     this.recordEvent({ type: "ball.thrown", tick: this.tick, palId: thrownPal.palId, tier: thrownPal.tier });
     const profile = this.options.getProfile();
-    this.options.onProfile(recordTutorialEvent(profile, "thrown"));
+    const tutorialProfile = recordTutorialEvent(profile, "thrown");
+    if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
     this.pendingToast = `${thrownPal.displayName}正在抵达`;
     this.emitSnapshot();
   }
@@ -998,7 +1014,6 @@ export class GameSession {
     Composite.remove(this.engine.world, ball.body);
     this.scene.remove(ball.view);
     ball.view.geometry.dispose();
-    ball.view.material.map?.dispose();
     ball.view.material.dispose();
     this.balls.delete(ball.body.id);
   }
@@ -1130,7 +1145,7 @@ export class GameSession {
     this.pendingToast = terminal
       ? `${next.displayName}诞生！继续完成剩余订单`
       : `${from.displayName}合成为${next.displayName} · ${this.combo}连锁`;
-    this.persistRun();
+    if (this.startNextMergeCoinFlight()) this.emitSnapshot();
   }
 
   private hostPositionForWorld(x: number, y: number) {
@@ -1253,17 +1268,25 @@ export class GameSession {
   }
 
   private processMergeCoinRewards() {
+    let changed = false;
     if (this.mergeCoinFlight && this.tick >= this.mergeCoinFlightUntilTick) {
       const profile = this.options.getProfile();
       this.coinsEarnedThisRun += this.mergeCoinFlight.reward;
       this.options.onProfile({ ...profile, coins: profile.coins + this.mergeCoinFlight.reward });
       this.mergeCoinFlight = null;
+      changed = true;
     }
-    if (this.mergeCoinFlight || this.pendingMergeCoinRewards.length === 0) return;
+    if (this.startNextMergeCoinFlight()) changed = true;
+    if (changed) this.emitSnapshot();
+  }
+
+  private startNextMergeCoinFlight() {
+    if (this.mergeCoinFlight || this.pendingMergeCoinRewards.length === 0) return false;
     const nextReward = this.pendingMergeCoinRewards.shift();
-    if (!nextReward) return;
+    if (!nextReward) return false;
     this.mergeCoinFlight = nextReward;
-    this.mergeCoinFlightUntilTick = this.tick + 60;
+    this.mergeCoinFlightUntilTick = this.tick + (this.options.getProfile().settings.reducedMotion ? 1 : 60);
+    return true;
   }
 
   private settleAllMergeCoinRewards(emit = true) {
@@ -1593,7 +1616,7 @@ export class GameSession {
 
   private createBurst(x: number, y: number, color: string) {
     const mesh = new THREE.Mesh(
-      new THREE.RingGeometry(18, 25, 32),
+      this.burstGeometry,
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
     );
     mesh.position.copy(this.toScene(x, y));
@@ -1651,7 +1674,6 @@ export class GameSession {
       burst.mesh.material.opacity = burst.initialOpacity * (1 - progress);
       if (progress < 1) continue;
       this.scene.remove(burst.mesh);
-      burst.mesh.geometry.dispose();
       burst.mesh.material.dispose();
       this.bursts.splice(i, 1);
     }
@@ -1817,14 +1839,6 @@ export class GameSession {
       this.textureSource = "generated";
     }
     this.emitSnapshot();
-  }
-
-  private createBallTexture() {
-    const texture = new THREE.TextureLoader().load(`/assets/spheres/${this.sceneDefinition.campaign.sphereAsset}.webp`);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    return texture;
   }
 
   private pointerToWorld(event: PointerEvent) {

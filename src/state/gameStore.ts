@@ -91,6 +91,34 @@ interface GameViewState {
 
 const initialProfile = typeof window === "undefined" ? defaultProfile : loadProfile();
 
+let pendingProfileSave: Profile | null = null;
+let profileSaveScheduled = false;
+
+function flushPendingProfileSave() {
+  const pending = pendingProfileSave;
+  pendingProfileSave = null;
+  profileSaveScheduled = false;
+  if (pending) saveProfile(pending);
+}
+
+function scheduleProfileSave(profile: Profile) {
+  pendingProfileSave = profile;
+  if (profileSaveScheduled || typeof window === "undefined") return;
+  profileSaveScheduled = true;
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(flushPendingProfileSave, { timeout: 750 });
+  } else {
+    globalThis.setTimeout(flushPendingProfileSave, 32);
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushPendingProfileSave);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushPendingProfileSave();
+  });
+}
+
 export const useGameStore = create<GameViewState>((set) => ({
   phase: "intro",
   profile: initialProfile,
@@ -133,7 +161,7 @@ export const useGameStore = create<GameViewState>((set) => ({
   setPhase: (phase) => set({ phase }),
   patchView: (patch) => set(patch),
   applyProfile: (profile) => {
-    saveProfile(profile);
     set({ profile });
+    scheduleProfileSave(profile);
   },
 }));

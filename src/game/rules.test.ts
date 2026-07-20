@@ -105,7 +105,7 @@ describe("game rules", () => {
   });
 
   it("calculates a stable order reward", () => {
-    expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(48);
+    expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(24);
   });
 
   it("randomizes T3-T5 orders without changing their totals or the T6-T7 ending", () => {
@@ -131,8 +131,8 @@ describe("game rules", () => {
 
   it("only awards merge coins for T6 and T7", () => {
     expect(mergeCoinReward(5, 8, 1)).toBe(0);
-    expect(mergeCoinReward(6, 2, 1)).toBe(12);
-    expect(mergeCoinReward(7, 3, 1)).toBe(21);
+    expect(mergeCoinReward(6, 2, 0.5)).toBe(6);
+    expect(mergeCoinReward(7, 3, 0.5)).toBe(11);
     expect([4, 5, 6, 7].map(tierRarityLabel)).toEqual(["稀有", "史诗", "传说", "神话"]);
   });
 
@@ -311,11 +311,13 @@ describe("game rules", () => {
 
   it("tracks tutorial objectives independently of completion order", () => {
     let profile = structuredClone(defaultProfile);
-    profile = recordTutorialEvent(profile, "delivered");
     profile = recordTutorialEvent(profile, "thrown");
-    profile = recordTutorialEvent(profile, "usedSkill");
     expect(tutorialComplete(profile)).toBe(false);
     profile = recordTutorialEvent(profile, "merged");
+    expect(tutorialComplete(profile)).toBe(false);
+    profile = recordTutorialEvent(profile, "usedSkill");
+    expect(tutorialComplete(profile)).toBe(false);
+    profile = recordTutorialEvent(profile, "delivered");
     expect(tutorialComplete(profile)).toBe(true);
   });
 });

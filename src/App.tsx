@@ -20,7 +20,7 @@ import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persist
 import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
 import { useGameStore } from "./state/gameStore";
-import { setBackgroundMusic, stopBackgroundMusic } from "./platform/feedback";
+import { preloadFeedbackAudio, setBackgroundMusic, stopBackgroundMusic } from "./platform/feedback";
 
 function freshSelectionSeed() {
   if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
@@ -182,6 +182,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   }, [screen, sessionEpoch, currentRoute.id]);
 
   useEffect(() => {
+    void preloadFeedbackAudio();
+  }, []);
+
+  useEffect(() => {
     setBackgroundMusic(screen === "game" ? "game" : "menu", profile.settings);
   }, [profile.settings.soundEnabled, screen]);
 
@@ -323,7 +327,9 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const launcherCooldownHeight = `${Math.max(0, Math.min(1, throwCooldownTotal > 0 ? throwCooldown / throwCooldownTotal : 0)) * 100}%`;
   const tutorialHint = !profile.tutorial.thrown
     ? "按住场地拖动瞄准，松手投掷"
-    : "让两只同阶帕鲁相撞；完成所有订单即可通关";
+    : !profile.tutorial.merged
+      ? "让两只同阶帕鲁相撞完成合成"
+      : "把目标帕鲁送入订单区，完成所有订单即可通关";
 
   const openExpeditionFromHome = () => {
     if (!activeRun || !activeRunScene || !activeRunRoute || !canContinueActiveRun) {
@@ -630,13 +636,17 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <header className="game-top-hud">
               <div className="game-coin" title={`${profile.coins} 金币`}><UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong></div>
               <div className={`game-order game-order--${orderTransition}${orders[0]?.doubleReward ? " game-order--double" : ""}`} key={orders[0]?.id ?? orderTransition}>
-                <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} revision={assetRevision} size="small" /> : <i />}</span>
-                <span className="order-copy">
-                  <small><b>{orders[0] ? tierRarityLabel(orders[0].pal.tier) : "订单"}</b> {ordersCompletedThisRun}/{targetOrders}{orders[0]?.doubleReward ? " · 双倍" : ""}</small>
-                  <strong className={orders[0] ? tierRarityClass(orders[0].pal.tier) : undefined}>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
-                  <i className="order-progress" aria-label={`订单进度 ${ordersCompletedThisRun} / ${targetOrders}`}><em style={{ transform: `scaleX(${targetOrders > 0 ? ordersCompletedThisRun / targetOrders : 0})` }} /></i>
-                </span>
-                {orders[0] && <b><UiIcon name="coin" />+{orders[0].reward}</b>}
+                {orders[0]?.doubleReward && <em className="double-order-tag">×2 双倍</em>}
+                <div className="order-main">
+                  <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={`${currentScene.displayName}帕鲁球`} />{orders[0] ? <PalPortrait tier={orders[0].pal} revision={assetRevision} size="small" /> : <i />}</span>
+                  <span className="order-copy">
+                    <small>{orders[0] ? `${tierRarityLabel(orders[0].pal.tier)}订单` : "当前订单"}</small>
+                    <strong className={orders[0] ? tierRarityClass(orders[0].pal.tier) : undefined}>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? "交付完成" : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? "暂无新订单" : "刷新中")}</strong>
+                  </span>
+                  {orders[0] && <b className="order-reward"><UiIcon name="coin" />+{orders[0].reward}</b>}
+                </div>
+                <div className="order-progress-copy"><span>订单进度</span><strong>{ordersCompletedThisRun} / {targetOrders}</strong></div>
+                <i className="order-progress" aria-label={`订单进度 ${ordersCompletedThisRun} / ${targetOrders}`}><em style={{ transform: `scaleX(${targetOrders > 0 ? ordersCompletedThisRun / targetOrders : 0})` }} /></i>
               </div>
               <button className="game-pause" onClick={togglePause} aria-label="暂停">Ⅱ</button>
             </header>
@@ -672,7 +682,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 key={mergeSticker.id}
                 style={{ "--sticker-x": `${mergeSticker.startXPercent}%`, "--sticker-y": `calc(var(--game-top-reserve) + ${mergeSticker.startYPixels}px)` } as CSSProperties}
                 role="status"
-              >{mergeSticker.label}</span>
+              ><small>T{mergeSticker.tier} MERGE</small><strong>{mergeSticker.label}!</strong></span>
             )}
 
             {combo > 1 && <div className="combo-badge">{combo} COMBO</div>}
