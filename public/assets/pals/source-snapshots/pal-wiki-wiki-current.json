@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "provider": "pal-wiki",
+  "capturedAt": "2026-07-18T07:07:30.137Z",
+  "records": [
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Lamball.png",
+      "mappedSpeciesId": "lamball",
+      "snapshotVersion": "15ea3037b217ffaa8d5470c98695c946b8325b62",
+      "displayName": "棉悠悠",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Lamball.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Lamball.png?15ea30",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-15T14:39:07Z",
+        "title": "File:Lamball.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Pengullet.png",
+      "mappedSpeciesId": "pengullet",
+      "snapshotVersion": "a87c0c4c2cf7339454740793f9d6c8db171c9d4a",
+      "displayName": "企丸丸",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Pengullet.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Pengullet.png?a87c0c",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-16T16:28:15Z",
+        "title": "File:Pengullet.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Cattiva.png",
+      "mappedSpeciesId": "cattiva",
+      "snapshotVersion": "2c513c9b7630332dea44d63fc5d910548c14d579",
+      "displayName": "捣蛋猫",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Cattiva.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Cattiva.png?2c513c",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-14T09:37:53Z",
+        "title": "File:Cattiva.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Astegon.png",
+      "mappedSpeciesId": "astegon",
+      "snapshotVersion": "3d2dc942cbe99fc0e6178491610a1ef2cd7300ff",
+      "displayName": "魔渊龙",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Astegon.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Astegon.png?3d2dc9",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-13T11:53:49Z",
+        "title": "File:Astegon.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Lifmunk.png",
+      "mappedSpeciesId": "lifmunk",
+      "snapshotVersion": "d69950aa7b8b80529eae74730379a7636b306c26",
+      "displayName": "翠叶鼠",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Lifmunk.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Lifmunk.png?d69950",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-15T17:26:53Z",
+        "title": "File:Lifmunk.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Teafant.png",
+      "mappedSpeciesId": "teafant",
+      "snapshotVersion": "8c1ad3009e84bed89c402539ecd9201c0774539c",
+      "displayName": "壶小象",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Teafant.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Teafant.png?8c1ad3",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-01-16T14:55:59Z",
+        "title": "File:Teafant.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Chikipi.png",
+      "mappedSpeciesId": "chikipi",
+      "snapshotVersion": "c8a1397aa932a5977069a7b7f7d75ebc445d9fa0",
+      "displayName": "皮皮鸡",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Chikipi.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Chikipi.png?c8a139",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-16T14:08:54Z",
+        "title": "File:Chikipi.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Fuack.png",
+      "mappedSpeciesId": "fuack",
+      "snapshotVersion": "e37a616894cf3b268fdb6ae3f609f497881d0d1a",
+      "displayName": "冲浪鸭",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Fuack.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Fuack.png?e37a61",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-16T16:09:45Z",
+        "title": "File:Fuack.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Beakon.png",
+      "mappedSpeciesId": "beakon",
+      "snapshotVersion": "9e268c364f9c359001cdbcec5b7a0534517b6e98",
+      "displayName": "迅雷鸟",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Beakon.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Beakon.png?9e268c",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-13T14:13:21Z",
+        "title": "File:Beakon.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Chillet.png",
+      "mappedSpeciesId": "chillette",
+      "snapshotVersion": "1a717cfbfb3e6057a4c47bdbfe1350ebaf162f16",
+      "displayName": "疾旋鼬",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Chillet.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Chillet.png?1a717c",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-03T09:19:11Z",
+        "title": "File:Chillet.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Dinossom.png",
+      "mappedSpeciesId": "dinossom",
+      "snapshotVersion": "73ef1a65e113b39556e5055040c6c013bf076ee1",
+      "displayName": "花冠龙",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Dinossom.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Dinossom.png?73ef1a",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-04-13T14:59:11Z",
+        "title": "File:Dinossom.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Nitewing.png",
+      "mappedSpeciesId": "nitewing",
+      "snapshotVersion": "c77f3e2f28cbc2b503e9b7f5a03a2a7026bdea01",
+      "displayName": "天擒鸟",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Nitewing.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Nitewing.png?c77f3e",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-16T09:30:22Z",
+        "title": "File:Nitewing.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Galeclaw.png",
+      "mappedSpeciesId": "galeclaw",
+      "snapshotVersion": "7dc1c501b9a0ba9583f254841583a88b465e0617",
+      "displayName": "疾风隼",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Galeclaw.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Galeclaw.png?7dc1c5",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-05T19:02:57Z",
+        "title": "File:Galeclaw.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Surfent.png",
+      "mappedSpeciesId": "celaray",
+      "snapshotVersion": "f1ca8fcaac861515c88b1643a6ed51b121492b3a",
+      "displayName": "滑水蛇",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Surfent.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Surfent.png?f1ca8f",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-18T15:53:31Z",
+        "title": "File:Surfent.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Ragnahawk.png",
+      "mappedSpeciesId": "ragnahawk",
+      "snapshotVersion": "28962a3d62cc079bfaa130648d66b3630de97858",
+      "displayName": "燧火鸟",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Ragnahawk.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Ragnahawk.png?28962a",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-17T20:35:00Z",
+        "title": "File:Ragnahawk.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Azurobe.png",
+      "mappedSpeciesId": "azurobe",
+      "snapshotVersion": "27c5012260fc14bc0154c0949412605bb2089eaf",
+      "displayName": "碧海龙",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Azurobe.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Azurobe.png?27c501",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-13T13:01:51Z",
+        "title": "File:Azurobe.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Broncherry Aqua.png",
+      "mappedSpeciesId": "jormuntide",
+      "snapshotVersion": "495fc9f59753e86265bc99f04b453bc039b3d9b2",
+      "displayName": "海誓龙",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Broncherry_Aqua.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Broncherry_Aqua.png?495fc9",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-04-15T17:37:47Z",
+        "title": "File:Broncherry Aqua.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Jormuntide.png",
+      "mappedSpeciesId": "surfent",
+      "snapshotVersion": "b9c195fde847de443e6b99964fe87681d71b6e71",
+      "displayName": "覆海龙",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Jormuntide.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Jormuntide.png?b9c195",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-10T09:34:02Z",
+        "title": "File:Jormuntide.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Frostallion.png",
+      "mappedSpeciesId": "frostallion",
+      "snapshotVersion": "bdff29d8bc28d2e26cdbad5bdbc10acc8bd82a42",
+      "displayName": "唤冬兽",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Frostallion.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Frostallion.png?bdff29",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-05T18:26:09Z",
+        "title": "File:Frostallion.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Jetragon.png",
+      "mappedSpeciesId": "jetragon",
+      "snapshotVersion": "4a1f7e7431210b8a8e66d457f8c73d5968f8fa2e",
+      "displayName": "空涡龙",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Jetragon.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Jetragon.png?4a1f7e",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-10T09:10:25Z",
+        "title": "File:Jetragon.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Gumoss.png",
+      "mappedSpeciesId": "gumoss",
+      "snapshotVersion": "d3d4bfb2c897e38339a2e8019299790acf0e9042",
+      "displayName": "叶泥泥",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Gumoss.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Gumoss.png?d3d4bf",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-06-16T16:54:56Z",
+        "title": "File:Gumoss.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Vixy.png",
+      "mappedSpeciesId": "vixy",
+      "snapshotVersion": "1f4a6702f4e5373c3d0fb39c3d17b1f08df2aec8",
+      "displayName": "玉藻狐",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Vixy.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Vixy.png?1f4a67",
+      "tags": [],
+      "raw": {
+        "title": "File:Vixy.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Menasting.png",
+      "mappedSpeciesId": "menasting",
+      "snapshotVersion": "361afcabb30189da56b9cb048de7e167cb871868",
+      "displayName": "冥铠蝎",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Menasting.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Menasting.png?361afc",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-16T06:29:16Z",
+        "title": "File:Menasting.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Tombat.png",
+      "mappedSpeciesId": "tombat",
+      "snapshotVersion": "316209b4095edf68eb282ca1ee962e219d0127d6",
+      "displayName": "猫蝠怪",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Tombat.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Tombat.png?316209",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-18T17:48:38Z",
+        "title": "File:Tombat.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Daedream.png",
+      "mappedSpeciesId": "daedream",
+      "snapshotVersion": "270ca542bb61950e1e84fd6b06f0899eca9ac2f4",
+      "displayName": "寐魔",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Daedream.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Daedream.png?270ca5",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-03T18:46:17Z",
+        "title": "File:Daedream.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Mammorest.png",
+      "mappedSpeciesId": "mammorest",
+      "snapshotVersion": "d26effbe3be1f4cd3afb43e5cf7bf6631dd5b8fd",
+      "displayName": "森猛犸",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Mammorest.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Mammorest.png?d26eff",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-15T19:00:03Z",
+        "title": "File:Mammorest.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Selyne.png",
+      "mappedSpeciesId": "moonqueen",
+      "snapshotVersion": "f76ffbf72075c13ced7f99664ab2c96bbd2619d5",
+      "displayName": "辉月伊",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Selyne.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Selyne.png?f76ffb",
+      "tags": [],
+      "raw": {
+        "timestamp": "2024-08-18T10:20:22Z",
+        "title": "File:Selyne.png"
+      }
+    },
+    {
+      "provider": "pal-wiki",
+      "sourceId": "File:Xenolord icon.png",
+      "mappedSpeciesId": "xenolord",
+      "snapshotVersion": "b6c4779d51c57149ed449a4ef50b9684a4c0fc66",
+      "displayName": "枯星龙",
+      "sourceUrl": "https://palworld.wiki.gg/wiki/File:Xenolord_icon.png",
+      "assetUrl": "https://palworld.wiki.gg/images/Xenolord_icon.png?b6c477",
+      "tags": [],
+      "raw": {
+        "timestamp": "2025-01-04T14:38:11Z",
+        "title": "File:Xenolord icon.png"
+      }
+    }
+  ]
+}

@@ -70,8 +70,8 @@
           "epithet": "冰风长尾",
           "color": "#8fe0dc",
           "accent": "#3c7fa1",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0027071999999999995,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.33499999999999996,
@@ -86,8 +86,8 @@
           "epithet": "森野龙裔",
           "color": "#8fcf75",
           "accent": "#446f3e",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.0030456,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.29,
@@ -102,8 +102,8 @@
           "epithet": "深蓝歌者",
           "color": "#6b8fd0",
           "accent": "#3a4a7c",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.003384,
           "frictionAir": 0.024,
           "restitution": 0.245,
@@ -118,8 +118,8 @@
           "epithet": "草原的古老守望者",
           "color": "#66894f",
           "accent": "#d5c568",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.0037224,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.19999999999999996,
@@ -176,10 +176,10 @@
         {
           "tier": 3,
           "palId": "gumoss",
-          "displayName": "玉藻狐",
-          "epithet": "苔原幻影",
-          "color": "#8fba73",
-          "accent": "#536642",
+          "displayName": "叶泥泥",
+          "epithet": "新芽泥团",
+          "color": "#b99a68",
+          "accent": "#617b31",
           "renderDiameter": 90,
           "collisionRadius": 39,
           "density": 0.0023688,
@@ -196,8 +196,8 @@
           "epithet": "幽光梦行",
           "color": "#8d78ad",
           "accent": "#43395d",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0027071999999999995,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.33499999999999996,
@@ -212,8 +212,8 @@
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.0030456,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.29,
@@ -228,8 +228,8 @@
           "epithet": "冰风长尾",
           "color": "#8fe0dc",
           "accent": "#3c7fa1",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.003384,
           "frictionAir": 0.024,
           "restitution": 0.245,
@@ -244,8 +244,8 @@
           "epithet": "森野龙裔",
           "color": "#8fcf75",
           "accent": "#446f3e",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.0037224,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.19999999999999996,
@@ -323,8 +323,8 @@
           "epithet": "潮面飞行",
           "color": "#85d3c7",
           "accent": "#347b75",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0028799999999999997,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.33499999999999996,
@@ -339,8 +339,8 @@
           "epithet": "碧潮长躯",
           "color": "#559ebc",
           "accent": "#285069",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.00324,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.29,
@@ -355,8 +355,8 @@
           "epithet": "深蓝歌者",
           "color": "#6b8fd0",
           "accent": "#3a4a7c",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.0036,
           "frictionAir": 0.024,
           "restitution": 0.245,
@@ -371,8 +371,8 @@
           "epithet": "万潮之主",
           "color": "#365f76",
           "accent": "#d0b465",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.00396,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.19999999999999996,
@@ -413,11 +413,11 @@
         },
         {
           "tier": 2,
-          "palId": "gumoss",
+          "palId": "vixy",
           "displayName": "玉藻狐",
-          "epithet": "苔原幻影",
-          "color": "#8fba73",
-          "accent": "#536642",
+          "epithet": "草原寻宝狐",
+          "color": "#d8b789",
+          "accent": "#7b674b",
           "renderDiameter": 76,
           "collisionRadius": 33,
           "density": 0.00216,
@@ -450,8 +450,8 @@
           "epithet": "暗夜巡游",
           "color": "#5c6d92",
           "accent": "#353655",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0028799999999999997,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.33499999999999996,
@@ -466,8 +466,8 @@
           "epithet": "黑甲遗民",
           "color": "#4d5962",
           "accent": "#b85e64",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.00324,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.29,
@@ -482,8 +482,8 @@
           "epithet": "赤焰远翼",
           "color": "#d97957",
           "accent": "#663c47",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.0036,
           "frictionAir": 0.024,
           "restitution": 0.245,
@@ -498,8 +498,8 @@
           "epithet": "深渊重翼",
           "color": "#57536f",
           "accent": "#d16a72",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.00396,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.19999999999999996,
@@ -572,13 +572,13 @@
         },
         {
           "tier": 4,
-          "palId": "gumoss",
+          "palId": "vixy",
           "displayName": "玉藻狐",
-          "epithet": "苔原幻影",
-          "color": "#8fba73",
-          "accent": "#536642",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "epithet": "草原寻宝狐",
+          "color": "#d8b789",
+          "accent": "#7b674b",
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0028799999999999997,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.33499999999999996,
@@ -593,8 +593,8 @@
           "epithet": "暗夜巡游",
           "color": "#5c6d92",
           "accent": "#353655",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.00324,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.29,
@@ -609,8 +609,8 @@
           "epithet": "雷羽破空",
           "color": "#e9ce52",
           "accent": "#3d5263",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.0036,
           "frictionAir": 0.024,
           "restitution": 0.245,
@@ -625,8 +625,8 @@
           "epithet": "黑甲遗民",
           "color": "#4d5962",
           "accent": "#b85e64",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.00396,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.19999999999999996,
@@ -703,8 +703,8 @@
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
@@ -719,8 +719,8 @@
           "epithet": "夜空猎手",
           "color": "#8ba7c2",
           "accent": "#3f4a6d",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.0036288,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.26,
@@ -735,8 +735,8 @@
           "epithet": "雷羽破空",
           "color": "#e9ce52",
           "accent": "#3d5263",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.004032,
           "frictionAir": 0.024,
           "restitution": 0.215,
@@ -751,8 +751,8 @@
           "epithet": "极霜天骑",
           "color": "#cfeaf0",
           "accent": "#6388a7",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16999999999999996,
@@ -764,12 +764,12 @@
     },
     {
       "id": "sakura-island-route",
-      "displayName": "樱火巡礼",
-      "description": "追随花瓣与暖风越过岛屿，让燧火鸟点燃通往天坠之地的航标。",
+      "displayName": "月樱巡礼",
+      "description": "追随花瓣与暖风越过岛屿，最终在月色中与辉月伊会合。",
       "sceneTags": [
         "nature",
         "summer",
-        "fire"
+        "dark"
       ],
       "difficulty": "hard",
       "difficultyScore": 1.2,
@@ -830,8 +830,8 @@
           "epithet": "追风利爪",
           "color": "#d9cec1",
           "accent": "#685d5a",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
@@ -846,8 +846,8 @@
           "epithet": "夜空猎手",
           "color": "#8ba7c2",
           "accent": "#3f4a6d",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.0036288,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.26,
@@ -862,8 +862,8 @@
           "epithet": "森野龙裔",
           "color": "#8fcf75",
           "accent": "#446f3e",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.004032,
           "frictionAir": 0.024,
           "restitution": 0.215,
@@ -873,19 +873,19 @@
         },
         {
           "tier": 7,
-          "palId": "ragnahawk",
-          "displayName": "燧火鸟",
-          "epithet": "赤焰远翼",
-          "color": "#d97957",
-          "accent": "#663c47",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "palId": "moonqueen",
+          "displayName": "辉月伊",
+          "epithet": "悬于夜空的明月",
+          "color": "#697091",
+          "accent": "#d7c7eb",
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16999999999999996,
           "spawnWeight": 0,
           "deliveryValue": 888,
-          "rarity": 4
+          "rarity": 5
         }
       ]
     },
@@ -957,8 +957,8 @@
           "epithet": "暗夜巡游",
           "color": "#5c6d92",
           "accent": "#353655",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
@@ -973,8 +973,8 @@
           "epithet": "雷羽破空",
           "color": "#e9ce52",
           "accent": "#3d5263",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.0036288,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.26,
@@ -989,8 +989,8 @@
           "epithet": "黑甲遗民",
           "color": "#4d5962",
           "accent": "#b85e64",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.004032,
           "frictionAir": 0.024,
           "restitution": 0.215,
@@ -1005,8 +1005,8 @@
           "epithet": "深渊重翼",
           "color": "#57536f",
           "accent": "#d16a72",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16999999999999996,
@@ -1084,8 +1084,8 @@
           "epithet": "雷羽破空",
           "color": "#e9ce52",
           "accent": "#3d5263",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
@@ -1100,8 +1100,8 @@
           "epithet": "赤焰远翼",
           "color": "#d97957",
           "accent": "#663c47",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.0036288,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.26,
@@ -1116,8 +1116,8 @@
           "epithet": "极霜天骑",
           "color": "#cfeaf0",
           "accent": "#6388a7",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.004032,
           "frictionAir": 0.024,
           "restitution": 0.215,
@@ -1132,8 +1132,8 @@
           "epithet": "天穹终点",
           "color": "#d9d5c9",
           "accent": "#e9684a",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16999999999999996,
@@ -1212,8 +1212,8 @@
           "epithet": "黑甲遗民",
           "color": "#4d5962",
           "accent": "#b85e64",
-          "renderDiameter": 108,
-          "collisionRadius": 46,
+          "renderDiameter": 216,
+          "collisionRadius": 93,
           "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
@@ -1228,8 +1228,8 @@
           "epithet": "深渊重翼",
           "color": "#57536f",
           "accent": "#d16a72",
-          "renderDiameter": 130,
-          "collisionRadius": 56,
+          "renderDiameter": 260,
+          "collisionRadius": 112,
           "density": 0.0036288,
           "frictionAir": 0.026000000000000002,
           "restitution": 0.26,
@@ -1244,8 +1244,8 @@
           "epithet": "天穹终点",
           "color": "#d9d5c9",
           "accent": "#e9684a",
-          "renderDiameter": 156,
-          "collisionRadius": 67,
+          "renderDiameter": 312,
+          "collisionRadius": 134,
           "density": 0.004032,
           "frictionAir": 0.024,
           "restitution": 0.215,
@@ -1260,8 +1260,8 @@
           "epithet": "终星的灾厄",
           "color": "#77748d",
           "accent": "#d367b5",
-          "renderDiameter": 188,
-          "collisionRadius": 81,
+          "renderDiameter": 376,
+          "collisionRadius": 162,
           "density": 0.0044352,
           "frictionAir": 0.022000000000000002,
           "restitution": 0.16999999999999996,
@@ -1389,9 +1389,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -1429,32 +1429,7 @@
             "x": 332,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-moss-stone",
-              "geometry": {
-                "shape": "circle",
-                "x": 188,
-                "y": 742,
-                "radius": 28
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-moss-stone",
-              "geometry": {
-                "shape": "circle",
-                "x": 524,
-                "y": 668,
-                "radius": 34
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "meadow-stones-delivery",
@@ -1462,9 +1437,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -1618,9 +1593,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -1658,36 +1633,7 @@
             "x": 346,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-bamboo",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 205,
-                "y": 710,
-                "width": 132,
-                "height": 18,
-                "angle": -0.32
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-bamboo",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 515,
-                "y": 690,
-                "width": 132,
-                "height": 18,
-                "angle": 0.32
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "bamboo-grove-delivery",
@@ -1695,9 +1641,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -1856,9 +1802,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -1896,32 +1842,7 @@
             "x": 388,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-islet",
-              "geometry": {
-                "shape": "circle",
-                "x": 174,
-                "y": 702,
-                "radius": 34
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-islet",
-              "geometry": {
-                "shape": "circle",
-                "x": 548,
-                "y": 760,
-                "radius": 30
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "tidal-islets-delivery",
@@ -1929,9 +1850,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2090,9 +2011,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2128,32 +2049,7 @@
             "x": 340,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-basalt",
-              "geometry": {
-                "shape": "circle",
-                "x": 198,
-                "y": 756,
-                "radius": 34
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-basalt",
-              "geometry": {
-                "shape": "circle",
-                "x": 522,
-                "y": 700,
-                "radius": 38
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "crater-spines-delivery",
@@ -2161,9 +2057,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2322,9 +2218,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2362,36 +2258,7 @@
             "x": 344,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-ruin",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 208,
-                "y": 716,
-                "width": 132,
-                "height": 18,
-                "angle": -0.22
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-ruin",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 508,
-                "y": 650,
-                "width": 142,
-                "height": 18,
-                "angle": 0.2
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "ruin-gates-delivery",
@@ -2399,9 +2266,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2555,9 +2422,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2595,36 +2462,7 @@
             "x": 376,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-ice-ridge",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 198,
-                "y": 688,
-                "width": 126,
-                "height": 18,
-                "angle": 0.3
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-ice-ridge",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 522,
-                "y": 752,
-                "width": 126,
-                "height": 18,
-                "angle": -0.3
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "ice-ridges-delivery",
@@ -2632,9 +2470,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2681,7 +2519,7 @@
       "biomeTags": [
         "nature",
         "summer",
-        "fire"
+        "dark"
       ],
       "unlock": {
         "minCompletedRoutes": 6,
@@ -2696,8 +2534,8 @@
         "order": 7,
         "sphereAsset": "ultimate",
         "targetOrders": 17,
-        "story": "岛上的花期被燧火鸟困在同一天。你与捣蛋猫追随花瓣，寻找通往天空裂隙的航标。",
-        "victoryStory": "燧火鸟点燃花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
+        "story": "岛上的花期被异常月光困在同一天。你与捣蛋猫追随花瓣，寻找辉月伊与通往天空裂隙的航标。",
+        "victoryStory": "辉月伊用月光点亮花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
         "available": true
       },
       "palette": {
@@ -2789,9 +2627,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -2827,32 +2665,7 @@
             "x": 350,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-grove",
-              "geometry": {
-                "shape": "circle",
-                "x": 178,
-                "y": 720,
-                "radius": 30
-              },
-              "colorRole": "accent",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-grove",
-              "geometry": {
-                "shape": "circle",
-                "x": 542,
-                "y": 652,
-                "radius": 32
-              },
-              "colorRole": "accent",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "sun-groves-delivery",
@@ -2860,9 +2673,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3015,9 +2828,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3053,36 +2866,7 @@
             "x": 382,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-prism",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 206,
-                "y": 720,
-                "width": 118,
-                "height": 18,
-                "angle": -0.48
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-prism",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 514,
-                "y": 720,
-                "width": 118,
-                "height": 18,
-                "angle": 0.48
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "pulse-prisms-delivery",
@@ -3090,9 +2874,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3251,9 +3035,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3289,36 +3073,7 @@
             "x": 374,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-sun-gate",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 198,
-                "y": 700,
-                "width": 142,
-                "height": 18,
-                "angle": -0.4
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-sun-gate",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 522,
-                "y": 700,
-                "width": 142,
-                "height": 18,
-                "angle": 0.4
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "sunshine-gates-delivery",
@@ -3326,9 +3081,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3482,9 +3237,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3520,36 +3275,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -3557,9 +3283,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3713,9 +3439,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3751,36 +3477,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -3788,9 +3485,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3944,9 +3641,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -3982,36 +3679,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -4019,9 +3687,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -4175,9 +3843,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -4213,36 +3881,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -4250,9 +3889,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -4406,9 +4045,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -4444,36 +4083,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -4481,9 +4091,9 @@
               "geometry": {
                 "shape": "rectangle",
                 "x": 360,
-                "y": 80,
+                "y": 86,
                 "width": 692,
-                "height": 132,
+                "height": 144,
                 "angle": 0
               }
             },
@@ -4521,5 +4131,5 @@
       }
     }
   ],
-  "contentHash": "72a73de2e58ee2792e0f0807d0fcc998c2c47da6d13bf8aa8c2b256539fc59ff"
+  "contentHash": "d304723ee977e1a9f010298d91456cd120558fdc3a05923be22a7ece41dfbb83"
 }

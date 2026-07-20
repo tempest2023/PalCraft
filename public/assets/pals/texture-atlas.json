@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-18T05:39:49.289Z",
-  "sourceHash": "4ed8c2a0eb6ed0a0a74c63c8f4201a348c625d4192a294a46ff6b8da93c438b7",
+  "generatedAt": "2026-07-18T10:07:35.328Z",
+  "sourceHash": "0a570d88695e93c1bf14f071748f843b4b39d7e2d5db2e67ed215061cb573334",
   "columns": 7,
   "rows": 4,
   "paddingRatio": 0.015625,
@@ -13,7 +13,7 @@
       "url": "/assets/pals/texture-atlas-128.webp",
       "width": 896,
       "height": 512,
-      "contentHash": "fa6259cf9104756e3f7b8180b0a1a063875fb022a515d6630a53400aaa35198e"
+      "contentHash": "1b76eb66dd94cb9ca9bcfe82eabd046979516b732b859bcc220811c662f86488"
     },
     {
       "id": "scale-2",
@@ -22,7 +22,7 @@
       "url": "/assets/pals/texture-atlas-256.webp",
       "width": 1792,
       "height": 1024,
-      "contentHash": "817c6f6fa6b1f38cc3a56f309380d264c0ff7e39d1915fabc4428ad1701d439f"
+      "contentHash": "4fe16236b1da9daebe90fdd868fe5b29f19603aab60bfca465c11edf4a06048f"
     }
   ],
   "entries": [
@@ -198,7 +198,7 @@
       ]
     },
     {
-      "speciesId": "nitewing",
+      "speciesId": "moonqueen",
       "uv": [
         0.7165178571,
         0.25390625,
@@ -207,7 +207,7 @@
       ]
     },
     {
-      "speciesId": "pengullet",
+      "speciesId": "nitewing",
       "uv": [
         0.859375,
         0.25390625,
@@ -216,7 +216,7 @@
       ]
     },
     {
-      "speciesId": "ragnahawk",
+      "speciesId": "pengullet",
       "uv": [
         0.0022321429,
         0.00390625,
@@ -225,7 +225,7 @@
       ]
     },
     {
-      "speciesId": "surfent",
+      "speciesId": "ragnahawk",
       "uv": [
         0.1450892857,
         0.00390625,
@@ -234,7 +234,7 @@
       ]
     },
     {
-      "speciesId": "teafant",
+      "speciesId": "surfent",
       "uv": [
         0.2879464286,
         0.00390625,
@@ -243,7 +243,7 @@
       ]
     },
     {
-      "speciesId": "tombat",
+      "speciesId": "teafant",
       "uv": [
         0.4308035714,
         0.00390625,
@@ -252,11 +252,29 @@
       ]
     },
     {
-      "speciesId": "xenolord",
+      "speciesId": "tombat",
       "uv": [
         0.5736607143,
         0.00390625,
         0.7120535714,
+        0.24609375
+      ]
+    },
+    {
+      "speciesId": "vixy",
+      "uv": [
+        0.7165178571,
+        0.00390625,
+        0.8549107143,
+        0.24609375
+      ]
+    },
+    {
+      "speciesId": "xenolord",
+      "uv": [
+        0.859375,
+        0.00390625,
+        0.9977678571,
         0.24609375
       ]
     }

@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { defaultProfile, migrateProfile } from "./profile";
+
+describe("profile migration", () => {
+  it("starts a new player with no coins", () => {
+    expect(defaultProfile.coins).toBe(0);
+  });
+
+  it("preserves old 玉藻狐 discoveries when gumoss becomes the 叶泥泥 ID", () => {
+    const legacyProfile = {
+      ...structuredClone(defaultProfile),
+      schemaVersion: 3,
+      discoveredPalIds: ["lifmunk", "gumoss", "gumoss"],
+    };
+
+    const migrated = migrateProfile(legacyProfile);
+
+    expect(migrated.schemaVersion).toBe(4);
+    expect(migrated.discoveredPalIds).toEqual(["lifmunk", "vixy"]);
+    expect(migrated.discoveredPalIds).not.toContain("gumoss");
+  });
+
+  it("adds the default music volume to profiles saved before volume controls existed", () => {
+    const profile = structuredClone(defaultProfile);
+    const { musicVolume: _musicVolume, ...legacySettings } = profile.settings;
+    const savedProfile = { ...profile, settings: legacySettings };
+
+    expect(migrateProfile(savedProfile).settings.musicVolume).toBe(1);
+  });
+});

@@ -29,10 +29,6 @@ export const BalanceConfigSchema = z.object({
     normal: z.object({ score: z.number().nonnegative(), rewardMultiplier: z.number().positive() }),
     hard: z.object({ score: z.number().nonnegative(), rewardMultiplier: z.number().positive() }),
   }),
-  mergeRules: z.object({
-    maxImmediateRelativeSpeed: z.number().positive(),
-    sustainedContactTicks: z.number().int().positive(),
-  }),
   contentGate: z.object({
     runsPerCombination: z.number().int().positive(),
     minimumCompletionRate: z.number().min(0).max(1),
@@ -53,7 +49,7 @@ export const BalanceConfigSchema = z.object({
 
 export const balanceConfig = BalanceConfigSchema.parse({
   routeCurves: {
-    renderDiameters: [64, 76, 90, 108, 130, 156, 188],
+    renderDiameters: [64, 76, 90, 216, 260, 312, 376],
     deliveryValues: [8, 18, 38, 78, 160, 340, 888],
     spawnWeights: [62, 28, 10, 0, 0, 0, 0],
   },
@@ -68,23 +64,19 @@ export const balanceConfig = BalanceConfigSchema.parse({
     normal: { score: 1, rewardMultiplier: 1 },
     hard: { score: 1.2, rewardMultiplier: 1.18 },
   },
-  mergeRules: {
-    maxImmediateRelativeSpeed: 7.5,
-    sustainedContactTicks: 8,
-  },
   contentGate: {
     runsPerCombination: 20,
     minimumCompletionRate: 0.9,
     maximumAverageSeconds: 120,
-    minimumAverageCoins: 100,
-    maximumAverageCoins: 400,
+    minimumAverageCoins: 14,
+    maximumAverageCoins: 45,
     maximumOverloadRunRate: 0.5,
     maximumPeakEntities: 20,
   },
   economy: {
-    mergeCoinsPerTier: 1,
-    firstRouteCompletionCoins: 180,
-    repeatRouteCompletionCoins: 60,
+    mergeCoinsPerTier: 0.25,
+    firstRouteCompletionCoins: 45,
+    repeatRouteCompletionCoins: 15,
     orderRewardPerLedgerLevel: 0.1,
     upgradeCostGrowthPerLevel: 0.85,
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dragonRoute } from "./gameContent";
+import { dragonRoute, routes } from "./gameContent";
 import { palCatalog, palCatalogById } from "./palCatalog";
 import { compileRouteAuthoring, generateRouteCandidates } from "./routeCompiler";
 import { generatedRouteTemplates } from "./routeTemplates";
@@ -15,7 +15,7 @@ describe("route authoring compiler", () => {
       "azurobe",
       "mammorest",
     ]);
-    expect(dragonRoute.tiers.map((tier) => tier.renderDiameter)).toEqual([64, 76, 90, 108, 130, 156, 188]);
+    expect(dragonRoute.tiers.map((tier) => tier.renderDiameter)).toEqual([64, 76, 90, 216, 260, 312, 376]);
     expect(dragonRoute.tiers.map((tier) => tier.deliveryValue)).toEqual([8, 18, 38, 78, 160, 340, 888]);
     expect(dragonRoute.difficultyScore).toBe(0.85);
     expect(dragonRoute.rewardMultiplier).toBe(0.92);
@@ -52,5 +52,14 @@ describe("route authoring compiler", () => {
     expect(runtime.id).toBe(template.id);
     expect(runtime.tiers.map((tier) => tier.tier)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(runtime.tiers[runtime.tiers.length - 1]?.palId).toBe("jetragon");
+  });
+
+  it("keeps every route visually and physically larger at each tier", () => {
+    for (const route of routes) {
+      for (let index = 1; index < route.tiers.length; index += 1) {
+        expect(route.tiers[index].renderDiameter, `${route.id} T${index + 1} render size`).toBeGreaterThan(route.tiers[index - 1].renderDiameter);
+        expect(route.tiers[index].collisionRadius, `${route.id} T${index + 1} collision size`).toBeGreaterThan(route.tiers[index - 1].collisionRadius);
+      }
+    }
   });
 });

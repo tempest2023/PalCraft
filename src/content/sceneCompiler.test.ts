@@ -15,11 +15,21 @@ describe("scene compiler", () => {
     expect(getLayoutVariant(grasslandScene, "missing").id).toBe(grasslandScene.defaultLayoutVariantId);
   });
 
+  it("keeps every playable layout free of internal blockers", () => {
+    for (const variants of Object.values(sceneLayouts)) {
+      for (const variant of variants) {
+        expect(variant.staticBodies, variant.id).toEqual([]);
+      }
+    }
+  });
+
   it("tests rotated rectangles and circles with one geometry helper", () => {
     const delivery = getSensorZone(sceneLayouts["verdant-basin"][0], "delivery");
     const modifier = getSensorZone(sceneLayouts["ember-crater"][0], "modifier");
     expect(zoneContainsPoint(delivery, 360, 76)).toBe(true);
     expect(zoneContainsPoint(delivery, 20, 76)).toBe(true);
+    expect(zoneContainsPoint(delivery, 360, 158)).toBe(true);
+    expect(zoneContainsPoint(delivery, 360, 159)).toBe(false);
     expect(zoneContainsPoint(modifier, 360, 620)).toBe(true);
     expect(zoneContainsPoint(modifier, 510, 620)).toBe(false);
   });

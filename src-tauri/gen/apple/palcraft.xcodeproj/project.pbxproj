@@ -8,10 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		14E796F302124077C8171C18 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3817A70865279209904CEF59 /* CoreGraphics.framework */; };
-		41FE8C63FDB32B9591A3A22A /* libapp.a in Resources */ = {isa = PBXBuildFile; fileRef = F6117ADC077A7F78E12386E8 /* libapp.a */; };
 		50F904E5D3825597D55C57D5 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C4DDF7B1A701860BE31D4FBB /* WebKit.framework */; };
 		6E5634B782B2C4DE6D995718 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 377816E1168276D6998FA9F7 /* Metal.framework */; };
-		76BA25B87185C2CB2276E12C /* libapp.a in Resources */ = {isa = PBXBuildFile; fileRef = 252FC4C5EF07A5BBD75888C7 /* libapp.a */; };
 		82A992699D544C807200B737 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D13F70007C55079F9A6162C3 /* Assets.xcassets */; };
 		88C5D4C68F7396E576981D8E /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B9311E72C4DDD40BB14BF7FA /* MetalKit.framework */; };
 		8C581A5C80D538E142576CE2 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 08A40C45412F1B7E1F10C280 /* libapp.a */; };
@@ -180,7 +178,7 @@
 			path = release;
 			sourceTree = "<group>";
 		};
-		"TEMP_031BD490-4976-442A-9736-BC932A172D9B" /* x86_64 */ = {
+		"TEMP_8D4359C2-4E9A-4F56-820F-C8767881BA3C" /* x86_64 */ = {
 			isa = PBXGroup;
 			children = (
 			);
@@ -248,8 +246,6 @@
 				82A992699D544C807200B737 /* Assets.xcassets in Resources */,
 				E8EAE28B8FA7F58D274C1DD3 /* LaunchScreen.storyboard in Resources */,
 				916F90C8BE8E2171EAF5CFA4 /* assets in Resources */,
-				41FE8C63FDB32B9591A3A22A /* libapp.a in Resources */,
-				76BA25B87185C2CB2276E12C /* libapp.a in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -275,7 +271,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "bun tauri ios xcode-script -v --platform ${PLATFORM_DISPLAY_NAME:?} --sdk-root ${SDKROOT:?} --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration ${CONFIGURATION:?} ${FORCE_COLOR} ${ARCHS:?}";
+			shellScript = "bun \"${SRCROOT}/../../../node_modules/@tauri-apps/cli/tauri.js\" ios xcode-script -v --platform ${PLATFORM_DISPLAY_NAME:?} --sdk-root ${SDKROOT:?} --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration ${CONFIGURATION:?} ${FORCE_COLOR} ${ARCHS:?}";
 		};
 /* End PBXShellScriptBuildPhase section */
 

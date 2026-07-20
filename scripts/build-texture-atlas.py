@@ -69,7 +69,13 @@ for variant_index, cell_size in enumerate(cell_sizes):
     for index, entry in enumerate(texture_entries):
         source_path = public_root / entry["texture"]["url"].lstrip("/")
         with Image.open(source_path) as source:
-            portrait = ImageOps.contain(source.convert("RGBA"), (content_size, content_size), Image.Resampling.LANCZOS)
+            rgba = source.convert("RGBA")
+            visible_bounds = rgba.getchannel("A").getbbox()
+            if visible_bounds is None:
+                raise RuntimeError(f"Texture has no visible pixels: {source_path}")
+            # Normalize transparent padding at build time so the authored tier
+            # diameter controls the visible Pal size instead of each source's canvas.
+            portrait = ImageOps.contain(rgba.crop(visible_bounds), (content_size, content_size), Image.Resampling.LANCZOS)
         column = index % columns
         row = index // columns
         x = column * cell_size + padding + (content_size - portrait.width) // 2

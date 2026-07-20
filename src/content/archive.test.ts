@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dragonRoute, skyRoute } from "./gameContent";
+import { bambooValleyRoute, dragonRoute, obsidianRoute, sandstoneRoute, skyRoute } from "./gameContent";
 import { indexRouteNamesByPalId, isTierDiscovered, resolveRouteBestTier } from "./archive";
 
 describe("specimen archive", () => {
@@ -19,5 +19,15 @@ describe("specimen archive", () => {
   it("indexes shared terminal Pals without duplicate route names", () => {
     const index = indexRouteNamesByPalId([dragonRoute, skyRoute]);
     expect(index.get("pengullet")).toEqual([dragonRoute.displayName, skyRoute.displayName]);
+  });
+
+  it("keeps 叶泥泥 in 翠竹灵踪 while preserving 玉藻狐 on its other routes", () => {
+    expect(bambooValleyRoute.tiers[2]).toMatchObject({ palId: "gumoss", displayName: "叶泥泥" });
+    expect(obsidianRoute.tiers[1]).toMatchObject({ palId: "vixy", displayName: "玉藻狐" });
+    expect(sandstoneRoute.tiers[3]).toMatchObject({ palId: "vixy", displayName: "玉藻狐" });
+
+    const index = indexRouteNamesByPalId([bambooValleyRoute, obsidianRoute, sandstoneRoute]);
+    expect(index.get("gumoss")).toEqual([bambooValleyRoute.displayName]);
+    expect(index.get("vixy")).toEqual([obsidianRoute.displayName, sandstoneRoute.displayName]);
   });
 });

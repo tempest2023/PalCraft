@@ -11,14 +11,14 @@ describe("Matter.js long-run stability", () => {
     expect(second).toEqual(first);
   });
 
-  it("survives thirty simulated minutes in a disruptive obstacle layout", () => {
+  it("survives thirty simulated minutes in a disruptive impulse-zone layout", () => {
     const scene = getScene("fallen-realm")!;
     const layout = scene.layoutVariants[1];
     const result = runPhysicsSoak(stormRoute, scene, layout, 0xfe7b0a, { ticks: 108_000 });
     expect(result.simulatedMinutes).toBe(30);
     expect(result.nonFiniteStates).toBe(0);
     expect(result.escapedBodies).toBe(0);
-    expect(result.boundaryRecoveries).toBeGreaterThan(0);
+    expect(result.boundaryRecoveries).toBeLessThanOrEqual(result.spawned + result.merges);
     expect(result.saveCheckpoints).toBe(360);
     expect(result.saveValidationFailures).toBe(0);
     expect(result.peakDynamicBodies).toBeLessThanOrEqual(60);

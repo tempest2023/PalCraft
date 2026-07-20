@@ -3,7 +3,8 @@ import { z } from "zod";
 export const GameCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("throw"), velocityX: z.number().finite(), velocityY: z.number().finite() }),
   z.object({ type: z.literal("use-magnet") }),
-  z.object({ type: z.literal("use-shake") }),
+  z.object({ type: z.literal("use-updraft") }),
+  z.object({ type: z.literal("deliver-order") }),
   z.object({ type: z.literal("reroll-next") }),
 ]);
 
@@ -15,7 +16,7 @@ export const GameEventSchema = z.discriminatedUnion("type", [
   EventBaseSchema.extend({ type: z.literal("pal.spawned"), entityId: z.string(), palId: z.string(), tier: z.number().int().positive() }),
   EventBaseSchema.extend({ type: z.literal("pal.merged"), fromTier: z.number().int().positive(), toTier: z.number().int().positive(), combo: z.number().int().positive(), terminal: z.boolean() }),
   EventBaseSchema.extend({ type: z.literal("order.completed"), orderId: z.string(), tier: z.number().int().positive(), reward: z.number().int().nonnegative() }),
-  EventBaseSchema.extend({ type: z.literal("skill.used"), skill: z.enum(["magnet", "shake"]) }),
+  EventBaseSchema.extend({ type: z.literal("skill.used"), skill: z.enum(["magnet", "updraft"]) }),
   EventBaseSchema.extend({ type: z.literal("next.rerolled"), palId: z.string(), tier: z.number().int().positive(), cost: z.number().int().nonnegative() }),
   EventBaseSchema.extend({ type: z.literal("board.overloaded"), removedEntityIds: z.array(z.string()) }),
   EventBaseSchema.extend({ type: z.literal("run.completed"), routeId: z.string(), elapsedTicks: z.number().int().nonnegative() }),

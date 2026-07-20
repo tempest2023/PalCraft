@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gameContent } from "../content/gameContent";
-import { RunSaveSchema } from "./runSave";
-import { reconcileRunSave } from "./runCompatibility";
+import { hasPersistableOrders, RunSaveSchema } from "./runSave";
+import { reconcileRunSave, selectionFromRun } from "./runCompatibility";
 
 const savedRun = RunSaveSchema.parse({
   schemaVersion: 5,
@@ -21,6 +21,11 @@ const savedRun = RunSaveSchema.parse({
 });
 
 describe("run/content compatibility", () => {
+  it("does not persist the transient empty-order animation state", () => {
+    expect(hasPersistableOrders([])).toBe(false);
+    expect(hasPersistableOrders([{ tier: 3, reward: 38 }])).toBe(true);
+  });
+
   it("updates compatible content IDs and falls back from a removed layout", () => {
     const reconciled = reconcileRunSave(savedRun, {
       contentVersion: gameContent.version,
@@ -38,5 +43,14 @@ describe("run/content compatibility", () => {
       routes: gameContent.routes,
       scenes: gameContent.scenes,
     })).toBeNull();
+  });
+
+  it("turns a saved run into the exact selection needed by one-click continue", () => {
+    expect(selectionFromRun(savedRun)).toEqual({
+      sceneId: savedRun.sceneId,
+      routeId: savedRun.routeId,
+      seed: savedRun.rngState,
+    });
+    expect(selectionFromRun(null)).toBeNull();
   });
 });

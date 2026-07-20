@@ -14,6 +14,34 @@ export interface OrderView {
   id: string;
   pal: PalTier;
   reward: number;
+  doubleReward: boolean;
+}
+
+export type OrderTransitionView = "idle" | "completing" | "refreshing";
+
+export interface DeliveryFlightView {
+  id: string;
+  pal: PalTier;
+  startXPercent: number;
+  startYPixels: number;
+}
+
+export interface CoinFlightView {
+  id: string;
+  reward: number;
+}
+
+export interface MergeCoinFlightView extends CoinFlightView {
+  startXPercent: number;
+  startYPixels: number;
+}
+
+export interface MergeStickerView {
+  id: string;
+  label: "GOOD" | "AMAZING" | "UNBELIEVABLE";
+  tier: number;
+  startXPercent: number;
+  startYPixels: number;
 }
 
 export interface DebugMetricsView {
@@ -44,9 +72,15 @@ interface GameViewState {
   combo: number;
   overload: number;
   magnetCooldown: number;
-  shakeCooldown: number;
+  updraftCooldown: number;
+  orderRescueAvailable: boolean;
   throwCooldown: number;
   throwCooldownTotal: number;
+  orderTransition: OrderTransitionView;
+  deliveryFlight: DeliveryFlightView | null;
+  coinFlight: CoinFlightView | null;
+  mergeCoinFlight: MergeCoinFlightView | null;
+  mergeSticker: MergeStickerView | null;
   ordersCompletedThisRun: number;
   targetOrders: number;
   completionSummary: CompletionSummaryView;
@@ -59,6 +93,34 @@ interface GameViewState {
 
 const initialProfile = typeof window === "undefined" ? defaultProfile : loadProfile();
 
+let pendingProfileSave: Profile | null = null;
+let profileSaveScheduled = false;
+
+function flushPendingProfileSave() {
+  const pending = pendingProfileSave;
+  pendingProfileSave = null;
+  profileSaveScheduled = false;
+  if (pending) saveProfile(pending);
+}
+
+function scheduleProfileSave(profile: Profile) {
+  pendingProfileSave = profile;
+  if (profileSaveScheduled || typeof window === "undefined") return;
+  profileSaveScheduled = true;
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(flushPendingProfileSave, { timeout: 750 });
+  } else {
+    globalThis.setTimeout(flushPendingProfileSave, 32);
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushPendingProfileSave);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushPendingProfileSave();
+  });
+}
+
 export const useGameStore = create<GameViewState>((set) => ({
   phase: "intro",
   profile: initialProfile,
@@ -69,9 +131,15 @@ export const useGameStore = create<GameViewState>((set) => ({
   combo: 0,
   overload: 0,
   magnetCooldown: 0,
-  shakeCooldown: 0,
+  updraftCooldown: 0,
+  orderRescueAvailable: false,
   throwCooldown: 0,
-  throwCooldownTotal: 3,
+  throwCooldownTotal: 1,
+  orderTransition: "idle",
+  deliveryFlight: null,
+  coinFlight: null,
+  mergeCoinFlight: null,
+  mergeSticker: null,
   ordersCompletedThisRun: 0,
   targetOrders: 15,
   completionSummary: { mergeCounts: {}, ordersCompleted: 0, coinsEarned: 0 },
@@ -96,7 +164,7 @@ export const useGameStore = create<GameViewState>((set) => ({
   setPhase: (phase) => set({ phase }),
   patchView: (patch) => set(patch),
   applyProfile: (profile) => {
-    saveProfile(profile);
     set({ profile });
+    scheduleProfileSave(profile);
   },
 }));

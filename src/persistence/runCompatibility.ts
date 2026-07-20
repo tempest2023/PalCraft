@@ -7,6 +7,12 @@ interface RuntimeCatalog {
   scenes: readonly SceneDefinition[];
 }
 
+export function selectionFromRun(run: RunSave | null) {
+  return run
+    ? { sceneId: run.sceneId, routeId: run.routeId, seed: run.rngState }
+    : null;
+}
+
 export function reconcileRunSave(run: RunSave | null, content: RuntimeCatalog): RunSave | null {
   if (!run) return null;
   const scene = content.scenes.find((candidate) => candidate.id === run.sceneId);

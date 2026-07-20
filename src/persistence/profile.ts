@@ -23,10 +23,12 @@ const UpgradeLevelsSchema = z.object({
 
 const PlayerSettingsSchema = z.object({
   soundEnabled: z.boolean(),
+  musicVolume: z.number().min(0).max(1).catch(1).default(1),
   hapticsEnabled: z.boolean(),
   reducedMotion: z.boolean(),
   highContrast: z.boolean(),
   developerHud: z.boolean().default(false),
+  showSpawnPool: z.boolean().default(false),
   hardMode: z.boolean().default(false),
 });
 
@@ -39,7 +41,7 @@ const TutorialProgressSchema = z.object({
 });
 
 export const ProfileSchema = z.object({
-  schemaVersion: z.literal(3),
+  schemaVersion: z.literal(4),
   coins: z.number().int().min(0),
   bestTier: z.number().int().min(1),
   totalMerges: z.number().int().min(0),
@@ -49,9 +51,14 @@ export const ProfileSchema = z.object({
   recentRouteIds: z.array(z.string()).max(4),
   routeBestTiers: z.record(z.string(), z.number().int().min(1)),
   discoveredPalIds: z.array(z.string()),
+  homeStorySeen: z.boolean().default(false),
   upgrades: UpgradeLevelsSchema,
   tutorial: TutorialProgressSchema,
   settings: PlayerSettingsSchema,
+});
+
+const LegacyProfileV3Schema = ProfileSchema.omit({ schemaVersion: true }).extend({
+  schemaVersion: z.literal(3),
 });
 
 const LegacyProfileV2Schema = ProfileSchema.omit({ schemaVersion: true, recentRouteIds: true }).extend({
@@ -72,8 +79,8 @@ export type PlayerSettings = z.infer<typeof PlayerSettingsSchema>;
 export type TutorialEvent = "thrown" | "merged" | "delivered" | "usedSkill";
 
 export const defaultProfile: Profile = {
-  schemaVersion: 3,
-  coins: 40,
+  schemaVersion: 4,
+  coins: 0,
   bestTier: 1,
   totalMerges: 0,
   ordersCompleted: 0,
@@ -82,6 +89,7 @@ export const defaultProfile: Profile = {
   recentRouteIds: [],
   routeBestTiers: {},
   discoveredPalIds: [],
+  homeStorySeen: false,
   upgrades: {
     "field-capacitor": 0,
     "trade-ledger": 0,
@@ -99,10 +107,12 @@ export const defaultProfile: Profile = {
   },
   settings: {
     soundEnabled: true,
+    musicVolume: 1,
     hapticsEnabled: true,
     reducedMotion: false,
     highContrast: false,
     developerHud: false,
+    showSpawnPool: false,
     hardMode: false,
   },
 };
@@ -111,8 +121,26 @@ export function tryMigrateProfile(input: unknown): Profile | null {
   const current = ProfileSchema.safeParse(input);
   if (current.success) return current.data;
 
+  const migrateLegacyPalIds = (ids: string[]) => [...new Set(ids.map((id) => id === "gumoss" ? "vixy" : id))];
+
+  const legacyV3 = LegacyProfileV3Schema.safeParse(input);
+  if (legacyV3.success) {
+    return {
+      ...legacyV3.data,
+      schemaVersion: 4,
+      discoveredPalIds: migrateLegacyPalIds(legacyV3.data.discoveredPalIds),
+    };
+  }
+
   const legacyV2 = LegacyProfileV2Schema.safeParse(input);
-  if (legacyV2.success) return { ...legacyV2.data, schemaVersion: 3, recentRouteIds: [] };
+  if (legacyV2.success) {
+    return {
+      ...legacyV2.data,
+      schemaVersion: 4,
+      recentRouteIds: [],
+      discoveredPalIds: migrateLegacyPalIds(legacyV2.data.discoveredPalIds),
+    };
+  }
 
   const legacy = LegacyProfileSchema.safeParse(input);
   if (!legacy.success) return null;
@@ -153,5 +181,5 @@ export function recordTutorialEvent(profile: Profile, event: TutorialEvent): Pro
 }
 
 export function tutorialComplete(profile: Profile) {
-  return profile.tutorial.thrown && profile.tutorial.merged;
+  return profile.tutorial.thrown && profile.tutorial.merged && profile.tutorial.delivered;
 }

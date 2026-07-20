@@ -25,11 +25,13 @@ export const palCatalog: readonly PalAuthoring[] = [
   pal({ id: "azurobe", displayName: "碧海龙", epithet: "深蓝歌者", color: "#6b8fd0", accent: "#3a4a7c", tags: ["water", "dragon", "nature"], gameplay: { sizeScore: 0.7, massClass: "normal", shapeClass: "tall", rarity: 4 } }),
   pal({ id: "jormuntide", displayName: "海誓龙", epithet: "万潮之主", color: "#365f76", accent: "#d0b465", tags: ["water", "dragon", "legendary"], gameplay: { sizeScore: 0.92, massClass: "heavy", shapeClass: "wide", rarity: 5 } }),
   pal({ id: "lifmunk", displayName: "翠叶鼠", epithet: "遗迹拾荒者", color: "#8ecb68", accent: "#426e42", tags: ["nature", "starter", "ancient"], gameplay: { sizeScore: 0.06, massClass: "light", shapeClass: "round", rarity: 1 } }),
-  pal({ id: "gumoss", displayName: "玉藻狐", epithet: "苔原幻影", color: "#8fba73", accent: "#536642", tags: ["nature", "ground", "ancient"], gameplay: { sizeScore: 0.21, massClass: "normal", shapeClass: "round", rarity: 1 } }),
+  pal({ id: "vixy", displayName: "玉藻狐", epithet: "草原寻宝狐", color: "#d8b789", accent: "#7b674b", tags: ["neutral", "starter", "ground"], gameplay: { sizeScore: 0.2, massClass: "light", shapeClass: "wide", rarity: 1 } }),
+  pal({ id: "gumoss", displayName: "叶泥泥", epithet: "新芽泥团", color: "#b99a68", accent: "#617b31", tags: ["nature", "ground", "starter"], gameplay: { sizeScore: 0.21, massClass: "normal", shapeClass: "round", rarity: 1 } }),
   pal({ id: "daedream", displayName: "寐魔", epithet: "幽光梦行", color: "#8d78ad", accent: "#43395d", tags: ["dark", "ancient"], gameplay: { sizeScore: 0.35, massClass: "light", shapeClass: "tall", rarity: 2 } }),
   pal({ id: "tombat", displayName: "猫蝠怪", epithet: "暗夜巡游", color: "#5c6d92", accent: "#353655", tags: ["dark", "flying", "ancient"], gameplay: { sizeScore: 0.53, massClass: "normal", shapeClass: "wide", rarity: 3 } }),
   pal({ id: "menasting", displayName: "冥铠蝎", epithet: "黑甲遗民", color: "#4d5962", accent: "#b85e64", tags: ["dark", "ground", "electric", "ancient"], gameplay: { sizeScore: 0.74, massClass: "heavy", shapeClass: "wide", rarity: 4 } }),
   pal({ id: "mammorest", displayName: "森猛犸", epithet: "草原的古老守望者", color: "#66894f", accent: "#d5c568", tags: ["nature", "ground", "boss"], gameplay: { sizeScore: 0.94, massClass: "heavy", shapeClass: "wide", rarity: 5 } }),
+  pal({ id: "moonqueen", displayName: "辉月伊", epithet: "悬于夜空的明月", color: "#697091", accent: "#d7c7eb", tags: ["dark", "neutral", "legendary", "summer"], gameplay: { sizeScore: 0.94, massClass: "heavy", shapeClass: "tall", rarity: 5 } }),
   pal({ id: "xenolord", displayName: "枯星龙", epithet: "终星的灾厄", color: "#77748d", accent: "#d367b5", tags: ["dark", "dragon", "legendary", "endgame"], gameplay: { sizeScore: 1, massClass: "heavy", shapeClass: "wide", rarity: 5 } }),
 ] as const;
 
