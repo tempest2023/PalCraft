@@ -1,4 +1,6 @@
 .game-screen {
+  position: relative;
+  z-index: 3;
   width: 100%;
   height: var(--app-viewport-height);
   min-height: 0;

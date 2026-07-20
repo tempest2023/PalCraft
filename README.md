@@ -69,6 +69,14 @@ bun run build
 bun run preview
 ```
 
+部署 Web 正式站点时建议设置规范域名，构建会据此生成 canonical、Open Graph URL、游戏结构化数据、`robots.txt` 与 `sitemap.xml`：
+
+```bash
+SITE_URL=https://your-domain.example bun run build
+```
+
+Vercel 会自动回退到 `VERCEL_PROJECT_PRODUCTION_URL`。绑定自定义域名后，请在 Vercel 的 Production 环境变量中设置 `SITE_URL=https://你的正式域名`，避免把 `*.vercel.app` 地址声明为规范网址。
+
 ### Tauri 桌面端
 
 ```bash

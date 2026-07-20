@@ -54,15 +54,207 @@ button:disabled { cursor: not-allowed; }
 .bootstrap-error p { margin: 0; line-height: 1.7; }
 
 .app-shell {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   height: var(--app-viewport-height);
   min-height: 0;
   overflow: hidden;
   color: var(--ink);
-  background: #102c22;
+  background:
+    radial-gradient(
+      ellipse at 50% 18%,
+      color-mix(in oklab, var(--scene-sky) 20%, transparent),
+      transparent 48%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--deep) 84%, var(--scene-sky)) 0%,
+      color-mix(in oklab, #102c22 84%, var(--scene-ground)) 62%,
+      #0c251c 100%
+    );
 }
+.ambient-stage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 42%, #071c15);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 24%, #051811);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 55%, var(--cream));
+  --ambient-ridge-far: polygon(0 100%, 0 64%, 18% 50%, 38% 66%, 57% 34%, 74% 55%, 100% 28%, 100% 100%);
+  --ambient-ridge-near: polygon(0 100%, 0 76%, 20% 58%, 43% 72%, 63% 48%, 82% 68%, 100% 52%, 100% 100%);
+  --ambient-landmark: polygon(47% 100%, 46% 50%, 31% 51%, 43% 42%, 27% 40%, 42% 32%, 31% 30%, 50% 7%, 69% 30%, 58% 32%, 74% 40%, 59% 42%, 69% 51%, 54% 50%, 54% 100%);
+}
+.ambient-atmosphere {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 18%, color-mix(in oklab, var(--scene-accent) 14%, transparent), transparent 28%),
+    radial-gradient(circle at 85% 30%, color-mix(in oklab, var(--scene-sky) 16%, transparent), transparent 31%),
+    linear-gradient(180deg, color-mix(in oklab, var(--scene-sky) 18%, #102f25), color-mix(in oklab, var(--scene-ground) 18%, #071d16));
+  opacity: .92;
+}
+.ambient-silhouette {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(230px, 33vw, 720px);
+  overflow: hidden;
+}
+.ambient-silhouette--right { right: 0; left: auto; transform: scaleX(-1); }
+.ambient-ridge,
+.ambient-landmark { position: absolute; display: block; }
+.ambient-ridge {
+  right: -12%;
+  bottom: -2%;
+  width: 124%;
+  background: var(--ambient-ink);
+  transform-origin: bottom;
+}
+.ambient-ridge--far { height: 48%; opacity: .28; clip-path: var(--ambient-ridge-far); }
+.ambient-ridge--near { height: 34%; background: var(--ambient-ink-strong); opacity: .52; clip-path: var(--ambient-ridge-near); }
+.ambient-landmark {
+  bottom: 19%;
+  left: 4%;
+  width: clamp(120px, 16vw, 290px);
+  height: 48%;
+  background: var(--ambient-ink);
+  opacity: .24;
+  clip-path: var(--ambient-landmark);
+  transform-origin: bottom;
+}
+.ambient-landmark--two { bottom: 13%; left: 54%; opacity: .15; transform: scale(.68); }
+
+.ambient-stage--bamboo {
+  --ambient-landmark: polygon(7% 100%, 10% 5%, 18% 5%, 22% 100%, 39% 100%, 43% 19%, 52% 19%, 55% 100%, 71% 100%, 75% 0, 84% 0, 87% 100%);
+  --ambient-ridge-far: polygon(0 100%, 0 72%, 22% 58%, 46% 69%, 65% 48%, 84% 61%, 100% 50%, 100% 100%);
+}
+.ambient-stage--bamboo .ambient-landmark::before,
+.ambient-stage--bamboo .ambient-landmark::after {
+  position: absolute;
+  width: 35%;
+  height: 10%;
+  content: "";
+  background: inherit;
+  clip-path: polygon(0 50%, 100% 0, 68% 100%);
+}
+.ambient-stage--bamboo .ambient-landmark::before { top: 22%; left: 11%; transform: rotate(-14deg); }
+.ambient-stage--bamboo .ambient-landmark::after { top: 39%; right: 5%; transform: scaleX(-1) rotate(-10deg); }
+
+.ambient-stage--ocean {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 38%, #071f25);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 28%, #05181d);
+  --ambient-particle: color-mix(in oklab, var(--scene-sky) 52%, #eaf8ec);
+  --ambient-ridge-far: polygon(0 100%, 0 58%, 10% 52%, 21% 59%, 32% 51%, 44% 60%, 56% 50%, 69% 57%, 82% 48%, 100% 58%, 100% 100%);
+  --ambient-ridge-near: polygon(0 100%, 0 72%, 13% 64%, 27% 73%, 41% 62%, 56% 71%, 73% 60%, 87% 69%, 100% 63%, 100% 100%);
+  --ambient-landmark: polygon(0 100%, 8% 72%, 23% 58%, 39% 54%, 54% 31%, 66% 56%, 83% 66%, 100% 100%);
+}
+.ambient-stage--ocean .ambient-landmark { bottom: 28%; height: 22%; }
+
+.ambient-stage--volcano {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 48%, #1e1514);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 32%, #130d0d);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 78%, #ffd172);
+  --ambient-ridge-far: polygon(0 100%, 0 74%, 18% 62%, 32% 68%, 45% 50%, 60% 64%, 75% 48%, 100% 70%, 100% 100%);
+  --ambient-landmark: polygon(0 100%, 24% 72%, 38% 39%, 47% 35%, 53% 43%, 62% 38%, 100% 100%);
+}
+.ambient-stage--volcano .ambient-landmark { width: clamp(170px, 21vw, 360px); height: 56%; opacity: .34; }
+
+.ambient-stage--desert {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 34%, #261b14);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 22%, #17110d);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 52%, #f6e3b5);
+  --ambient-ridge-far: polygon(0 100%, 0 65%, 19% 53%, 42% 57%, 66% 39%, 100% 53%, 100% 100%);
+  --ambient-ridge-near: polygon(0 100%, 0 77%, 20% 68%, 47% 70%, 72% 55%, 100% 66%, 100% 100%);
+  --ambient-landmark: polygon(0 100%, 0 80%, 18% 78%, 23% 27%, 34% 27%, 38% 78%, 53% 76%, 58% 47%, 70% 47%, 74% 77%, 100% 82%, 100% 100%);
+}
+.ambient-stage--desert .ambient-landmark { bottom: 16%; height: 33%; opacity: .2; }
+
+.ambient-stage--snow {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 42%, #14252b);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 26%, #0a171c);
+  --ambient-particle: color-mix(in oklab, var(--scene-sky) 42%, #fff8df);
+  --ambient-ridge-far: polygon(0 100%, 0 74%, 21% 49%, 33% 63%, 57% 27%, 77% 58%, 100% 39%, 100% 100%);
+  --ambient-ridge-near: polygon(0 100%, 0 82%, 18% 62%, 38% 77%, 61% 48%, 82% 71%, 100% 59%, 100% 100%);
+  --ambient-landmark: polygon(0 100%, 27% 56%, 39% 70%, 59% 16%, 100% 100%);
+}
+
+.ambient-stage--sakura {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 36%, #172019);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 24%, #0b1710);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 72%, #fff1dd);
+  --ambient-landmark: polygon(45% 100%, 46% 57%, 30% 53%, 12% 38%, 30% 41%, 18% 24%, 39% 33%, 50% 7%, 61% 33%, 84% 22%, 70% 41%, 90% 37%, 68% 54%, 55% 57%, 56% 100%);
+}
+.ambient-stage--sakura .ambient-landmark { background: color-mix(in oklab, var(--scene-accent) 20%, var(--ambient-ink)); opacity: .28; }
+
+.ambient-stage--crystal {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 50%, #151425);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 32%, #0c0b18);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 68%, #f2e8ff);
+  --ambient-ridge-far: polygon(0 100%, 0 72%, 14% 58%, 26% 65%, 38% 39%, 49% 64%, 66% 34%, 77% 58%, 90% 43%, 100% 61%, 100% 100%);
+  --ambient-landmark: polygon(5% 100%, 18% 35%, 29% 70%, 44% 8%, 56% 65%, 72% 27%, 82% 72%, 95% 48%, 100% 100%);
+}
+.ambient-stage--crystal .ambient-landmark { opacity: .32; }
+
+.ambient-stage--sky {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 32%, #13221f);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 20%, #091713);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 50%, #fff3ce);
+  --ambient-ridge-far: polygon(0 100%, 0 86%, 18% 77%, 39% 84%, 61% 71%, 82% 82%, 100% 72%, 100% 100%);
+  --ambient-ridge-near: polygon(0 100%, 0 91%, 23% 84%, 43% 91%, 69% 80%, 100% 88%, 100% 100%);
+  --ambient-landmark: polygon(0 100%, 0 69%, 14% 54%, 31% 56%, 41% 37%, 61% 36%, 72% 55%, 89% 56%, 100% 72%, 100% 100%);
+}
+.ambient-stage--sky .ambient-landmark { bottom: 46%; height: 20%; opacity: .2; }
+
+.ambient-stage--world-tree {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 46%, #061b13);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 27%, #04120d);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 66%, #fff0a8);
+  --ambient-landmark: polygon(42% 100%, 44% 62%, 29% 61%, 12% 47%, 32% 51%, 19% 35%, 38% 43%, 32% 21%, 47% 36%, 50% 2%, 54% 36%, 72% 18%, 64% 43%, 86% 33%, 69% 52%, 91% 48%, 70% 62%, 57% 62%, 59% 100%);
+}
+.ambient-stage--world-tree .ambient-landmark { bottom: 3%; width: clamp(190px, 25vw, 430px); height: 78%; opacity: .29; }
+.ambient-stage--world-tree .ambient-landmark--two { left: 64%; opacity: .1; transform: scale(.55); }
+
+.ambient-stage--restricted {
+  --ambient-ink: color-mix(in oklab, var(--scene-boundary) 38%, #111815);
+  --ambient-ink-strong: color-mix(in oklab, var(--scene-boundary) 22%, #080e0b);
+  --ambient-particle: color-mix(in oklab, var(--scene-accent) 42%, #d8d2b2);
+  --ambient-landmark: polygon(0 100%, 0 69%, 9% 69%, 9% 43%, 17% 43%, 17% 64%, 28% 64%, 28% 25%, 37% 25%, 37% 57%, 48% 57%, 48% 48%, 58% 48%, 58% 69%, 70% 69%, 70% 37%, 79% 37%, 79% 58%, 90% 58%, 90% 29%, 100% 29%, 100% 100%);
+}
+.ambient-stage--restricted .ambient-landmark { bottom: 13%; width: clamp(180px, 23vw, 390px); height: 40%; opacity: .22; }
+
+.ambient-particles { position: absolute; z-index: 2; inset: 0; opacity: 0; transition: opacity 500ms cubic-bezier(.25, 1, .5, 1); }
+.ambient-particle {
+  position: absolute;
+  top: var(--particle-y);
+  left: var(--particle-x);
+  width: 4px;
+  aspect-ratio: 1;
+  display: block;
+  background: var(--ambient-particle);
+  border-radius: 50%;
+  box-shadow: 0 0 9px color-mix(in oklab, var(--ambient-particle) 62%, transparent);
+  opacity: 0;
+  animation: ambient-drift var(--particle-duration) linear var(--particle-delay) infinite;
+}
+.ambient-particle:nth-child(3n) { width: 2px; }
+.ambient-particle:nth-child(4n) { width: 6px; }
+.ambient-stage--snow .ambient-particle { animation-name: ambient-fall; box-shadow: none; }
+.ambient-stage--desert .ambient-particle { width: 5px; height: 2px; aspect-ratio: auto; border-radius: 99px; box-shadow: none; animation-name: ambient-sweep; }
+.ambient-stage--sakura .ambient-particle,
+.ambient-stage--bamboo .ambient-particle { width: 7px; height: 4px; aspect-ratio: auto; border-radius: 80% 0 80% 0; box-shadow: none; animation-name: ambient-petal; }
+.ambient-stage--volcano .ambient-particle { width: 3px; box-shadow: 0 0 11px var(--ambient-particle); }
+.ambient-stage--crystal .ambient-particle { width: 5px; border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
 .mobile-page {
   position: relative;
+  z-index: 3;
   width: min(100%, 480px);
   height: var(--app-viewport-height);
   min-height: 0;
@@ -389,12 +581,14 @@ button:disabled { cursor: not-allowed; }
   background: transparent;
   border: 1px solid rgb(255 246 216 / 28%);
   border-radius: 14px;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 @media (min-width: 960px) {
+  .ambient-stage { display: block; }
   .app-shell:not(.app-shell--game) { display: grid; place-items: center; }
+  .app-shell--game .game-screen { background: transparent; }
   .mobile-page,
   .game-frame {
     width: 480px;
@@ -403,6 +597,10 @@ button:disabled { cursor: not-allowed; }
     zoom: var(--app-desktop-scale);
   }
   .mobile-page.page-surface { height: var(--app-desktop-layout-height); }
+}
+
+@media (min-width: 1120px) {
+  .ambient-particles { opacity: 1; }
 }
 
 @media (min-width: 960px) and (orientation: landscape) and (max-height: 560px) {
@@ -426,6 +624,30 @@ button:disabled { cursor: not-allowed; }
 @keyframes volume-pop {
   from { opacity: 0; transform: translateY(-7px) scale(.96); }
   to { opacity: 1; transform: none; }
+}
+@keyframes ambient-drift {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(.7); }
+  16% { opacity: .42; }
+  72% { opacity: .25; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), -62px, 0) scale(1.08); }
+}
+@keyframes ambient-fall {
+  0% { opacity: 0; transform: translate3d(0, -42px, 0) scale(.78); }
+  14% { opacity: .38; }
+  78% { opacity: .28; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), 84px, 0) scale(1.04); }
+}
+@keyframes ambient-sweep {
+  0% { opacity: 0; transform: translate3d(-52px, 0, 0) scaleX(.7); }
+  18% { opacity: .3; }
+  75% { opacity: .2; }
+  100% { opacity: 0; transform: translate3d(72px, var(--particle-drift), 0) scaleX(1.22); }
+}
+@keyframes ambient-petal {
+  0% { opacity: 0; transform: translate3d(0, -34px, 0) rotate(0deg); }
+  15% { opacity: .38; }
+  74% { opacity: .26; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), 76px, 0) rotate(150deg); }
 }
 @media (max-width: 359px) {
   .home-status { padding-inline: 10px; }

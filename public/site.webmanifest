@@ -1,0 +1,21 @@
+{
+  "name": "合成空涡龙 · PalCraft",
+  "short_name": "合成空涡龙",
+  "description": "投掷、碰撞并合成帕鲁，完成远征订单，探索十片生态地图。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#102c22",
+  "theme_color": "#274f3b",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/assets/branding/game-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

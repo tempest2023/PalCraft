@@ -104,6 +104,78 @@ function tierRarityClass(tier: number) {
 }
 
 type AppScreen = "home" | "map" | "research" | "archive" | "routes" | "guide" | "settings" | "dev" | "game";
+type AmbientTheme = "forest" | "bamboo" | "ocean" | "volcano" | "desert" | "snow" | "sakura" | "crystal" | "sky" | "world-tree" | "restricted";
+
+const ambientThemeBySceneId: Readonly<Record<string, AmbientTheme>> = {
+  "wind-island": "forest",
+  "bamboo-valley": "bamboo",
+  "tide-islands": "ocean",
+  "obsidian-wastes": "volcano",
+  "sandstone-plateau": "desert",
+  "silver-snow": "snow",
+  "sakura-island": "sakura",
+  "fallen-realm": "crystal",
+  "sunshine-realm": "sky",
+  "world-tree": "world-tree",
+  "wildlife-sanctuary-1": "restricted",
+  "wildlife-sanctuary-2": "restricted",
+  "wildlife-sanctuary-3": "restricted",
+  "oil-rig": "restricted",
+};
+
+const ambientParticles = [
+  [8, 17, -1.6, 10.8, -18], [16, 36, -7.2, 13.4, 22], [25, 69, -4.8, 11.7, -12],
+  [34, 24, -9.1, 14.2, 17], [43, 82, -2.5, 12.6, -20], [57, 14, -6.4, 13.8, 16],
+  [65, 58, -10.2, 15.1, -14], [73, 31, -3.7, 11.2, 21], [81, 77, -8.3, 14.5, -19],
+  [90, 21, -5.6, 12.1, 14], [12, 88, -11.4, 15.6, 18], [29, 48, -6.9, 13.1, -21],
+  [70, 91, -1.1, 11.9, 13], [94, 54, -9.7, 14.8, -16],
+] as const;
+
+function ambientThemeForScene(scene: SceneDefinition): AmbientTheme {
+  const knownTheme = ambientThemeBySceneId[scene.id];
+  if (knownTheme) return knownTheme;
+  if (scene.biomeTags.includes("water")) return "ocean";
+  if (scene.biomeTags.includes("ice")) return "snow";
+  if (scene.biomeTags.includes("fire")) return "volcano";
+  if (scene.biomeTags.includes("ground")) return "desert";
+  if (scene.biomeTags.includes("flying")) return "sky";
+  return "forest";
+}
+
+function AmbientStage({ theme }: { theme: AmbientTheme }) {
+  return (
+    <div className={`ambient-stage ambient-stage--${theme}`} aria-hidden="true">
+      <div className="ambient-atmosphere" />
+      <div className="ambient-silhouette ambient-silhouette--left">
+        <i className="ambient-ridge ambient-ridge--far" />
+        <i className="ambient-ridge ambient-ridge--near" />
+        <i className="ambient-landmark ambient-landmark--one" />
+        <i className="ambient-landmark ambient-landmark--two" />
+      </div>
+      <div className="ambient-silhouette ambient-silhouette--right">
+        <i className="ambient-ridge ambient-ridge--far" />
+        <i className="ambient-ridge ambient-ridge--near" />
+        <i className="ambient-landmark ambient-landmark--one" />
+        <i className="ambient-landmark ambient-landmark--two" />
+      </div>
+      <div className="ambient-particles">
+        {ambientParticles.map(([x, y, delay, duration, drift], index) => (
+          <i
+            key={index}
+            className="ambient-particle"
+            style={{
+              "--particle-x": `${x}%`,
+              "--particle-y": `${y}%`,
+              "--particle-delay": `${delay}s`,
+              "--particle-duration": `${duration}s`,
+              "--particle-drift": `${drift}px`,
+            } as CSSProperties}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const DESKTOP_LAYOUT_WIDTH = 480;
 const DESKTOP_LAYOUT_HEIGHT = 844;
@@ -239,6 +311,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     "--scene-boundary": currentScene.palette.boundary,
     "--scene-accent": currentScene.palette.accent,
   } as CSSProperties;
+  const ambientTheme = ambientThemeForScene(currentScene);
   const newlyUnlockedScenes = phase === "completed"
     ? mainlineScenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked && !unlockedScenesAtStart.current.has(scene.id))
     : [];
@@ -487,6 +560,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       data-reduced-motion={profile.settings.reducedMotion || undefined}
       data-high-contrast={profile.settings.highContrast || undefined}
     >
+      <AmbientStage theme={ambientTheme} />
       {screen === "home" && (
         <section className="mobile-page home-screen">
           <header className="home-status">
