@@ -20,7 +20,9 @@ const cueConfig: Record<FeedbackCue, CueAudioConfig> = {
 };
 
 const musicConfig = {
-  menu: { file: "menu-meadow.ogg", volume: 0.11 },
+  // The meadow source averages about 14 dB quieter than the game loop, so it
+  // needs a higher track gain before the player's volume multiplier is applied.
+  menu: { file: "menu-meadow.ogg", volume: 0.85 },
   game: { file: "game-upbeat.ogg", volume: 0.17 },
 } as const;
 
