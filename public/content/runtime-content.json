@@ -1429,32 +1429,7 @@
             "x": 332,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-moss-stone",
-              "geometry": {
-                "shape": "circle",
-                "x": 188,
-                "y": 742,
-                "radius": 28
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-moss-stone",
-              "geometry": {
-                "shape": "circle",
-                "x": 524,
-                "y": 668,
-                "radius": 34
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "meadow-stones-delivery",
@@ -1658,36 +1633,7 @@
             "x": 346,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-bamboo",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 205,
-                "y": 710,
-                "width": 132,
-                "height": 18,
-                "angle": -0.32
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-bamboo",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 515,
-                "y": 690,
-                "width": 132,
-                "height": 18,
-                "angle": 0.32
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "bamboo-grove-delivery",
@@ -1896,32 +1842,7 @@
             "x": 388,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-islet",
-              "geometry": {
-                "shape": "circle",
-                "x": 174,
-                "y": 702,
-                "radius": 34
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-islet",
-              "geometry": {
-                "shape": "circle",
-                "x": 548,
-                "y": 760,
-                "radius": 30
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "tidal-islets-delivery",
@@ -2128,32 +2049,7 @@
             "x": 340,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-basalt",
-              "geometry": {
-                "shape": "circle",
-                "x": 198,
-                "y": 756,
-                "radius": 34
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-basalt",
-              "geometry": {
-                "shape": "circle",
-                "x": 522,
-                "y": 700,
-                "radius": 38
-              },
-              "colorRole": "boundary",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "crater-spines-delivery",
@@ -2362,36 +2258,7 @@
             "x": 344,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-ruin",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 208,
-                "y": 716,
-                "width": 132,
-                "height": 18,
-                "angle": -0.22
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-ruin",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 508,
-                "y": 650,
-                "width": 142,
-                "height": 18,
-                "angle": 0.2
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "ruin-gates-delivery",
@@ -2595,36 +2462,7 @@
             "x": 376,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-ice-ridge",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 198,
-                "y": 688,
-                "width": 126,
-                "height": 18,
-                "angle": 0.3
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-ice-ridge",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 522,
-                "y": 752,
-                "width": 126,
-                "height": 18,
-                "angle": -0.3
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "ice-ridges-delivery",
@@ -2827,32 +2665,7 @@
             "x": 350,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-grove",
-              "geometry": {
-                "shape": "circle",
-                "x": 178,
-                "y": 720,
-                "radius": 30
-              },
-              "colorRole": "accent",
-              "friction": 0.18,
-              "restitution": 0.52
-            },
-            {
-              "id": "east-grove",
-              "geometry": {
-                "shape": "circle",
-                "x": 542,
-                "y": 652,
-                "radius": 32
-              },
-              "colorRole": "accent",
-              "friction": 0.18,
-              "restitution": 0.52
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "sun-groves-delivery",
@@ -3053,36 +2866,7 @@
             "x": 382,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-prism",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 206,
-                "y": 720,
-                "width": 118,
-                "height": 18,
-                "angle": -0.48
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-prism",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 514,
-                "y": 720,
-                "width": 118,
-                "height": 18,
-                "angle": 0.48
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "pulse-prisms-delivery",
@@ -3289,36 +3073,7 @@
             "x": 374,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-sun-gate",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 198,
-                "y": 700,
-                "width": 142,
-                "height": 18,
-                "angle": -0.4
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-sun-gate",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 522,
-                "y": 700,
-                "width": 142,
-                "height": 18,
-                "angle": 0.4
-              },
-              "colorRole": "accent",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "sunshine-gates-delivery",
@@ -3520,36 +3275,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -3751,36 +3477,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -3982,36 +3679,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -4213,36 +3881,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -4444,36 +4083,7 @@
             "x": 370,
             "y": 1036
           },
-          "staticBodies": [
-            {
-              "id": "west-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 196,
-                "y": 714,
-                "width": 146,
-                "height": 18,
-                "angle": -0.38
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            },
-            {
-              "id": "east-root",
-              "geometry": {
-                "shape": "rectangle",
-                "x": 524,
-                "y": 666,
-                "width": 154,
-                "height": 18,
-                "angle": 0.34
-              },
-              "colorRole": "boundary",
-              "friction": 0.12,
-              "restitution": 0.58
-            }
-          ],
+          "staticBodies": [],
           "sensorZones": [
             {
               "id": "canopy-roots-delivery",
@@ -4521,5 +4131,5 @@
       }
     }
   ],
-  "contentHash": "b9dc373144a868c953c2273b1a2faaf2d89fd8fee30add4dd12631a4be51a0c6"
+  "contentHash": "d304723ee977e1a9f010298d91456cd120558fdc3a05923be22a7ece41dfbb83"
 }

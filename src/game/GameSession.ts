@@ -36,7 +36,7 @@ import {
   WORLD_WIDTH,
 } from "./constants";
 import { formatGameEvent, GameCommandSchema, GameEventJournal, type GameCommand, type GameEvent } from "./domain";
-import { DELIVERY_CONFIRM_TICKS, deliveryTimeline, isManualDeliveryReady, type DeliveryTimeline } from "./deliveryTimeline";
+import { DELIVERY_CONFIRM_TICKS, deliveryTimeline, isManualDeliveryReady, isOrderPreviewComplete, type DeliveryTimeline } from "./deliveryTimeline";
 import { pointerToWorldPoint } from "./input";
 import { PalVisualPool, type PalVisualMesh } from "./palVisualPool";
 import type { FeedbackPort, GameEventSink, RunRepository } from "./ports";
@@ -1232,6 +1232,7 @@ export class GameSession {
       if (entity.state !== "active") continue;
       const orderIndex = this.orders.findIndex((order) => order.pal.tier === entity.tier.tier);
       if (orderIndex < 0) continue;
+      const order = this.orders[orderIndex];
       // A grazing collider is not enough: a point 60% of the way from the
       // centre to the leading edge must remain inside the delivery zone.
       if (!zoneContainsPoint(
@@ -1247,6 +1248,7 @@ export class GameSession {
         this.deliveryContactStartedAt.set(entityId, this.tick);
         continue;
       }
+      if (!isOrderPreviewComplete(this.tick, order.createdAtTick)) continue;
       if (this.tick - contactStartedAt < DELIVERY_CONFIRM_TICKS) continue;
       this.completeOrderWithEntity(entity, orderIndex, false);
       break;

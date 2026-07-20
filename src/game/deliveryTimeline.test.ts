@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COIN_FLIGHT_TICKS, DELIVERY_FLIGHT_TICKS, DELIVERY_WAIT_TICKS, ORDER_REFRESH_TICKS, ORDER_RESCUE_WAIT_TICKS, deliveryTimeline, isManualDeliveryReady } from "./deliveryTimeline";
+import { COIN_FLIGHT_TICKS, DELIVERY_FLIGHT_TICKS, DELIVERY_WAIT_TICKS, ORDER_PREVIEW_TICKS, ORDER_REFRESH_TICKS, ORDER_RESCUE_WAIT_TICKS, deliveryTimeline, isManualDeliveryReady, isOrderPreviewComplete } from "./deliveryTimeline";
 
 describe("order delivery timeline", () => {
   it("settles for a second, then flies the Pal and reward before refreshing", () => {
@@ -26,5 +26,11 @@ describe("order delivery timeline", () => {
   it("waits from the target spawn when it appears after the order", () => {
     expect(isManualDeliveryReady(799, 100, 500)).toBe(false);
     expect(isManualDeliveryReady(800, 100, 500)).toBe(true);
+  });
+
+  it("keeps every new order visible for a full second before auto-delivery", () => {
+    expect(ORDER_PREVIEW_TICKS).toBe(60);
+    expect(isOrderPreviewComplete(959, 900)).toBe(false);
+    expect(isOrderPreviewComplete(960, 900)).toBe(true);
   });
 });

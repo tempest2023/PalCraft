@@ -22,12 +22,12 @@ describe("headless balance simulation", () => {
     expect(summaries.every((summary) => summary.completionRate >= 0.9)).toBe(true);
   });
 
-  it("accounts for obstacle layouts in completion pacing", () => {
+  it("does not add a pacing penalty to former obstacle layout variants", () => {
     const grassland = getScene("wind-island")!;
     const seeds = Array.from({ length: 200 }, (_, index) => index * 1741 + 31);
     const open = summarizeBalanceRuns(seeds.map((seed) => simulateBalanceRun(dragonRoute, grassland, seed, {}, grassland.layoutVariants[0])));
     const stones = summarizeBalanceRuns(seeds.map((seed) => simulateBalanceRun(dragonRoute, grassland, seed, {}, grassland.layoutVariants[1])));
-    expect(stones.averageSeconds).toBeGreaterThan(open.averageSeconds);
+    expect(stones.averageSeconds).toBe(open.averageSeconds);
   });
 
   it("makes disruptive biomes measurably harder than the baseline", () => {

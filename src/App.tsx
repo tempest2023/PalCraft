@@ -971,9 +971,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
             {phase === "completed" && (
               <div className="game-overlay complete-overlay">
-                <PalPortrait tier={heroPal} revision={assetRevision} size="large" />
-                <h2>远征完成</h2><span className="eyebrow">{currentScene.displayName}</span>
-                <p>{currentScene.campaign.victoryStory}</p>
+                <div className="completion-intro">
+                  <PalPortrait tier={heroPal} revision={assetRevision} size="large" />
+                  <h2>远征完成</h2>
+                  <span className="eyebrow">{currentScene.displayName}</span>
+                  <p>{currentScene.campaign.victoryStory}</p>
+                </div>
                 {newlyUnlockedScenes.length > 0 && <div className="field-access-unlocked"><span>新地图开放</span><strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong></div>}
                 <section className="run-summary" aria-label="本局总结">
                   <div className="run-summary-stat"><UiIcon name="order-complete" /><span>完成订单<strong>{completionSummary.ordersCompleted}</strong></span></div><div className="run-summary-stat"><UiIcon name="coin" /><span>获得金币<strong>{completionSummary.coinsEarned}</strong></span></div>

@@ -4,6 +4,11 @@ export const COIN_FLIGHT_TICKS = 60;
 export const ORDER_REFRESH_TICKS = 30;
 export const ORDER_RESCUE_WAIT_TICKS = 5 * 60;
 export const DELIVERY_CONFIRM_TICKS = 6;
+export const ORDER_PREVIEW_TICKS = 60;
+
+export function isOrderPreviewComplete(currentTick: number, orderCreatedAtTick: number) {
+  return currentTick - orderCreatedAtTick >= ORDER_PREVIEW_TICKS;
+}
 
 export function isManualDeliveryReady(currentTick: number, orderCreatedAtTick: number, palBornAtTick: number) {
   const sharedStartTick = Math.max(orderCreatedAtTick, palBornAtTick);
