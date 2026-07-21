@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { reconcileAchievements } from "../achievements/catalog";
 import type { PalTier } from "../content/schemas";
 import { defaultProfile, loadProfile, saveProfile, type Profile } from "../persistence/profile";
 
@@ -86,12 +87,18 @@ interface GameViewState {
   completionSummary: CompletionSummaryView;
   debug: DebugMetricsView;
   toast: string;
+  achievementQueue: string[];
   setPhase: (phase: GamePhase) => void;
-  patchView: (patch: Partial<Omit<GameViewState, "patchView" | "setPhase" | "applyProfile">>) => void;
+  patchView: (patch: Partial<Omit<GameViewState, "patchView" | "setPhase" | "applyProfile" | "dismissAchievement" | "clearAchievementQueue">>) => void;
   applyProfile: (profile: Profile) => void;
+  dismissAchievement: () => void;
+  clearAchievementQueue: () => void;
 }
 
-const initialProfile = typeof window === "undefined" ? defaultProfile : loadProfile();
+const loadedProfile = typeof window === "undefined" ? defaultProfile : loadProfile();
+const initialAchievementState = reconcileAchievements(loadedProfile);
+const initialProfile = initialAchievementState.profile;
+if (typeof window !== "undefined" && initialProfile !== loadedProfile) saveProfile(initialProfile);
 
 let pendingProfileSave: Profile | null = null;
 let profileSaveScheduled = false;
@@ -161,10 +168,22 @@ export const useGameStore = create<GameViewState>((set) => ({
     textureSource: "loading",
   },
   toast: "",
+  achievementQueue: [],
   setPhase: (phase) => set({ phase }),
   patchView: (patch) => set(patch),
   applyProfile: (profile) => {
-    set({ profile });
-    scheduleProfileSave(profile);
+    const reconciled = reconcileAchievements(profile);
+    set((state) => ({
+      profile: reconciled.profile,
+      achievementQueue: [
+        ...state.achievementQueue,
+        ...reconciled.newlyUnlocked
+          .map((definition) => definition.id)
+          .filter((id) => !state.achievementQueue.includes(id)),
+      ],
+    }));
+    scheduleProfileSave(reconciled.profile);
   },
+  dismissAchievement: () => set((state) => ({ achievementQueue: state.achievementQueue.slice(1) })),
+  clearAchievementQueue: () => set({ achievementQueue: [] }),
 }));

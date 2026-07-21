@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { defaultProfile } from "../persistence/profile";
+import { achievementIconKind, achievementMetricValue, achievements, reconcileAchievements } from "./catalog";
+
+describe("achievement catalog", () => {
+  it("contains every requested merge, coin and order milestone", () => {
+    const targets = (metric: string) => achievements.filter((entry) => entry.metric === metric).map((entry) => entry.target);
+    expect(targets("merges")).toEqual([10, 100, 1_000, 10_000]);
+    expect(targets("coins")).toEqual([100, 1_000, 10_000, 100_000, 1_000_000]);
+    expect(targets("orders")).toEqual([1, 10, 100, 1_000, 10_000]);
+  });
+
+  it("uses medals for the first three rarities and trophies for advanced rarities", () => {
+    expect(["common", "uncommon", "epic"].map((rarity) => achievementIconKind(rarity as "common" | "uncommon" | "epic"))).toEqual(["medal", "medal", "medal"]);
+    expect(["legendary", "mythic"].map((rarity) => achievementIconKind(rarity as "legendary" | "mythic"))).toEqual(["trophy", "trophy"]);
+  });
+
+  it("increases the number of visible symbols for larger goals in each series", () => {
+    for (const metric of ["merges", "coins", "orders", "pals", "routes", "tier", "upgrades"] as const) {
+      const series = achievements.filter((entry) => entry.metric === metric);
+      expect(series.map((entry) => entry.symbolCount)).toEqual([...series].map((entry) => entry.symbolCount).sort((a, b) => a - b));
+    }
+  });
+
+  it("unlocks every reached achievement once and preserves progress metrics", () => {
+    const profile = {
+      ...structuredClone(defaultProfile),
+      totalMerges: 100,
+      totalCoinsEarned: 1_000,
+      ordersCompleted: 10,
+    };
+    const first = reconcileAchievements(profile);
+    expect(first.newlyUnlocked.map((entry) => entry.id)).toEqual([
+      "merge-10", "merge-100", "coins-100", "coins-1000", "orders-1", "orders-10",
+    ]);
+    const second = reconcileAchievements(first.profile);
+    expect(second.newlyUnlocked).toEqual([]);
+    expect(achievementMetricValue("coins", second.profile)).toBe(1_000);
+  });
+});

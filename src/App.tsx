@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { isTauri } from "@tauri-apps/api/core";
 import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
 import { versionedAssetUrl } from "./content/assetCatalog";
+import { AchievementPage, AchievementToast } from "./achievements/AchievementPage";
+import { AchievementIcon } from "./achievements/AchievementIcon";
+import { getAchievement } from "./achievements/catalog";
 import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
 import {
@@ -111,7 +114,7 @@ function tierRarityClass(tier: number) {
   return tier >= 4 ? `tier-rarity tier-rarity--${Math.min(tier, 7)}` : "tier-rarity";
 }
 
-type AppScreen = "home" | "map" | "research" | "archive" | "routes" | "guide" | "settings" | "dev" | "game";
+type AppScreen = "home" | "map" | "research" | "archive" | "achievements" | "routes" | "guide" | "settings" | "dev" | "game";
 type AmbientTheme = "forest" | "bamboo" | "ocean" | "volcano" | "desert" | "snow" | "sakura" | "crystal" | "sky" | "world-tree" | "restricted";
 
 const ambientThemeBySceneId: Readonly<Record<string, AmbientTheme>> = {
@@ -287,6 +290,11 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const completionSummary = useGameStore((state) => state.completionSummary);
   const debug = useGameStore((state) => state.debug);
   const toast = useGameStore((state) => state.toast);
+  const achievementQueue = useGameStore((state) => state.achievementQueue);
+  const dismissAchievement = useGameStore((state) => state.dismissAchievement);
+  const clearAchievementQueue = useGameStore((state) => state.clearAchievementQueue);
+  const activeAchievementId = achievementQueue[0] ?? "";
+  const activeAchievement = getAchievement(activeAchievementId);
 
   const currentScene = scenes.find((scene) => scene.id === selection.sceneId) ?? grasslandScene;
   const availableRoutes = useMemo(() => compatibleRoutes(currentScene, routes), [currentScene, routes]);
@@ -377,6 +385,16 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   }, [profile.settings.musicVolume, profile.settings.soundEnabled, screen]);
 
   useEffect(() => () => stopBackgroundMusic(), []);
+
+  useEffect(() => {
+    if (!activeAchievementId) return;
+    if (!activeAchievement) {
+      dismissAchievement();
+      return;
+    }
+    const timer = window.setTimeout(dismissAchievement, profile.settings.reducedMotion ? 2600 : 4600);
+    return () => window.clearTimeout(timer);
+  }, [activeAchievementId, activeAchievement, dismissAchievement, profile.settings.reducedMotion]);
 
   const handleSessionReady = useCallback((session: GameSession) => {
     sessionRef.current = session;
@@ -532,6 +550,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
   const resetPlayerData = () => {
     clearRunSave();
+    clearAchievementQueue();
     const resetProfile = structuredClone(defaultProfile);
     applyProfile(resetProfile);
     const seed = freshSelectionSeed();
@@ -669,6 +688,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             </button>
             <nav className="home-menu" aria-label={t("主菜单")}>
               <button onClick={() => setScreen("archive")}><i><UiIcon name="paldex" /></i><span>{t("帕鲁图鉴")}</span></button>
+              <button onClick={() => setScreen("achievements")}><i><AchievementIcon className="achievement-menu-icon" rarity="legendary" symbolCount={1} /></i><span>{language === "zh-CN" ? "成就" : language === "ja-JP" ? "実績" : "Achievements"}</span><em className="achievement-menu-count">{profile.unlockedAchievementIds.filter((id) => getAchievement(id)).length}</em></button>
               <button onClick={() => setScreen("research")}><i><UiIcon name="feature-station" /></i><span>{t("功能台")}</span></button>
               <button onClick={() => setScreen("routes")}><i><UiIcon name="merge-path" /></i><span>{t("合成路径")}</span></button>
               <button onClick={() => setScreen("guide")}><i><UiIcon name="instructions" /></i><span>{t("玩法说明")}</span></button>
@@ -811,6 +831,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             })}
           </ol>
         </section>
+      )}
+
+      {screen === "achievements" && (
+        <AchievementPage profile={profile} language={language} onBack={() => setScreen("home")} />
       )}
 
       {screen === "routes" && (
@@ -1143,6 +1167,17 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             )}
           </div>
         </section>
+      )}
+
+      {activeAchievement && (
+        <div className="achievement-toast-host">
+          <AchievementToast
+            key={activeAchievement.id}
+            definition={activeAchievement}
+            language={language}
+            onDismiss={dismissAchievement}
+          />
+        </div>
       )}
     </main>
   );

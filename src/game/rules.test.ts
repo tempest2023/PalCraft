@@ -256,8 +256,9 @@ describe("game rules", () => {
       routesCompleted: ["dragon-ascent"],
       routeBestTiers: { "dragon-ascent": 4 },
     });
-    expect(migrated.schemaVersion).toBe(4);
+    expect(migrated.schemaVersion).toBe(5);
     expect(migrated.coins).toBe(125);
+    expect(migrated.totalCoinsEarned).toBe(125);
     expect(migrated.upgrades["launcher-cooler"]).toBe(0);
     expect(migrated.settings.soundEnabled).toBe(true);
     expect(migrated.recentRouteIds).toEqual([]);
@@ -272,8 +273,9 @@ describe("game rules", () => {
     existingV2.settings = settings;
     existingV2.coins = 222;
     const migrated = migrateProfile(existingV2);
-    expect(migrated.schemaVersion).toBe(4);
+    expect(migrated.schemaVersion).toBe(5);
     expect(migrated.coins).toBe(222);
+    expect(migrated.totalCoinsEarned).toBe(222);
     expect(migrated.settings.developerHud).toBe(false);
     expect(migrated.settings.showSpawnPool).toBe(false);
     expect(migrated.recentRouteIds).toEqual([]);

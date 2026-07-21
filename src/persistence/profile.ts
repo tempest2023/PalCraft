@@ -43,11 +43,13 @@ const TutorialProgressSchema = z.object({
 });
 
 export const ProfileSchema = z.object({
-  schemaVersion: z.literal(4),
+  schemaVersion: z.literal(5),
   coins: z.number().int().min(0),
+  totalCoinsEarned: z.number().int().min(0),
   bestTier: z.number().int().min(1),
   totalMerges: z.number().int().min(0),
   ordersCompleted: z.number().int().min(0),
+  unlockedAchievementIds: z.array(z.string()),
   routesCompleted: z.array(z.string()),
   completedSceneIds: z.array(z.string()).default([]),
   recentRouteIds: z.array(z.string()).max(4),
@@ -59,11 +61,15 @@ export const ProfileSchema = z.object({
   settings: PlayerSettingsSchema,
 });
 
-const LegacyProfileV3Schema = ProfileSchema.omit({ schemaVersion: true }).extend({
+const LegacyProfileV4Schema = ProfileSchema.omit({ schemaVersion: true, totalCoinsEarned: true, unlockedAchievementIds: true }).extend({
+  schemaVersion: z.literal(4),
+});
+
+const LegacyProfileV3Schema = LegacyProfileV4Schema.omit({ schemaVersion: true }).extend({
   schemaVersion: z.literal(3),
 });
 
-const LegacyProfileV2Schema = ProfileSchema.omit({ schemaVersion: true, recentRouteIds: true }).extend({
+const LegacyProfileV2Schema = LegacyProfileV4Schema.omit({ schemaVersion: true, recentRouteIds: true }).extend({
   schemaVersion: z.literal(2),
 });
 
@@ -81,11 +87,13 @@ export type PlayerSettings = z.infer<typeof PlayerSettingsSchema>;
 export type TutorialEvent = "thrown" | "merged" | "delivered" | "usedSkill";
 
 export const defaultProfile: Profile = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   coins: 0,
+  totalCoinsEarned: 0,
   bestTier: 1,
   totalMerges: 0,
   ordersCompleted: 0,
+  unlockedAchievementIds: [],
   routesCompleted: [],
   completedSceneIds: [],
   recentRouteIds: [],
@@ -126,11 +134,23 @@ export function tryMigrateProfile(input: unknown): Profile | null {
 
   const migrateLegacyPalIds = (ids: string[]) => [...new Set(ids.map((id) => id === "gumoss" ? "vixy" : id))];
 
+  const legacyV4 = LegacyProfileV4Schema.safeParse(input);
+  if (legacyV4.success) {
+    return {
+      ...legacyV4.data,
+      schemaVersion: 5,
+      totalCoinsEarned: legacyV4.data.coins,
+      unlockedAchievementIds: [],
+    };
+  }
+
   const legacyV3 = LegacyProfileV3Schema.safeParse(input);
   if (legacyV3.success) {
     return {
       ...legacyV3.data,
-      schemaVersion: 4,
+      schemaVersion: 5,
+      totalCoinsEarned: legacyV3.data.coins,
+      unlockedAchievementIds: [],
       discoveredPalIds: migrateLegacyPalIds(legacyV3.data.discoveredPalIds),
     };
   }
@@ -139,7 +159,9 @@ export function tryMigrateProfile(input: unknown): Profile | null {
   if (legacyV2.success) {
     return {
       ...legacyV2.data,
-      schemaVersion: 4,
+      schemaVersion: 5,
+      totalCoinsEarned: legacyV2.data.coins,
+      unlockedAchievementIds: [],
       recentRouteIds: [],
       discoveredPalIds: migrateLegacyPalIds(legacyV2.data.discoveredPalIds),
     };
@@ -150,6 +172,7 @@ export function tryMigrateProfile(input: unknown): Profile | null {
   return {
     ...structuredClone(defaultProfile),
     coins: legacy.data.coins,
+    totalCoinsEarned: legacy.data.coins,
     bestTier: legacy.data.bestTier,
     totalMerges: legacy.data.totalMerges,
     routesCompleted: legacy.data.routesCompleted,
@@ -181,6 +204,15 @@ export function saveProfile(profile: Profile) {
 export function recordTutorialEvent(profile: Profile, event: TutorialEvent): Profile {
   if (profile.tutorial[event]) return profile;
   return { ...profile, tutorial: { ...profile.tutorial, [event]: true } };
+}
+
+export function recordEarnedCoins(profile: Profile, amount: number): Profile {
+  if (amount <= 0) return profile;
+  return {
+    ...profile,
+    coins: profile.coins + amount,
+    totalCoinsEarned: profile.totalCoinsEarned + amount,
+  };
 }
 
 export function tutorialComplete(profile: Profile) {
