@@ -29,6 +29,7 @@ const seoContentByLanguage = JSON.parse(
 ) as Record<Language, BuildSeoContent>;
 
 const host = process.env.TAURI_DEV_HOST;
+const isTauriFrontend = Boolean(process.env.TAURI_ENV_PLATFORM);
 
 function normalizeSiteUrl(value: string | undefined) {
   if (!value) return undefined;
@@ -263,11 +264,11 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(async ({ mode }) => ({
+export default defineConfig(async ({ command, mode }) => ({
   plugins: [
     react(),
     seoPlugin(resolveSiteUrl()),
-    ...(mode === "test" ? [] : [
+    ...(mode === "test" || (isTauriFrontend && command === "serve") ? [] : [
       cloudflare({
         config: {
           name: "palcraft",
