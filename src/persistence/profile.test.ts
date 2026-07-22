@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultProfile, migrateProfile } from "./profile";
+import { defaultProfile, migrateProfile, recordEarnedCoins } from "./profile";
 
 describe("profile migration", () => {
   it("starts a new player with no coins", () => {
@@ -15,7 +15,7 @@ describe("profile migration", () => {
 
     const migrated = migrateProfile(legacyProfile);
 
-    expect(migrated.schemaVersion).toBe(4);
+    expect(migrated.schemaVersion).toBe(5);
     expect(migrated.discoveredPalIds).toEqual(["lifmunk", "vixy"]);
     expect(migrated.discoveredPalIds).not.toContain("gumoss");
   });
@@ -34,5 +34,36 @@ describe("profile migration", () => {
     const savedProfile = { ...profile, settings: legacySettings };
 
     expect(migrateProfile(savedProfile).settings.language).toBe("zh-CN");
+  });
+
+  it("migrates v4 progress into the achievement-aware profile", () => {
+    const legacy = structuredClone(defaultProfile) as Record<string, unknown>;
+    legacy.schemaVersion = 4;
+    legacy.coins = 840;
+    delete legacy.totalCoinsEarned;
+    delete legacy.unlockedAchievementIds;
+    delete legacy.viewedAchievementIds;
+
+    const migrated = migrateProfile(legacy);
+
+    expect(migrated.schemaVersion).toBe(5);
+    expect(migrated.totalCoinsEarned).toBe(840);
+    expect(migrated.unlockedAchievementIds).toEqual([]);
+    expect(migrated.viewedAchievementIds).toEqual([]);
+  });
+
+  it("adds empty viewed-achievement state to existing v5 profiles", () => {
+    const saved = structuredClone(defaultProfile) as Record<string, unknown>;
+    delete saved.viewedAchievementIds;
+
+    expect(migrateProfile(saved).viewedAchievementIds).toEqual([]);
+  });
+
+  it("tracks lifetime coin earnings without confusing spending with progress", () => {
+    const earned = recordEarnedCoins(structuredClone(defaultProfile), 125);
+    const spent = { ...earned, coins: earned.coins - 25 };
+
+    expect(spent.coins).toBe(100);
+    expect(spent.totalCoinsEarned).toBe(125);
   });
 });

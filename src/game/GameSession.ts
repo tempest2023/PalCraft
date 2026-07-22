@@ -27,7 +27,7 @@ import { getLayoutVariant, getSensorZone, selectLayoutVariant, zoneContainsPoint
 import { compileRouteIndex, type CompiledRouteIndex } from "../content/routeIndex";
 import type { LayoutVariant, MergeRoute, PalTier, SceneDefinition, SensorZone, StaticBody, ZoneGeometry } from "../content/schemas";
 import { indexTextureAtlasEntries, selectTextureAtlasVariant } from "../content/textureAtlas";
-import { recordTutorialEvent, type Profile } from "../persistence/profile";
+import { recordEarnedCoins, recordTutorialEvent, type Profile } from "../persistence/profile";
 import { translate, type Language } from "../i18n";
 import { hasPersistableOrders, type RunSave } from "../persistence/runSave";
 import {
@@ -1411,7 +1411,7 @@ export class GameSession {
     if (!pendingReward) return false;
     const profile = this.options.getProfile();
     this.coinsEarnedThisRun += pendingReward.reward;
-    this.options.onProfile({ ...profile, coins: profile.coins + pendingReward.reward });
+    this.options.onProfile(recordEarnedCoins(profile, pendingReward.reward));
     this.pendingCoinReward = null;
     this.coinFlight = null;
     if (emit) this.emitSnapshot();
@@ -1423,7 +1423,7 @@ export class GameSession {
     if (this.mergeCoinFlight && this.tick >= this.mergeCoinFlightUntilTick) {
       const profile = this.options.getProfile();
       this.coinsEarnedThisRun += this.mergeCoinFlight.reward;
-      this.options.onProfile({ ...profile, coins: profile.coins + this.mergeCoinFlight.reward });
+      this.options.onProfile(recordEarnedCoins(profile, this.mergeCoinFlight.reward));
       this.mergeCoinFlight = null;
       changed = true;
     }
@@ -1452,7 +1452,7 @@ export class GameSession {
     if (reward <= 0) return false;
     const profile = this.options.getProfile();
     this.coinsEarnedThisRun += reward;
-    this.options.onProfile({ ...profile, coins: profile.coins + reward });
+    this.options.onProfile(recordEarnedCoins(profile, reward));
     if (emit) this.emitSnapshot();
     return true;
   }
@@ -1635,8 +1635,7 @@ export class GameSession {
       : balanceConfig.economy.repeatRouteCompletionCoins;
     this.coinsEarnedThisRun += completionReward;
     this.options.onProfile({
-      ...profile,
-      coins: profile.coins + completionReward,
+      ...recordEarnedCoins(profile, completionReward),
       routesCompleted: profile.routesCompleted.includes(this.route.id)
         ? profile.routesCompleted
         : [...profile.routesCompleted, this.route.id],
