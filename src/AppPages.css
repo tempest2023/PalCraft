@@ -44,7 +44,17 @@
   text-align: right;
 }
 .page-counter small { color: rgb(23 54 40 / 42%); font-size: 11px; }
-.page-counter--icon { width: 48px; height: 48px; padding: 5px; }
+.page-counter--icon {
+  width: 48px;
+  height: 48px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--deep);
+  border: 2px solid rgb(255 246 216 / 76%);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 rgb(12 55 39 / 24%), 0 7px 14px rgb(23 54 40 / 10%);
+}
 
 .selected-biome {
   position: relative;
