@@ -2,6 +2,10 @@ import { achievementAssetPath } from "./catalog";
 
 type AchievementIconVariant = "menu" | "summary";
 
+export function AchievementMenuBadge({ count }: { count: number }) {
+  return count > 0 ? <em className="achievement-menu-count">{count}</em> : null;
+}
+
 export function AchievementIcon({
   achievementId,
   variant = "menu",

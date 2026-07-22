@@ -4,7 +4,7 @@ import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
 import { versionedAssetUrl } from "./content/assetCatalog";
 import { AchievementPage, AchievementToast } from "./achievements/AchievementPage";
 import { AchievementDevPage } from "./achievements/AchievementDevPage";
-import { AchievementIcon } from "./achievements/AchievementIcon";
+import { AchievementIcon, AchievementMenuBadge } from "./achievements/AchievementIcon";
 import { getAchievement } from "./achievements/catalog";
 import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
@@ -298,6 +298,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const setAllAchievementsUnlocked = useGameStore((state) => state.setAllAchievementsUnlocked);
   const activeAchievementId = achievementQueue[0] ?? "";
   const activeAchievement = getAchievement(activeAchievementId);
+  const unlockedAchievementCount = profile.unlockedAchievementIds.filter((id) => getAchievement(id)).length;
 
   const currentScene = scenes.find((scene) => scene.id === selection.sceneId) ?? grasslandScene;
   const availableRoutes = useMemo(() => compatibleRoutes(currentScene, routes), [currentScene, routes]);
@@ -691,7 +692,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             </button>
             <nav className="home-menu" aria-label={t("主菜单")}>
               <button onClick={() => setScreen("archive")}><i><UiIcon name="paldex" /></i><span>{t("帕鲁图鉴")}</span></button>
-              <button onClick={() => setScreen("achievements")}><i><AchievementIcon className="achievement-menu-icon" /></i><span>{language === "zh-CN" ? "成就" : language === "ja-JP" ? "実績" : "Achievements"}</span><em className="achievement-menu-count">{profile.unlockedAchievementIds.filter((id) => getAchievement(id)).length}</em></button>
+              <button onClick={() => setScreen("achievements")}><i><AchievementIcon className="achievement-menu-icon" /></i><span>{language === "zh-CN" ? "成就" : language === "ja-JP" ? "実績" : "Achievements"}</span><AchievementMenuBadge count={unlockedAchievementCount} /></button>
               <button onClick={() => setScreen("research")}><i><UiIcon name="feature-station" /></i><span>{t("功能台")}</span></button>
               <button onClick={() => setScreen("routes")}><i><UiIcon name="merge-path" /></i><span>{t("合成路径")}</span></button>
               <button onClick={() => setScreen("guide")}><i><UiIcon name="instructions" /></i><span>{t("玩法说明")}</span></button>
