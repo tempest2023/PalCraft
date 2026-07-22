@@ -42,12 +42,21 @@ describe("profile migration", () => {
     legacy.coins = 840;
     delete legacy.totalCoinsEarned;
     delete legacy.unlockedAchievementIds;
+    delete legacy.viewedAchievementIds;
 
     const migrated = migrateProfile(legacy);
 
     expect(migrated.schemaVersion).toBe(5);
     expect(migrated.totalCoinsEarned).toBe(840);
     expect(migrated.unlockedAchievementIds).toEqual([]);
+    expect(migrated.viewedAchievementIds).toEqual([]);
+  });
+
+  it("adds empty viewed-achievement state to existing v5 profiles", () => {
+    const saved = structuredClone(defaultProfile) as Record<string, unknown>;
+    delete saved.viewedAchievementIds;
+
+    expect(migrateProfile(saved).viewedAchievementIds).toEqual([]);
   });
 
   it("tracks lifetime coin earnings without confusing spending with progress", () => {

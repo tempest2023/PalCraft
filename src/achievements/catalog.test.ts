@@ -5,6 +5,8 @@ import {
   achievementMetricValue,
   achievements,
   reconcileAchievements,
+  unreadAchievementCount,
+  withAchievementsViewed,
   withAchievementUnlocked,
   withAllAchievementsUnlocked,
 } from "./catalog";
@@ -55,5 +57,21 @@ describe("achievement catalog", () => {
     const all = withAllAchievementsUnlocked(defaultProfile, true);
     expect(all.unlockedAchievementIds).toEqual(achievements.map((definition) => definition.id));
     expect(withAllAchievementsUnlocked(all, false).unlockedAchievementIds).toEqual([]);
+  });
+
+  it("counts only unlocked achievements that have not been viewed", () => {
+    const firstUnlock = withAchievementUnlocked(defaultProfile, "merge-10", true);
+    expect(unreadAchievementCount(firstUnlock)).toBe(1);
+
+    const viewed = withAchievementsViewed(firstUnlock);
+    expect(viewed.viewedAchievementIds).toEqual(["merge-10"]);
+    expect(unreadAchievementCount(viewed)).toBe(0);
+    expect(withAchievementsViewed(viewed)).toBe(viewed);
+
+    const secondUnlock = withAchievementUnlocked(viewed, "merge-100", true);
+    expect(unreadAchievementCount(secondUnlock)).toBe(1);
+
+    const reset = withAchievementUnlocked(secondUnlock, "merge-10", false);
+    expect(reset.viewedAchievementIds).not.toContain("merge-10");
   });
 });

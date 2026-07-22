@@ -2,6 +2,7 @@ import { create } from "zustand";
 import {
   getAchievement,
   reconcileAchievements,
+  withAchievementsViewed,
   withAchievementUnlocked,
   withAllAchievementsUnlocked,
 } from "../achievements/catalog";
@@ -94,10 +95,11 @@ interface GameViewState {
   toast: string;
   achievementQueue: string[];
   setPhase: (phase: GamePhase) => void;
-  patchView: (patch: Partial<Omit<GameViewState, "patchView" | "setPhase" | "applyProfile" | "dismissAchievement" | "clearAchievementQueue" | "setAchievementUnlocked" | "setAllAchievementsUnlocked">>) => void;
+  patchView: (patch: Partial<Omit<GameViewState, "patchView" | "setPhase" | "applyProfile" | "dismissAchievement" | "clearAchievementQueue" | "markAchievementsViewed" | "setAchievementUnlocked" | "setAllAchievementsUnlocked">>) => void;
   applyProfile: (profile: Profile) => void;
   dismissAchievement: () => void;
   clearAchievementQueue: () => void;
+  markAchievementsViewed: () => void;
   setAchievementUnlocked: (id: string, unlocked: boolean) => void;
   setAllAchievementsUnlocked: (unlocked: boolean) => void;
 }
@@ -193,6 +195,12 @@ export const useGameStore = create<GameViewState>((set) => ({
   },
   dismissAchievement: () => set((state) => ({ achievementQueue: state.achievementQueue.slice(1) })),
   clearAchievementQueue: () => set({ achievementQueue: [] }),
+  markAchievementsViewed: () => set((state) => {
+    const profile = withAchievementsViewed(state.profile);
+    if (profile === state.profile) return state;
+    scheduleProfileSave(profile);
+    return { profile };
+  }),
   setAchievementUnlocked: (id, unlocked) => set((state) => {
     if (!getAchievement(id)) return state;
     const profile = withAchievementUnlocked(state.profile, id, unlocked);

@@ -102,19 +102,51 @@ export function achievementAssetPath(id: string) {
 export function withAchievementUnlocked(profile: Profile, id: string, unlocked: boolean) {
   if (!achievementById.has(id)) return profile;
   const unlockedIds = new Set(profile.unlockedAchievementIds);
-  if (unlocked === unlockedIds.has(id)) return profile;
-  if (unlocked) unlockedIds.add(id);
-  else unlockedIds.delete(id);
-  return { ...profile, unlockedAchievementIds: [...unlockedIds] };
+  const viewedIds = new Set(profile.viewedAchievementIds);
+  if (unlocked) {
+    if (unlockedIds.has(id)) return profile;
+    unlockedIds.add(id);
+    viewedIds.delete(id);
+  } else {
+    const changed = unlockedIds.delete(id) || viewedIds.delete(id);
+    if (!changed) return profile;
+    viewedIds.delete(id);
+  }
+  return { ...profile, unlockedAchievementIds: [...unlockedIds], viewedAchievementIds: [...viewedIds] };
 }
 
 export function withAllAchievementsUnlocked(profile: Profile, unlocked: boolean) {
   const unlockedAchievementIds = unlocked ? achievements.map((definition) => definition.id) : [];
+  const previouslyUnlocked = new Set(profile.unlockedAchievementIds);
+  const viewedAchievementIds = unlocked
+    ? profile.viewedAchievementIds.filter((id) => previouslyUnlocked.has(id) && achievementById.has(id))
+    : [];
   if (
     unlockedAchievementIds.length === profile.unlockedAchievementIds.length
     && unlockedAchievementIds.every((id, index) => id === profile.unlockedAchievementIds[index])
+    && viewedAchievementIds.length === profile.viewedAchievementIds.length
+    && viewedAchievementIds.every((id, index) => id === profile.viewedAchievementIds[index])
   ) return profile;
-  return { ...profile, unlockedAchievementIds };
+  return { ...profile, unlockedAchievementIds, viewedAchievementIds };
+}
+
+export function unreadAchievementCount(profile: Profile) {
+  const unlockedIds = new Set(profile.unlockedAchievementIds);
+  const viewedIds = new Set(profile.viewedAchievementIds);
+  return achievements.filter((definition) => unlockedIds.has(definition.id) && !viewedIds.has(definition.id)).length;
+}
+
+export function withAchievementsViewed(profile: Profile) {
+  const unlockedIds = new Set(profile.unlockedAchievementIds);
+  const viewedIds = new Set(profile.viewedAchievementIds);
+  let changed = false;
+  for (const definition of achievements) {
+    if (unlockedIds.has(definition.id) && !viewedIds.has(definition.id)) {
+      viewedIds.add(definition.id);
+      changed = true;
+    }
+  }
+  return changed ? { ...profile, viewedAchievementIds: [...viewedIds] } : profile;
 }
 
 export function reconcileAchievements(profile: Profile) {
