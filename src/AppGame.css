@@ -285,14 +285,16 @@
   right: 12px;
   bottom: max(10px, env(safe-area-inset-bottom));
   left: 12px;
-  height: 102px;
+  height: 94px;
   display: grid;
-  grid-template-columns: 72px 1fr 72px;
+  grid-template-columns: repeat(3, 72px);
   align-items: end;
-  gap: 10px;
+  justify-content: center;
+  gap: 18px;
   pointer-events: none;
 }
-.skill-button {
+.skill-button,
+.launcher-core {
   position: relative;
   width: 72px;
   height: 72px;
@@ -302,17 +304,20 @@
   align-content: center;
   gap: 0;
   overflow: hidden;
-  color: var(--cream);
-  background: transparent;
-  border: 0;
+  color: var(--deep);
+  background: rgb(255 240 198 / 96%);
+  border: 3px solid rgb(255 246 216 / 90%);
   border-radius: 50%;
-  box-shadow: none;
+  box-shadow: 0 4px 0 rgb(18 63 43 / 38%), 0 8px 18px rgb(7 31 22 / 28%);
   pointer-events: auto;
 }
+.skill-button--updraft { background: rgb(202 231 211 / 96%); }
+.skill-button:active:not(:disabled),
+.launcher-core:active:not(:disabled) { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 rgb(18 63 43 / 38%), 0 4px 10px rgb(7 31 22 / 24%); }
 .skill-icon, .skill-button strong { position: relative; z-index: 1; }
-.skill-button--updraft .updraft-glyph { position: absolute; z-index: 2; top: 17px; left: 50%; color: #effff9; font-size: 25px; line-height: 1; text-shadow: 0 2px 4px #0c593f, 0 0 7px #8fffe7; transform: translateX(-50%); }
-.skill-icon { width: 72px; height: 72px; display: block; }
-.skill-icon .ui-icon { width: 72px; height: 72px; }
+.skill-button--updraft .updraft-glyph { position: absolute; z-index: 2; top: 19px; left: 50%; color: var(--cream); font-size: 22px; line-height: 1; text-shadow: 0 2px 2px rgb(12 89 63 / 45%); transform: translateX(-50%); }
+.skill-icon { width: 58px; height: 58px; display: block; }
+.skill-icon .ui-icon { width: 58px; height: 58px; }
 .skill-button em {
   position: absolute;
   z-index: 4;
@@ -333,23 +338,16 @@
   pointer-events: none;
 }
 .launcher-core {
-  position: relative;
-  min-width: 112px;
-  height: 92px;
   justify-self: center;
-  display: grid;
-  place-items: center;
-  align-content: end;
-  pointer-events: none;
+  overflow: visible;
+  background: rgb(211 103 78 / 96%);
 }
-.launcher-core > .ui-icon { position: absolute; z-index: 2; inset: -20px -14px -12px; width: calc(100% + 28px); height: calc(100% + 32px); object-fit: contain; }
-.launcher-preview { position: absolute; z-index: 4; bottom: 42px; width: 58px; height: 58px; overflow: hidden; border-radius: 50%; }
-.launcher-preview .pal-portrait { position: relative; width: 58px; height: 58px; overflow: hidden; }
-.launcher-reroll { position: absolute; z-index: 8; bottom: -5px; left: 50%; min-width: 78px; height: 38px; padding: 2px 7px; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--cream); background: color-mix(in oklab, var(--scene-boundary) 88%, #174c38); border: 2px solid rgb(255 246 216 / 70%); border-radius: 99px; box-shadow: 0 3px 0 rgb(8 42 28 / 36%); pointer-events: auto; transform: translateX(-50%); }
-.launcher-reroll:active:not(:disabled) { transform: translateX(-50%) translateY(2px) scale(.98); }
-.launcher-reroll > .ui-icon { width: 27px; height: 27px; }
-.launcher-reroll small { display: flex; align-items: center; font-size: 9px; font-weight: 900; }
-.launcher-reroll small .ui-icon { width: 15px; height: 15px; }
+.launcher-preview { position: absolute; z-index: 2; inset: 5px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; }
+.launcher-preview .pal-portrait { position: relative; width: 56px; height: 56px; overflow: hidden; border-width: 0; box-shadow: none; }
+.launcher-reroll-mark { position: absolute; z-index: 8; right: -5px; bottom: -3px; width: 27px; height: 27px; display: grid; place-items: center; background: var(--deep); border: 2px solid var(--cream); border-radius: 50%; }
+.launcher-reroll-mark .ui-icon { width: 23px; height: 23px; }
+.launcher-cost { position: absolute; z-index: 9; bottom: -16px; left: 50%; min-width: 40px; height: 18px; padding: 1px 5px; display: flex; align-items: center; justify-content: center; color: var(--cream); background: rgb(18 63 43 / 94%); border: 1px solid rgb(255 246 216 / 72%); border-radius: 99px; font-size: 9px; font-weight: 900; transform: translateX(-50%); }
+.launcher-cost .ui-icon { width: 14px; height: 14px; }
 .launcher-cooldown { position: absolute; z-index: 7; bottom: 19px; left: 50%; width: max-content; padding: 3px 7px; color: var(--cream); background: rgb(8 34 24 / 78%); border-radius: 99px; font-size: 8px; font-weight: 800; transform: translateX(-50%); transition: opacity 120ms ease; }
 .launcher-cooldown-shade {
   z-index: 6;
@@ -386,7 +384,20 @@
   line-height: 1.45;
   transform: translateX(50%);
 }
-.tutorial-nudge > img { position: absolute; left: -6px; bottom: 0; width: 100px; height: 118px; object-fit: contain; }
+.tutorial-nudge > img {
+  position: absolute;
+  left: -6px;
+  bottom: 0;
+  width: 100px;
+  height: 118px;
+  object-fit: contain;
+  filter:
+    drop-shadow(1.5px 0 0 rgb(255 246 216 / 92%))
+    drop-shadow(-1.5px 0 0 rgb(255 246 216 / 92%))
+    drop-shadow(0 1.5px 0 rgb(255 246 216 / 92%))
+    drop-shadow(0 -1.5px 0 rgb(255 246 216 / 92%))
+    drop-shadow(0 7px 5px rgb(7 31 22 / 28%));
+}
 .tutorial-nudge button {
   width: 28px;
   height: 28px;
@@ -567,8 +578,8 @@
   .game-coin { min-width: 90px; padding-right: 6px; }
   .game-order { right: 7px; left: 7px; }
   .order-main { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 4px; }
-  .launcher-dock { right: 7px; left: 7px; grid-template-columns: 66px 1fr 66px; gap: 5px; }
-  .skill-button { width: 66px; height: 66px; }
+  .launcher-dock { right: 7px; left: 7px; grid-template-columns: repeat(3, 64px); gap: 14px; }
+  .skill-button, .launcher-core { width: 64px; height: 64px; }
   .run-summary { padding: 12px 10px 14px; }
   .run-summary-stat { width: calc(50% - 4px); gap: 5px; }
   .run-summary-stat + .run-summary-stat { margin-left: 8px; }
@@ -586,7 +597,7 @@
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .game-frame { width: min(100vw, 760px); }
-  .launcher-dock { right: 18px; bottom: 8px; left: auto; width: 310px; }
+  .launcher-dock { right: 18px; bottom: 8px; left: auto; width: 270px; }
   .route-panel-trigger { right: auto; bottom: 16px; left: 14px; transform: none; }
   .route-panel-trigger:active:not(:disabled) { transform: translateY(2px) scale(.98); }
   .route-panel { right: 336px; bottom: 12px; left: 12px; }

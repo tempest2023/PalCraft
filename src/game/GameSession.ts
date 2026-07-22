@@ -249,6 +249,8 @@ export class GameSession {
   private aimPoint = new THREE.Vector2();
   private aimLine!: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   private launcher!: THREE.Group;
+  private deliveryZoneLabel: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
+  private deliveryZoneLabelShownAt = 0;
   private resizeObserver: ResizeObserver;
   private overloadTicks = 0;
   private combo = 0;
@@ -361,6 +363,7 @@ export class GameSession {
 
   start() {
     if (!this.runPhase.start()) return;
+    this.showDeliveryZoneLabel();
     this.pendingToast = this.tx("朝上方投掷，让同级帕鲁相撞");
     this.recordEvent({ type: "session.started", tick: this.tick, layoutId: this.layout.id, routeId: this.route.id });
     this.emitSnapshot();
@@ -433,6 +436,7 @@ export class GameSession {
     this.options.runRepository.clear();
     this.rng = xorshift32((Date.now() ^ 0x85ebca6b) >>> 0);
     this.runPhase.restart();
+    this.showDeliveryZoneLabel();
     this.chooseNextPal();
     this.generateOrders();
     this.pendingToast = this.tx("新一轮远征开始");
@@ -656,21 +660,22 @@ export class GameSession {
     const labelContext = labelCanvas.getContext("2d");
     if (labelContext) {
       labelContext.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
-      labelContext.fillStyle = "#ffffff";
+      labelContext.fillStyle = "#fff6d8";
       labelContext.globalAlpha = 1;
-      labelContext.font = "bold 100px 'Microsoft YaHei', '微软雅黑', sans-serif";
+      labelContext.font = "bold 62px 'Microsoft YaHei', '微软雅黑', sans-serif";
       labelContext.textAlign = "center";
       labelContext.textBaseline = "middle";
       labelContext.fillText(this.tx("订单交付区"), labelCanvas.width / 2, labelCanvas.height / 2);
       const labelTexture = new THREE.CanvasTexture(labelCanvas);
       labelTexture.colorSpace = THREE.SRGBColorSpace;
       this.externalTextures.set("__delivery-zone-label", labelTexture);
-      const label = new THREE.Mesh(
-        new THREE.PlaneGeometry(210, 40),
-        new THREE.MeshBasicMaterial({ map: labelTexture, transparent: true, depthWrite: false }),
-      );
+      const labelMaterial = new THREE.MeshBasicMaterial({ map: labelTexture, transparent: true, depthWrite: false });
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(168, 31), labelMaterial);
       label.position.copy(this.toScene(this.deliveryZone.geometry.x, this.deliveryZone.geometry.y));
       label.position.z = 0;
+      label.visible = true;
+      this.deliveryZoneLabel = label;
+      this.deliveryZoneLabelShownAt = performance.now();
       this.scene.add(label);
     }
 
@@ -704,6 +709,26 @@ export class GameSession {
     this.aimLine.visible = false;
     this.aimLine.position.z = 3;
     this.scene.add(this.aimLine);
+  }
+
+  private showDeliveryZoneLabel() {
+    if (!this.deliveryZoneLabel) return;
+    this.deliveryZoneLabelShownAt = performance.now();
+    this.deliveryZoneLabel.visible = true;
+    this.deliveryZoneLabel.material.opacity = 1;
+  }
+
+  private updateDeliveryZoneLabel(now: number) {
+    const label = this.deliveryZoneLabel;
+    if (!label?.visible || this.deliveryZoneLabelShownAt <= 0) return;
+    const elapsed = now - this.deliveryZoneLabelShownAt;
+    if (elapsed <= 1000) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || elapsed >= 1320) {
+      label.material.opacity = 0;
+      label.visible = false;
+      return;
+    }
+    label.material.opacity = 1 - (elapsed - 1000) / 320;
   }
 
   private buildModifierZone() {
@@ -933,6 +958,7 @@ export class GameSession {
 
     this.syncViews();
     this.updateBursts(delta);
+    this.updateDeliveryZoneLabel(now);
     this.renderer.render(this.scene, this.camera);
     this.drawCalls = this.renderer.info.render.calls;
     this.triangles = this.renderer.info.render.triangles;

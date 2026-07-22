@@ -1058,14 +1058,17 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <i className="cooldown-shade" style={{ transform: `scaleY(${magnetCooldown / magnetCooldownTotal})` }} />
               </button>
 
-              <div className="launcher-core">
-                <UiIcon name="launcher" />
+              <button
+                className="launcher-core"
+                onClick={() => sessionRef.current?.rerollNext()}
+                disabled={phase !== "playing"}
+                aria-label={t("切换下一个弹射目标，消耗 {cost} 金币", { cost: rerollCost(profile) })}
+              >
                 {nextPal && <span className="launcher-preview"><PalPortrait tier={nextPal} revision={assetRevision} size="medium" /><i className="cooldown-shade launcher-cooldown-shade" style={{ "--cooldown-height": launcherCooldownHeight } as CSSProperties} /></span>}
                 <span className="launcher-cooldown" style={{ opacity: throwCooldown > 0 ? 1 : 0 }}>{t("冷却 {seconds}s", { seconds: throwCooldown.toFixed(1) })}</span>
-                <button className="launcher-reroll" onClick={() => sessionRef.current?.rerollNext()} disabled={phase !== "playing"} aria-label={t("切换下一个弹射目标，消耗 {cost} 金币", { cost: rerollCost(profile) })}>
-                  <UiIcon name="next-pal" /><small><UiIcon name="coin" />{rerollCost(profile)}</small>
-                </button>
-              </div>
+                <span className="launcher-reroll-mark" aria-hidden="true"><UiIcon name="next-pal" /></span>
+                <small className="launcher-cost" aria-hidden="true"><UiIcon name="coin" />{rerollCost(profile)}</small>
+              </button>
 
               <button
                 className="skill-button skill-button--updraft"
