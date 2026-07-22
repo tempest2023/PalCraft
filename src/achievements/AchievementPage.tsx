@@ -76,14 +76,16 @@ export function AchievementPage({ profile, language, onBack }: { profile: Profil
         <i aria-hidden="true"><b style={{ transform: `scaleX(${unlocked / achievements.length})` }} /></i>
       </div>
 
-      <nav className="achievement-filters" aria-label={text.title}>
-        {(["all", "unlocked", "locked"] as const).map((value) => (
-          <button key={value} className={filter === value ? "is-selected" : ""} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-            {text[value]}
-            {value !== "all" && <small>{value === "unlocked" ? unlocked : achievements.length - unlocked}</small>}
-          </button>
-        ))}
-      </nav>
+      <div className="achievement-filter-dock">
+        <nav className="achievement-filters" aria-label={text.title}>
+          {(["all", "unlocked", "locked"] as const).map((value) => (
+            <button key={value} className={filter === value ? "is-selected" : ""} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+              {text[value]}
+              {value !== "all" && <small>{value === "unlocked" ? unlocked : achievements.length - unlocked}</small>}
+            </button>
+          ))}
+        </nav>
+      </div>
 
       {filtered.length > 0
         ? <ol className="achievement-list">{filtered.map((definition) => <AchievementRow key={definition.id} definition={definition} profile={profile} language={language} unlocked={unlockedIds.has(definition.id)} />)}</ol>
