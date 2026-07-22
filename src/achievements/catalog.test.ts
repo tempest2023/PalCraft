@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultProfile } from "../persistence/profile";
 import {
-  achievementIconKind,
+  achievementAssetPath,
   achievementMetricValue,
   achievements,
   reconcileAchievements,
@@ -17,9 +17,10 @@ describe("achievement catalog", () => {
     expect(targets("orders")).toEqual([1, 10, 100, 1_000, 10_000]);
   });
 
-  it("uses medals for the first three rarities and trophies for advanced rarities", () => {
-    expect(["common", "uncommon", "epic"].map((rarity) => achievementIconKind(rarity as "common" | "uncommon" | "epic"))).toEqual(["medal", "medal", "medal"]);
-    expect(["legendary", "mythic"].map((rarity) => achievementIconKind(rarity as "legendary" | "mythic"))).toEqual(["trophy", "trophy"]);
+  it("maps every achievement to its generated image asset", () => {
+    expect(achievements.map((entry) => achievementAssetPath(entry.id))).toEqual(
+      achievements.map((entry) => `/assets/achievements/${entry.id}.png`),
+    );
   });
 
   it("increases the number of visible symbols for larger goals in each series", () => {

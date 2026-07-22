@@ -32,7 +32,7 @@ function AchievementRow({ definition, profile, language, unlocked }: { definitio
   const number = new Intl.NumberFormat(language);
   return (
     <li className={`achievement-row achievement-row--${definition.rarity}${unlocked ? " is-unlocked" : " is-locked"}`}>
-      <AchievementIcon rarity={definition.rarity} symbolCount={definition.symbolCount} locked={!unlocked} />
+      <AchievementIcon achievementId={definition.id} locked={!unlocked} />
       <div className="achievement-row-copy">
         <div className="achievement-row-heading">
           <small>{unlocked ? pageCopy[language].unlocked : pageCopy[language].locked}</small>
@@ -71,7 +71,7 @@ export function AchievementPage({ profile, language, onBack }: { profile: Profil
       </header>
 
       <div className="achievement-banner">
-        <AchievementIcon rarity="legendary" symbolCount={3} />
+        <AchievementIcon variant="summary" />
         <div><span>{text.progress}</span><strong>{Math.round((unlocked / achievements.length) * 100)}%</strong><p>{text.hint}</p></div>
         <i aria-hidden="true"><b style={{ transform: `scaleX(${unlocked / achievements.length})` }} /></i>
       </div>
@@ -97,7 +97,7 @@ export function AchievementToast({ definition, language, onDismiss }: { definiti
   const dismiss = language === "zh-CN" ? "关闭成就提醒" : language === "ja-JP" ? "実績通知を閉じる" : "Dismiss achievement notification";
   return (
     <aside className={`achievement-toast achievement-toast--${definition.rarity}`} role="status" aria-live="polite">
-      <AchievementIcon rarity={definition.rarity} symbolCount={definition.symbolCount} />
+      <AchievementIcon achievementId={definition.id} />
       <div><span>{label}</span><strong>{definition.title[language]}</strong><p>{definition.unlockedDescription[language]}</p></div>
       <button onClick={onDismiss} aria-label={dismiss}>×</button>
     </aside>

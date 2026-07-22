@@ -95,8 +95,8 @@ export function achievementCondition(definition: AchievementDefinition, language
   return conditions[definition.metric][language];
 }
 
-export function achievementIconKind(rarity: AchievementRarity) {
-  return rarity === "legendary" || rarity === "mythic" ? "trophy" : "medal";
+export function achievementAssetPath(id: string) {
+  return `/assets/achievements/${id}.png`;
 }
 
 export function withAchievementUnlocked(profile: Profile, id: string, unlocked: boolean) {

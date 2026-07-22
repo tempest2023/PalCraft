@@ -48,7 +48,7 @@ export function AchievementDevPage({
           const unlocked = unlockedIds.has(definition.id);
           return (
             <li className={`achievement-dev-item achievement-row--${definition.rarity}${unlocked ? " is-active" : ""}`} key={definition.id}>
-              <AchievementIcon rarity={definition.rarity} symbolCount={definition.symbolCount} locked={!unlocked} />
+              <AchievementIcon achievementId={definition.id} locked={!unlocked} />
               <div className="achievement-dev-copy">
                 <small>{definition.id}</small>
                 <strong>{definition.title[language]}</strong>
