@@ -126,6 +126,20 @@ describe("game rules", () => {
     expect(new Set(plans.map((plan) => plan.slice(0, 12).join(","))).size).toBeGreaterThan(20);
   });
 
+  it("can reserve T3 for the tutorial opening order without changing the order mix", () => {
+    const plans = Array.from({ length: 100 }, (_, seed) => {
+      const random = xorshift32(seed + 1);
+      return buildOrderTierPlan(15, () => random.next(), 3);
+    });
+    for (const plan of plans) {
+      expect(plan[0]).toBe(3);
+      expect(plan.slice(0, 12).filter((tier) => tier === 3)).toHaveLength(5);
+      expect(plan.slice(0, 12).filter((tier) => tier === 4)).toHaveLength(4);
+      expect(plan.slice(0, 12).filter((tier) => tier === 5)).toHaveLength(3);
+      expect(plan.slice(1, 12).every((tier, index) => tier !== plan[index])).toBe(true);
+    }
+  });
+
   it("keeps double orders at a ten-percent boundary", () => {
     expect(isDoubleOrderRoll(0)).toBe(true);
     expect(isDoubleOrderRoll(0.099999)).toBe(true);

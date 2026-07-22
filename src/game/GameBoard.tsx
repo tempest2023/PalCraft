@@ -12,11 +12,13 @@ interface GameBoardProps {
   contentVersion: string;
   seed: number;
   language: Language;
+  palOutlineWidth: number;
   onSessionReady: (session: GameSession) => void;
 }
 
-export function GameBoard({ scene, route, contentVersion, seed, language, onSessionReady }: GameBoardProps) {
+export function GameBoard({ scene, route, contentVersion, seed, language, palOutlineWidth, onSessionReady }: GameBoardProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const sessionRef = useRef<GameSession | null>(null);
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -66,12 +68,18 @@ export function GameBoard({ scene, route, contentVersion, seed, language, onSess
       seed,
       language,
     });
+    sessionRef.current = session;
     onSessionReady(session);
     return () => {
       window.clearTimeout(completionTimer);
+      if (sessionRef.current === session) sessionRef.current = null;
       session.dispose();
     };
   }, [contentVersion, language, onSessionReady, route, scene, seed]);
+
+  useEffect(() => {
+    sessionRef.current?.setPalOutlineWidth(palOutlineWidth);
+  }, [palOutlineWidth]);
 
   return <div className="game-host" ref={hostRef} />;
 }

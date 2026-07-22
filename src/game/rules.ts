@@ -60,10 +60,15 @@ export function orderTierForIndex(orderIndex: number) {
   return 7;
 }
 
-export function buildOrderTierPlan(targetOrders: number, random: () => number) {
+export function buildOrderTierPlan(targetOrders: number, random: () => number, firstTier?: number) {
   const earlyCounts = new Map<number, number>([[3, 5], [4, 4], [5, 3]]);
   const plan: number[] = [];
   const earlyOrderCount = Math.min(targetOrders, 12);
+
+  if (earlyOrderCount > 0 && firstTier !== undefined && (earlyCounts.get(firstTier) ?? 0) > 0) {
+    plan.push(firstTier);
+    earlyCounts.set(firstTier, (earlyCounts.get(firstTier) ?? 1) - 1);
+  }
 
   while (plan.length < earlyOrderCount) {
     const previous = plan[plan.length - 1];
