@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { defaultProfile } from "../persistence/profile";
-import { achievementIconKind, achievementMetricValue, achievements, reconcileAchievements } from "./catalog";
+import {
+  achievementIconKind,
+  achievementMetricValue,
+  achievements,
+  reconcileAchievements,
+  withAchievementUnlocked,
+  withAllAchievementsUnlocked,
+} from "./catalog";
 
 describe("achievement catalog", () => {
   it("contains every requested merge, coin and order milestone", () => {
@@ -36,5 +43,16 @@ describe("achievement catalog", () => {
     const second = reconcileAchievements(first.profile);
     expect(second.newlyUnlocked).toEqual([]);
     expect(achievementMetricValue("coins", second.profile)).toBe(1_000);
+  });
+
+  it("supports deterministic dev-tool activation and deactivation", () => {
+    const activated = withAchievementUnlocked(defaultProfile, "merge-10", true);
+    expect(activated.unlockedAchievementIds).toEqual(["merge-10"]);
+    expect(withAchievementUnlocked(activated, "merge-10", false).unlockedAchievementIds).toEqual([]);
+    expect(withAchievementUnlocked(defaultProfile, "unknown", true)).toBe(defaultProfile);
+
+    const all = withAllAchievementsUnlocked(defaultProfile, true);
+    expect(all.unlockedAchievementIds).toEqual(achievements.map((definition) => definition.id));
+    expect(withAllAchievementsUnlocked(all, false).unlockedAchievementIds).toEqual([]);
   });
 });

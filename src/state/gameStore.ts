@@ -1,5 +1,10 @@
 import { create } from "zustand";
-import { reconcileAchievements } from "../achievements/catalog";
+import {
+  getAchievement,
+  reconcileAchievements,
+  withAchievementUnlocked,
+  withAllAchievementsUnlocked,
+} from "../achievements/catalog";
 import type { PalTier } from "../content/schemas";
 import { defaultProfile, loadProfile, saveProfile, type Profile } from "../persistence/profile";
 
@@ -89,10 +94,12 @@ interface GameViewState {
   toast: string;
   achievementQueue: string[];
   setPhase: (phase: GamePhase) => void;
-  patchView: (patch: Partial<Omit<GameViewState, "patchView" | "setPhase" | "applyProfile" | "dismissAchievement" | "clearAchievementQueue">>) => void;
+  patchView: (patch: Partial<Omit<GameViewState, "patchView" | "setPhase" | "applyProfile" | "dismissAchievement" | "clearAchievementQueue" | "setAchievementUnlocked" | "setAllAchievementsUnlocked">>) => void;
   applyProfile: (profile: Profile) => void;
   dismissAchievement: () => void;
   clearAchievementQueue: () => void;
+  setAchievementUnlocked: (id: string, unlocked: boolean) => void;
+  setAllAchievementsUnlocked: (unlocked: boolean) => void;
 }
 
 const loadedProfile = typeof window === "undefined" ? defaultProfile : loadProfile();
@@ -186,4 +193,20 @@ export const useGameStore = create<GameViewState>((set) => ({
   },
   dismissAchievement: () => set((state) => ({ achievementQueue: state.achievementQueue.slice(1) })),
   clearAchievementQueue: () => set({ achievementQueue: [] }),
+  setAchievementUnlocked: (id, unlocked) => set((state) => {
+    if (!getAchievement(id)) return state;
+    const profile = withAchievementUnlocked(state.profile, id, unlocked);
+    if (profile !== state.profile) scheduleProfileSave(profile);
+    return {
+      profile,
+      achievementQueue: unlocked
+        ? [...state.achievementQueue.filter((queuedId) => queuedId !== id), id]
+        : state.achievementQueue.filter((queuedId) => queuedId !== id),
+    };
+  }),
+  setAllAchievementsUnlocked: (unlocked) => set((state) => {
+    const profile = withAllAchievementsUnlocked(state.profile, unlocked);
+    if (profile !== state.profile) scheduleProfileSave(profile);
+    return { profile, achievementQueue: unlocked ? state.achievementQueue : [] };
+  }),
 }));

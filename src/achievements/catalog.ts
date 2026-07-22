@@ -95,19 +95,26 @@ export function achievementCondition(definition: AchievementDefinition, language
   return conditions[definition.metric][language];
 }
 
-export function achievementRarityLabel(rarity: AchievementRarity, language: Language) {
-  const labels: Record<AchievementRarity, LocalizedCopy> = {
-    common: copy("白色", "Common", "コモン"),
-    uncommon: copy("绿色", "Uncommon", "アンコモン"),
-    epic: copy("紫色", "Epic", "エピック"),
-    legendary: copy("金色", "Legendary", "レジェンダリー"),
-    mythic: copy("红色", "Mythic", "ミシック"),
-  };
-  return labels[rarity][language];
-}
-
 export function achievementIconKind(rarity: AchievementRarity) {
   return rarity === "legendary" || rarity === "mythic" ? "trophy" : "medal";
+}
+
+export function withAchievementUnlocked(profile: Profile, id: string, unlocked: boolean) {
+  if (!achievementById.has(id)) return profile;
+  const unlockedIds = new Set(profile.unlockedAchievementIds);
+  if (unlocked === unlockedIds.has(id)) return profile;
+  if (unlocked) unlockedIds.add(id);
+  else unlockedIds.delete(id);
+  return { ...profile, unlockedAchievementIds: [...unlockedIds] };
+}
+
+export function withAllAchievementsUnlocked(profile: Profile, unlocked: boolean) {
+  const unlockedAchievementIds = unlocked ? achievements.map((definition) => definition.id) : [];
+  if (
+    unlockedAchievementIds.length === profile.unlockedAchievementIds.length
+    && unlockedAchievementIds.every((id, index) => id === profile.unlockedAchievementIds[index])
+  ) return profile;
+  return { ...profile, unlockedAchievementIds };
 }
 
 export function reconcileAchievements(profile: Profile) {

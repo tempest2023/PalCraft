@@ -4,7 +4,6 @@ import type { Profile } from "../persistence/profile";
 import {
   achievementCondition,
   achievementMetricValue,
-  achievementRarityLabel,
   achievements,
   type AchievementDefinition,
 } from "./catalog";
@@ -36,7 +35,6 @@ function AchievementRow({ definition, profile, language, unlocked }: { definitio
       <AchievementIcon rarity={definition.rarity} symbolCount={definition.symbolCount} locked={!unlocked} />
       <div className="achievement-row-copy">
         <div className="achievement-row-heading">
-          <span>{achievementRarityLabel(definition.rarity, language)}</span>
           <small>{unlocked ? pageCopy[language].unlocked : pageCopy[language].locked}</small>
         </div>
         <h2>{definition.title[language]}</h2>
@@ -100,7 +98,7 @@ export function AchievementToast({ definition, language, onDismiss }: { definiti
   return (
     <aside className={`achievement-toast achievement-toast--${definition.rarity}`} role="status" aria-live="polite">
       <AchievementIcon rarity={definition.rarity} symbolCount={definition.symbolCount} />
-      <div><span>{label} · {achievementRarityLabel(definition.rarity, language)}</span><strong>{definition.title[language]}</strong><p>{definition.unlockedDescription[language]}</p></div>
+      <div><span>{label}</span><strong>{definition.title[language]}</strong><p>{definition.unlockedDescription[language]}</p></div>
       <button onClick={onDismiss} aria-label={dismiss}>×</button>
     </aside>
   );

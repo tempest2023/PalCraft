@@ -3,6 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
 import { versionedAssetUrl } from "./content/assetCatalog";
 import { AchievementPage, AchievementToast } from "./achievements/AchievementPage";
+import { AchievementDevPage } from "./achievements/AchievementDevPage";
 import { AchievementIcon } from "./achievements/AchievementIcon";
 import { getAchievement } from "./achievements/catalog";
 import type { RuntimeContent } from "./content/runtimeContent";
@@ -114,7 +115,7 @@ function tierRarityClass(tier: number) {
   return tier >= 4 ? `tier-rarity tier-rarity--${Math.min(tier, 7)}` : "tier-rarity";
 }
 
-type AppScreen = "home" | "map" | "research" | "archive" | "achievements" | "routes" | "guide" | "settings" | "dev" | "game";
+type AppScreen = "home" | "map" | "research" | "archive" | "achievements" | "routes" | "guide" | "settings" | "dev" | "dev-achievements" | "game";
 type AmbientTheme = "forest" | "bamboo" | "ocean" | "volcano" | "desert" | "snow" | "sakura" | "crystal" | "sky" | "world-tree" | "restricted";
 
 const ambientThemeBySceneId: Readonly<Record<string, AmbientTheme>> = {
@@ -293,6 +294,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const achievementQueue = useGameStore((state) => state.achievementQueue);
   const dismissAchievement = useGameStore((state) => state.dismissAchievement);
   const clearAchievementQueue = useGameStore((state) => state.clearAchievementQueue);
+  const setAchievementUnlocked = useGameStore((state) => state.setAchievementUnlocked);
+  const setAllAchievementsUnlocked = useGameStore((state) => state.setAllAchievementsUnlocked);
   const activeAchievementId = achievementQueue[0] ?? "";
   const activeAchievement = getAchievement(activeAchievementId);
 
@@ -946,6 +949,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
           </header>
           <p className="page-intro">这些操作只在 Vite DEV 环境中显示，并会立即写入本机玩家数据.</p>
           <div className="dev-actions">
+            <button className="dev-subpage-entry" onClick={() => setScreen("dev-achievements")}><span><strong>成就系统控制</strong><small>逐项激活、关闭并测试解锁提醒</small></span><b>›</b></button>
             <button onClick={resetPlayerData}>一键清空玩家数据</button>
             <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
             <button onClick={() => applyDevProfile({ completedSceneIds: scenes.map((scene) => scene.id) })}>一键解锁全地图</button>
@@ -961,6 +965,16 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             >{doubleOrderControlVisible ? "隐藏" : "显示"}双倍订单控制浮窗</button>
           </div>
         </section>
+      )}
+
+      {screen === "dev-achievements" && import.meta.env.DEV && (
+        <AchievementDevPage
+          profile={profile}
+          language={language}
+          onBack={() => setScreen("dev")}
+          onSetUnlocked={setAchievementUnlocked}
+          onSetAllUnlocked={setAllAchievementsUnlocked}
+        />
       )}
 
       {screen === "game" && (
