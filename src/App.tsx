@@ -979,7 +979,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <div className="order-main">
                   <span className="order-target-visual"><img className="order-sphere" src={`/assets/spheres/${currentScene.campaign.sphereAsset}.webp`} alt={t("{scene}帕鲁球", { scene: currentScene.displayName })} />{orders[0] ? <PalPortrait tier={orders[0].pal} revision={assetRevision} size="small" /> : <i />}</span>
                   <span className="order-copy">
-                    <small>{orders[0] ? orderRescueAvailable ? t("目标已就绪 · 点击直接交付") : t("{rarity}订单", { rarity: tierRarityLabel(orders[0].pal.tier, language) }) : t("当前订单")}</small>
+                    <small>{orders[0] ? t("{rarity}订单", { rarity: tierRarityLabel(orders[0].pal.tier, language) }) : t("当前订单")}</small>
                     <strong className={orders[0] ? tierRarityClass(orders[0].pal.tier) : undefined}>{orders[0]?.pal.displayName ?? (orderTransition === "completing" ? t("交付完成") : orderTransition === "refreshing" && ordersCompletedThisRun >= targetOrders ? t("暂无新订单") : t("刷新中"))}</strong>
                   </span>
                   {orders[0] && <b className="order-reward"><UiIcon name="coin" />+{orders[0].reward}</b>}
@@ -987,6 +987,20 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <div className="order-progress-copy"><span>{t("订单进度")}</span><strong>{ordersCompletedThisRun} / {targetOrders}</strong></div>
                 <i className="order-progress" aria-label={`${t("订单进度")} ${ordersCompletedThisRun} / ${targetOrders}`}><em style={{ transform: `scaleX(${targetOrders > 0 ? ordersCompletedThisRun / targetOrders : 0})` }} /></i>
               </button>
+              {orderRescueAvailable && (
+                <button
+                  type="button"
+                  className="order-rescue-hint"
+                  onClick={() => sessionRef.current?.deliverOrder()}
+                  aria-label={`${t("订单卡住了？")} ${t("点击订单卡片直接交付")}`}
+                >
+                  <img src="/assets/pals/cattiva/portrait.png" alt="" aria-hidden="true" />
+                  <span>
+                    <strong>{t("订单卡住了？")}</strong>
+                    <small>{t("点击订单卡片直接交付")}</small>
+                  </span>
+                </button>
+              )}
               <button className="game-pause" onClick={togglePause} aria-label={t("暂停")}>Ⅱ</button>
             </header>
             {deliveryFlight && (
