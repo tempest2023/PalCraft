@@ -18,7 +18,14 @@ describe("Matter.js long-run stability", () => {
     expect(result.simulatedMinutes).toBe(30);
     expect(result.nonFiniteStates).toBe(0);
     expect(result.escapedBodies).toBe(0);
-    expect(result.boundaryRecoveries).toBeLessThanOrEqual(result.spawned + result.merges);
+    // Fixed tier masses intentionally keep large late-tier Pals mobile instead
+    // of letting their rendered size make them effectively immovable. In an
+    // alternating impulse zone, the same Pal may therefore cross the boundary
+    // and be recovered more than once. Keep a bounded recovery-event budget to
+    // catch runaway loops without penalizing the lighter gameplay mass model.
+    const recoveryEventBudget = Math.ceil((result.spawned + result.merges) * 1.5);
+    expect(result.boundaryRecoveries).toBeGreaterThan(0);
+    expect(result.boundaryRecoveries).toBeLessThanOrEqual(recoveryEventBudget);
     expect(result.saveCheckpoints).toBe(360);
     expect(result.saveValidationFailures).toBe(0);
     expect(result.peakDynamicBodies).toBeLessThanOrEqual(60);

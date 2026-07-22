@@ -48,4 +48,21 @@ describe("PalVisualPool", () => {
     generated.dispose();
     atlas.dispose();
   });
+
+  it("uses a 0.5px outline by default and updates existing and future materials", () => {
+    const pool = new PalVisualPool();
+    const texture = new THREE.Texture();
+    const lamball = pool.acquire({ key: "lamball", size: 96, texture });
+
+    expect(lamball.material.userData.palOutlineWidth.value).toBe(0.5);
+    expect(pool.setOutlineWidth(2.4)).toBe(2.4);
+    expect(lamball.material.userData.palOutlineWidth.value).toBe(2.4);
+
+    const cattiva = pool.acquire({ key: "cattiva", size: 96, texture });
+    expect(cattiva.material.userData.palOutlineWidth.value).toBe(2.4);
+    expect(pool.setOutlineWidth(99)).toBe(6);
+    expect(cattiva.material.userData.palOutlineWidth.value).toBe(6);
+    pool.dispose();
+    texture.dispose();
+  });
 });

@@ -16,6 +16,11 @@ import {
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
 import { GameBoard } from "./game/GameBoard";
 import type { GameSession } from "./game/GameSession";
+import {
+  DEFAULT_PAL_OUTLINE_WIDTH,
+  MAX_PAL_OUTLINE_WIDTH,
+  normalizePalOutlineWidth,
+} from "./game/palVisualPool";
 import { formatCompactCoins, spawnWeightsForHighestTier, tierRarityLabel } from "./game/rules";
 import {
   getPalDexNumber,
@@ -189,6 +194,19 @@ const DESKTOP_LAYOUT_WIDTH = 480;
 const DESKTOP_LAYOUT_HEIGHT = 844;
 const DESKTOP_SCALE_BREAKPOINT = 960;
 const MAX_DESKTOP_SCALE = 2;
+const DEV_PAL_OUTLINE_STORAGE_KEY = "palcraft:dev:pal-outline-width";
+
+function loadDevPalOutlineWidth() {
+  if (!import.meta.env.DEV || typeof window === "undefined") return DEFAULT_PAL_OUTLINE_WIDTH;
+  try {
+    const saved = Number(window.localStorage.getItem(DEV_PAL_OUTLINE_STORAGE_KEY));
+    return window.localStorage.getItem(DEV_PAL_OUTLINE_STORAGE_KEY) === null
+      ? DEFAULT_PAL_OUTLINE_WIDTH
+      : Math.round(normalizePalOutlineWidth(saved) * 10) / 10;
+  } catch {
+    return DEFAULT_PAL_OUTLINE_WIDTH;
+  }
+}
 
 function useResponsiveViewport() {
   useEffect(() => {
@@ -263,6 +281,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [doubleOrderControlVisible, setDoubleOrderControlVisible] = useState(false);
   const [doubleOrderOverride, setDoubleOrderOverride] = useState(false);
+  const [palOutlineControlVisible, setPalOutlineControlVisible] = useState(false);
+  const [palOutlineWidth, setPalOutlineWidth] = useState(loadDevPalOutlineWidth);
   const startRequested = useRef(false);
   const phase = useGameStore((state) => state.phase);
   const setPhase = useGameStore((state) => state.setPhase);
@@ -543,6 +563,18 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   };
 
   const applyDevProfile = (patch: Partial<typeof profile>) => applyProfile({ ...profile, ...patch });
+
+  const updatePalOutlineWidth = (value: number) => {
+    const nextValue = Math.round(normalizePalOutlineWidth(value) * 10) / 10;
+    setPalOutlineWidth(nextValue);
+    sessionRef.current?.setPalOutlineWidth(nextValue);
+    if (!import.meta.env.DEV) return;
+    try {
+      window.localStorage.setItem(DEV_PAL_OUTLINE_STORAGE_KEY, String(nextValue));
+    } catch {
+      // The active session still updates if browser storage is unavailable.
+    }
+  };
 
   const applyDoubleOrderOverride = (enabled: boolean) => {
     doubleOrderOverrideRef.current = enabled;
@@ -921,6 +953,32 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <div className="page-counter">DEV</div>
           </header>
           <p className="page-intro">这些操作只在 Vite DEV 环境中显示，并会立即写入本机玩家数据.</p>
+          <div className="dev-tuning-card">
+            <div className="dev-tuning-heading">
+              <span><small>PAL SHADER</small><strong>帕鲁轮廓扩展</strong></span>
+              <output>{palOutlineWidth.toFixed(1)} px</output>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max={MAX_PAL_OUTLINE_WIDTH}
+              step="0.1"
+              value={palOutlineWidth}
+              aria-label="帕鲁着色器轮廓扩展大小"
+              onChange={(event) => updatePalOutlineWidth(Number(event.currentTarget.value))}
+            />
+            <div className="dev-outline-presets" aria-label="轮廓扩展预设">
+              {[0, DEFAULT_PAL_OUTLINE_WIDTH, 1, 3].map((width) => (
+                <button
+                  type="button"
+                  className={palOutlineWidth === width ? "is-selected" : ""}
+                  key={width}
+                  onClick={() => updatePalOutlineWidth(width)}
+                >{width.toFixed(1)}</button>
+              ))}
+            </div>
+            <small className="dev-tuning-note">单位是源贴图像素；0 会关闭奶油色轮廓。数值会保存在当前浏览器。</small>
+          </div>
           <div className="dev-actions">
             <button onClick={resetPlayerData}>一键清空玩家数据</button>
             <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
@@ -935,6 +993,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               aria-pressed={doubleOrderControlVisible}
               onClick={toggleDoubleOrderControl}
             >{doubleOrderControlVisible ? "隐藏" : "显示"}双倍订单控制浮窗</button>
+            <button
+              aria-pressed={palOutlineControlVisible}
+              onClick={() => setPalOutlineControlVisible((visible) => !visible)}
+            >{palOutlineControlVisible ? "隐藏" : "显示"}局内轮廓调节浮窗</button>
           </div>
         </section>
       )}
@@ -949,6 +1011,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               contentVersion={runtimeContent.contentVersion}
               seed={selection.seed}
               language={language}
+              palOutlineWidth={palOutlineWidth}
               onSessionReady={handleSessionReady}
             />
 
@@ -962,6 +1025,25 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   aria-label={doubleOrderOverride ? "关闭强制双倍订单" : "打开强制双倍订单"}
                   onClick={() => applyDoubleOrderOverride(!doubleOrderOverride)}
                 ><i aria-hidden="true" /></button>
+              </aside>
+            )}
+
+            {import.meta.env.DEV && palOutlineControlVisible && (
+              <aside
+                className={`dev-pal-outline-control${doubleOrderControlVisible ? " is-stacked" : ""}`}
+                aria-label="DEV 帕鲁轮廓扩展控制"
+              >
+                <span><small>PAL SHADER</small><strong>轮廓扩展</strong></span>
+                <output>{palOutlineWidth.toFixed(1)} px</output>
+                <input
+                  type="range"
+                  min="0"
+                  max={MAX_PAL_OUTLINE_WIDTH}
+                  step="0.1"
+                  value={palOutlineWidth}
+                  aria-label="局内帕鲁着色器轮廓扩展大小"
+                  onChange={(event) => updatePalOutlineWidth(Number(event.currentTarget.value))}
+                />
               </aside>
             )}
 

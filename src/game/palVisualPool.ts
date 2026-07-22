@@ -4,6 +4,14 @@ import { applyTextureAtlasUv } from "../content/textureAtlas";
 
 export type PalVisualMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
+export const DEFAULT_PAL_OUTLINE_WIDTH = 0.5;
+export const MAX_PAL_OUTLINE_WIDTH = 6;
+
+export function normalizePalOutlineWidth(value: number) {
+  if (!Number.isFinite(value)) return DEFAULT_PAL_OUTLINE_WIDTH;
+  return Math.max(0, Math.min(MAX_PAL_OUTLINE_WIDTH, value));
+}
+
 interface PalVisualResource {
   geometry: THREE.PlaneGeometry;
   material: THREE.MeshBasicMaterial;
@@ -23,28 +31,32 @@ function textureTexelSize(texture: THREE.Texture) {
   return new THREE.Vector2(1 / Math.max(1, image?.width ?? 1), 1 / Math.max(1, image?.height ?? 1));
 }
 
-function createPalMaterial(texture: THREE.Texture) {
+function createPalMaterial(texture: THREE.Texture, outlineWidth: number) {
   const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
   const texelSize = textureTexelSize(texture);
+  const outlineWidthUniform = { value: outlineWidth };
   material.userData.palTexelSize = texelSize;
-  material.customProgramCacheKey = () => "pal-portrait-outline-v1";
+  material.userData.palOutlineWidth = outlineWidthUniform;
+  material.customProgramCacheKey = () => "pal-portrait-outline-v2";
   material.onBeforeCompile = (shader) => {
     shader.uniforms.palTexelSize = { value: texelSize };
+    shader.uniforms.palOutlineWidth = outlineWidthUniform;
     shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "uniform vec2 palTexelSize;\n\nvoid main() {")
+      .replace("void main() {", "uniform vec2 palTexelSize;\nuniform float palOutlineWidth;\n\nvoid main() {")
       .replace(
         "#include <map_fragment>",
         `#ifdef USE_MAP
           vec4 palSource = texture2D(map, vMapUv);
           float palExpanded = palSource.a;
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( 3.0,  0.0)).a);
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2(-3.0,  0.0)).a);
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( 0.0,  3.0)).a);
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( 0.0, -3.0)).a);
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( 2.2,  2.2)).a);
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2(-2.2,  2.2)).a);
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( 2.2, -2.2)).a);
-          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2(-2.2, -2.2)).a);
+          float palOutlineDiagonal = palOutlineWidth * 0.70710678;
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( palOutlineWidth,  0.0)).a);
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2(-palOutlineWidth,  0.0)).a);
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( 0.0,  palOutlineWidth)).a);
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( 0.0, -palOutlineWidth)).a);
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( palOutlineDiagonal,  palOutlineDiagonal)).a);
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2(-palOutlineDiagonal,  palOutlineDiagonal)).a);
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2( palOutlineDiagonal, -palOutlineDiagonal)).a);
+          palExpanded = max(palExpanded, texture2D(map, vMapUv + palTexelSize * vec2(-palOutlineDiagonal, -palOutlineDiagonal)).a);
 
           float palOutline = max(0.0, palExpanded - palSource.a);
           float palShadowSample = texture2D(map, vMapUv + palTexelSize * vec2(-2.0, 5.0)).a;
@@ -73,6 +85,11 @@ function createPalMaterial(texture: THREE.Texture) {
 
 export class PalVisualPool {
   private readonly resources = new Map<string, PalVisualResource>();
+  private outlineWidth: number;
+
+  constructor(outlineWidth = DEFAULT_PAL_OUTLINE_WIDTH) {
+    this.outlineWidth = normalizePalOutlineWidth(outlineWidth);
+  }
 
   acquire({ key, size, texture, atlasEntry }: AcquirePalVisualOptions) {
     let resource = this.resources.get(key);
@@ -81,7 +98,7 @@ export class PalVisualPool {
       if (atlasEntry) applyTextureAtlasUv(geometry, atlasEntry);
       resource = {
         geometry,
-        material: createPalMaterial(texture),
+        material: createPalMaterial(texture, this.outlineWidth),
         available: [],
         active: new Set(),
       };
@@ -114,6 +131,15 @@ export class PalVisualPool {
     (resource.material.userData.palTexelSize as THREE.Vector2).copy(textureTexelSize(texture));
     resource.material.needsUpdate = true;
     return true;
+  }
+
+  setOutlineWidth(value: number) {
+    this.outlineWidth = normalizePalOutlineWidth(value);
+    for (const resource of this.resources.values()) {
+      const uniform = resource.material.userData.palOutlineWidth as { value: number };
+      uniform.value = this.outlineWidth;
+    }
+    return this.outlineWidth;
   }
 
   dispose() {

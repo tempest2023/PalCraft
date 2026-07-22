@@ -302,7 +302,10 @@ export class GameSession {
     this.route = route;
     this.routeIndex = compileRouteIndex(route);
     const orderRng = xorshift32(this.clockSeed ^ 0xa511e9b3);
-    this.orderTierPlan = buildOrderTierPlan(sceneDefinition.campaign.targetOrders, () => orderRng.next());
+    const tutorialFirstOrderTier = sceneDefinition.campaign.kind === "mainline" && sceneDefinition.campaign.order === 1
+      ? 3
+      : undefined;
+    this.orderTierPlan = buildOrderTierPlan(sceneDefinition.campaign.targetOrders, () => orderRng.next(), tutorialFirstOrderTier);
     this.ballTexture = new THREE.TextureLoader().load(`/assets/spheres/${sceneDefinition.campaign.sphereAsset}.webp`);
     this.ballTexture.colorSpace = THREE.SRGBColorSpace;
     this.ballTexture.minFilter = THREE.LinearFilter;
@@ -390,6 +393,10 @@ export class GameSession {
     if (!changed) return;
     this.pendingToast = enabled ? "DEV：当前订单已强制切换为双倍" : "DEV：双倍订单强制模式已关闭";
     this.emitSnapshot();
+  }
+
+  setPalOutlineWidth(width: number) {
+    this.palVisualPool.setOutlineWidth(width);
   }
 
   abandonRun() {
@@ -1698,8 +1705,14 @@ export class GameSession {
     const run = this.restorableRun;
     if (!run) return false;
     const nextPal = this.routeIndex.tierByNumber.get(run.nextTier);
+    const restoreTutorialFirstOrder = this.sceneDefinition.campaign.kind === "mainline"
+      && this.sceneDefinition.campaign.order === 1
+      && run.ordersCompletedThisRun === 0;
     const savedOrders = run.orders
-      .map((order) => ({ saved: order, pal: this.routeIndex.tierByNumber.get(order.tier) }))
+      .map((order) => {
+        const tier = restoreTutorialFirstOrder ? 3 : order.tier;
+        return { saved: order, pal: this.routeIndex.tierByNumber.get(tier) };
+      })
       .filter((entry): entry is { saved: RunSave["orders"][number]; pal: PalTier } => Boolean(entry.pal));
     if (!nextPal || savedOrders.length === 0) return false;
 
@@ -1714,7 +1727,9 @@ export class GameSession {
     this.magnetCooldownTicks = run.magnetCooldownTicks;
     this.updraftCooldownTicks = run.shakeCooldownTicks;
     this.orders = savedOrders.map(({ pal, saved }, index) => {
-      const savedReward = saved.reward > 0 ? saved.reward : this.rewardForOrder(pal);
+      const savedReward = restoreTutorialFirstOrder
+        ? this.rewardForOrder(pal) * (saved.doubleReward ? 2 : 1)
+        : saved.reward > 0 ? saved.reward : this.rewardForOrder(pal);
       const baseReward = saved.doubleReward ? savedReward / 2 : savedReward;
       const doubleReward = this.forceDoubleOrders || saved.doubleReward;
       return {
