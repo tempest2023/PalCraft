@@ -426,6 +426,10 @@
 .dev-actions { padding: 0 16px 24px; display: grid; gap: 10px; }
 .dev-actions button { min-height: 54px; color: var(--cream); background: var(--deep); border: 2px solid rgb(255 255 255 / 62%); border-radius: 17px; box-shadow: 0 4px 0 #0e3c2b; font-weight: 800; }
 .dev-actions button[aria-pressed="true"] { color: var(--deep); background: var(--sun); }
+.dev-actions .dev-subpage-entry { padding: 10px 15px; display: flex; align-items: center; justify-content: space-between; text-align: left; }
+.dev-subpage-entry span, .dev-subpage-entry strong, .dev-subpage-entry small { display: block; }
+.dev-subpage-entry small { margin-top: 2px; color: rgb(255 246 216 / 58%); font-size: 8px; }
+.dev-subpage-entry > b { color: var(--sun); font-size: 25px; }
 .dev-tuning-card { margin: 0 16px 14px; padding: 15px; color: var(--deep); background: rgb(255 246 216 / 82%); border: 2px solid rgb(23 54 40 / 15%); border-radius: 18px; box-shadow: 0 4px 0 rgb(23 54 40 / 10%); }
 .dev-tuning-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dev-tuning-heading > span { display: grid; gap: 2px; }
