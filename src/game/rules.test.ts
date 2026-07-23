@@ -98,6 +98,7 @@ describe("game rules", () => {
     expect(launchSpeedForDistance(0)).toBe(32);
     expect(launchSpeedForDistance(500)).toBe(60);
     expect(launchSpeedForDistance(900)).toBe(60);
+    expect(launchSpeedForDistance(500, 1.2)).toBe(72);
   });
 
   it("formats large coin balances without overflowing the HUD", () => {

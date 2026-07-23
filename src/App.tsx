@@ -318,7 +318,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const targetOrders = useGameStore((state) => state.targetOrders);
   const completionSummary = useGameStore((state) => state.completionSummary);
   const debug = useGameStore((state) => state.debug);
-  const toast = useGameStore((state) => state.toast);
   const achievementQueue = useGameStore((state) => state.achievementQueue);
   const dismissAchievement = useGameStore((state) => state.dismissAchievement);
   const clearAchievementQueue = useGameStore((state) => state.clearAchievementQueue);
@@ -829,10 +828,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             </aside>
           )}
 
-          <div className="home-hero" aria-labelledby="game-title">
+          <div className={`home-hero${profile.homeStorySeen && language === "en-US" ? " home-hero--story-safe-title" : ""}`} aria-labelledby="game-title">
             <div className="hero-sun" />
             <div className="hero-copy">
-              <h1 id="game-title">{t("合成")}<br /><em>{getPalName("jetragon", language)}</em></h1>
+              <h1 id="game-title"><span>{t("合成")}</span><em>{getPalName("jetragon", language)}</em></h1>
               <span>PALWORLD CREATIVE WORKSHOP</span>
               <p>{t("与{pal}并肩远征，探索十片帕鲁生态。", { pal: getPalName("cattiva", language) })}</p>
             </div>
@@ -855,7 +854,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <button onClick={() => navigateTo("archive")}><i><UiIcon name="paldex" /></i><span>{t("帕鲁图鉴")}</span></button>
               <button onClick={() => navigateTo("research")}><i><UiIcon name="feature-station" /></i><span>{t("功能台")}</span></button>
               <button onClick={() => navigateTo("routes")}><i><UiIcon name="merge-path" /></i><span>{t("合成路径")}</span></button>
-              <button onClick={() => { markAchievementsViewed(); navigateTo("achievements"); }}><i><AchievementIcon className="achievement-menu-icon" /></i><span>{language === "zh-CN" ? "成就" : language === "ja-JP" ? "実績" : "Achievements"}</span><AchievementMenuBadge count={unreadAchievements} /></button>
+              <button onClick={() => { markAchievementsViewed(); navigateTo("achievements"); }}><i><AchievementIcon className="achievement-menu-icon" /></i><span>{t("成就")}</span><AchievementMenuBadge count={unreadAchievements} /></button>
               <button onClick={() => navigateTo("guide")}><i><UiIcon name="instructions" /></i><span>{t("玩法说明")}</span></button>
             </nav>
             {import.meta.env.DEV && <button className="dev-entry" onClick={() => navigateTo("dev")}>DEV</button>}
@@ -1380,8 +1379,6 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             {phase === "playing" && !tutorialComplete(profile) && !profile.tutorial.dismissed && (
               <div className="tutorial-nudge"><img src="/assets/pals/cattiva/portrait.png" alt={getPalName("cattiva", language)} /><span>{tutorialHint}</span><button onClick={dismissTutorial}>×</button></div>
             )}
-            {toast && phase === "playing" && <div className="game-toast" key={toast}>{toast}</div>}
-
             {profile.settings.developerHud && (
               <aside className="debug-panel" aria-label="开发诊断数据">
                 <div className="debug-heading"><span>DIAGNOSTICS</span><b>{debug.fps} FPS</b></div>

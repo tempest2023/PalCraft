@@ -47,4 +47,14 @@ describe("localization", () => {
     expect(translate("en-US", "应用版本")).toBe("App version");
     expect(translate("ja-JP", "应用版本")).toBe("アプリバージョン");
   });
+
+  it("keeps English home menu labels compact", () => {
+    expect([
+      translate("en-US", "帕鲁图鉴"),
+      translate("en-US", "功能台"),
+      translate("en-US", "合成路径"),
+      translate("en-US", "成就"),
+      translate("en-US", "玩法说明"),
+    ]).toEqual(["Paldeck", "Upgrades", "Routes", "Awards", "Guide"]);
+  });
 });

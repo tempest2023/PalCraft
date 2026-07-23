@@ -109,7 +109,9 @@ export function LoadingScreen({
   const gameTitleLead = language === "en-US" ? "MERGE" : "合成";
   const localizedPalName = getPalName("jetragon", language);
   const gameTitleName = language === "en-US" ? localizedPalName.toUpperCase() : localizedPalName;
-  const gameTitle = `${gameTitleLead}${gameTitleName}`;
+  const gameTitle = language === "en-US"
+    ? `${gameTitleLead} ${gameTitleName}`
+    : `${gameTitleLead}${gameTitleName}`;
   const titleCharacters = (value: string, offset: number, accentIndex = -1) => (
     [...value].map((character, index) => (
       <i

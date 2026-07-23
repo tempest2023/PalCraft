@@ -8,6 +8,11 @@ export interface StabilityPoint {
   y: number;
 }
 
+export interface StabilityBounds {
+  worldHeight?: number;
+  maxDynamicSpeed?: number;
+}
+
 const MAX_DYNAMIC_SPEED = 52;
 const ESCAPE_MARGIN = 4;
 const RECOVERY_INSET = 30;
@@ -16,7 +21,10 @@ export function stabilizeDynamicBody(
   body: Body,
   radius: number,
   fallback: StabilityPoint,
+  bounds: StabilityBounds = {},
 ): BodyStabilityResult {
+  const worldHeight = bounds.worldHeight ?? WORLD_HEIGHT;
+  const maxDynamicSpeed = bounds.maxDynamicSpeed ?? MAX_DYNAMIC_SPEED;
   const values = [body.position.x, body.position.y, body.velocity.x, body.velocity.y, body.angle, body.angularVelocity];
   if (!values.every(Number.isFinite)) {
     Body.setPosition(body, fallback);
@@ -29,8 +37,8 @@ export function stabilizeDynamicBody(
   let velocity = body.velocity;
   let speedClamped = false;
   const speed = Vector.magnitude(velocity);
-  if (speed > MAX_DYNAMIC_SPEED) {
-    velocity = Vector.mult(Vector.normalise(velocity), MAX_DYNAMIC_SPEED);
+  if (speed > maxDynamicSpeed) {
+    velocity = Vector.mult(Vector.normalise(velocity), maxDynamicSpeed);
     Body.setVelocity(body, velocity);
     speedClamped = true;
   }
@@ -41,7 +49,7 @@ export function stabilizeDynamicBody(
   const belowMinimumX = body.position.x < -radius - ESCAPE_MARGIN;
   const aboveMaximumX = body.position.x > WORLD_WIDTH + radius + ESCAPE_MARGIN;
   const belowMinimumY = body.position.y < -radius - ESCAPE_MARGIN;
-  const aboveMaximumY = body.position.y > WORLD_HEIGHT + radius + ESCAPE_MARGIN;
+  const aboveMaximumY = body.position.y > worldHeight + radius + ESCAPE_MARGIN;
   const outsideX = belowMinimumX || aboveMaximumX;
   const outsideY = belowMinimumY || aboveMaximumY;
   if (!outsideX && !outsideY) return speedClamped ? "speed-clamped" : "ok";
@@ -55,7 +63,7 @@ export function stabilizeDynamicBody(
     y: belowMinimumY
       ? RECOVERY_INSET + radius
       : aboveMaximumY
-        ? WORLD_HEIGHT - RECOVERY_INSET - radius
+        ? worldHeight - RECOVERY_INSET - radius
         : body.position.y,
   });
   Body.setVelocity(body, {

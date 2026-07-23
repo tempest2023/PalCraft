@@ -36,9 +36,17 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from "./constants";
+import {
+  aimGuideLengthForArena,
+  launchPowerScaleForLauncher,
+  launcherVisualDiameterForDock,
+  launcherWorldY,
+  responsiveArenaMetrics,
+  type ResponsiveArenaMetrics,
+} from "./arenaLayout";
 import { formatGameEvent, GameCommandSchema, GameEventJournal, type GameCommand, type GameEvent } from "./domain";
 import { DELIVERY_CONFIRM_TICKS, deliveryTimeline, isManualDeliveryReady, isOrderPreviewComplete, type DeliveryTimeline } from "./deliveryTimeline";
-import { pointerToWorldPoint } from "./input";
+import { pointAtFixedDistance, pointerToWorldPoint } from "./input";
 import { PalVisualPool, type PalVisualMesh } from "./palVisualPool";
 import type { FeedbackPort, GameEventSink, RunRepository } from "./ports";
 import { stabilizeDynamicBody } from "./physicsStability";
@@ -166,7 +174,6 @@ export interface GameSnapshot {
     recentEvent: string;
     textureSource: string;
   };
-  toast?: string;
 }
 
 interface GameSessionOptions {
@@ -246,9 +253,18 @@ export class GameSession {
   private disposed = false;
   private abandoned = false;
   private forceDoubleOrders = false;
+  private arenaHeight = WORLD_HEIGHT;
+  private launcherPoint = new THREE.Vector2();
   private aimPoint = new THREE.Vector2();
   private aimLine!: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   private launcher!: THREE.Group;
+  private ground!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private lane!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private sceneVisuals: THREE.Group | null = null;
+  private leftWall: Body | null = null;
+  private rightWall: Body | null = null;
+  private bottomWall: Body | null = null;
+  private boundaryHeight = WORLD_HEIGHT;
   private deliveryZoneLabel: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
   private deliveryZoneLabelShownAt = 0;
   private resizeObserver: ResizeObserver;
@@ -279,7 +295,6 @@ export class GameSession {
   private mergeCoinFlightUntilTick = 0;
   private mergeSticker: GameSnapshot["mergeSticker"] = null;
   private mergeStickerUntilTick = 0;
-  private pendingToast = "";
   private smoothedFps = 60;
   private physicsMs = 0;
   private drawCalls = 0;
@@ -295,7 +310,6 @@ export class GameSession {
   ) {
     this.host = host;
     this.options = options;
-    this.pendingToast = this.tx("拖动场地，瞄准后松手投掷");
     this.clockSeed = options.seed >>> 0 || 0x6d2b79f5;
     this.rng = xorshift32(this.clockSeed);
     this.sceneDefinition = sceneDefinition;
@@ -323,7 +337,17 @@ export class GameSession {
     this.deliveryZone = getSensorZone(this.layout, "delivery");
     this.dangerZone = getSensorZone(this.layout, "danger");
     this.modifierZone = getSensorZone(this.layout, "modifier");
-    this.aimPoint.set(this.layout.launcher.x, this.layout.launcher.y - 260);
+    const initialArena = this.measureArena();
+    const initialLauncherAnchor = this.measureLauncherDockAnchor();
+    this.arenaHeight = initialArena.worldHeight;
+    this.launcherPoint.set(
+      this.layout.launcher.x,
+      launcherWorldY(initialArena, initialLauncherAnchor?.centerY),
+    );
+    this.aimPoint.set(
+      this.launcherPoint.x,
+      this.launcherPoint.y - aimGuideLengthForArena(this.arenaHeight),
+    );
     this.nextPal = route.tiers[0];
     this.orders = [{
       id: "order-0",
@@ -339,6 +363,8 @@ export class GameSession {
     this.engine.gravity.scale = 0;
 
     this.camera.position.z = 10;
+    this.camera.bottom = WORLD_HEIGHT / 2 - this.arenaHeight;
+    this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     this.renderer.setClearColor(sceneDefinition.palette.sky, 1);
     this.renderer.domElement.className = "game-canvas";
@@ -356,8 +382,6 @@ export class GameSession {
     if (!this.restoreRun()) {
       this.chooseNextPal();
       this.generateOrders();
-    } else {
-      this.pendingToast = this.tx("已恢复上次远征记录");
     }
     this.runPhase.markReady();
     this.emitSnapshot();
@@ -367,7 +391,6 @@ export class GameSession {
   start() {
     if (!this.runPhase.start()) return;
     this.showDeliveryZoneLabel();
-    this.pendingToast = this.tx("朝上方投掷，让同级帕鲁相撞");
     this.recordEvent({ type: "session.started", tick: this.tick, layoutId: this.layout.id, routeId: this.route.id });
     this.emitSnapshot();
   }
@@ -391,7 +414,6 @@ export class GameSession {
       changed = true;
     }
     if (!changed) return;
-    this.pendingToast = enabled ? "DEV：当前订单已强制切换为双倍" : "DEV：双倍订单强制模式已关闭";
     this.emitSnapshot();
   }
 
@@ -446,7 +468,6 @@ export class GameSession {
     this.showDeliveryZoneLabel();
     this.chooseNextPal();
     this.generateOrders();
-    this.pendingToast = this.tx("新一轮远征开始");
     this.recordEvent({ type: "session.started", tick: this.tick, layoutId: this.layout.id, routeId: this.route.id });
     this.emitSnapshot();
   }
@@ -475,7 +496,6 @@ export class GameSession {
     const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
     if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
     this.createMagnetPulse();
-    this.pendingToast = this.tx("同类磁吸已启动");
     this.recordEvent({ type: "skill.used", tick: this.tick, skill: "magnet" });
     this.emitSnapshot();
   }
@@ -489,7 +509,6 @@ export class GameSession {
     this.updraftCooldownTicks = updraftCooldownTicks(profile);
     const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
     if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
-    this.pendingToast = this.tx("升空气流启动，帕鲁正在上浮");
     this.recordEvent({ type: "skill.used", tick: this.tick, skill: "updraft" });
     this.emitSnapshot();
   }
@@ -506,14 +525,12 @@ export class GameSession {
     const profile = this.options.getProfile();
     const cost = rerollCost(profile);
     if (profile.coins < cost) {
-      this.pendingToast = this.tx("金币不足，需要 {cost} 枚", { cost });
       this.options.feedback.emit("error", profile.settings);
       this.emitSnapshot();
       return;
     }
     this.options.onProfile({ ...profile, coins: profile.coins - cost });
     this.chooseNextPal();
-    this.pendingToast = this.tx("下一只改为 {pal}", { pal: this.nextPal.displayName });
     this.recordEvent({ type: "next.rerolled", tick: this.tick, palId: this.nextPal.palId, tier: this.nextPal.tier, cost });
     this.emitSnapshot();
   }
@@ -603,11 +620,15 @@ export class GameSession {
 
   private buildWorld() {
     const wallOptions = { isStatic: true, restitution: 0.45, friction: 0.12, label: "wall" };
+    this.leftWall = Bodies.rectangle(14, this.arenaHeight / 2, 28, this.arenaHeight, wallOptions);
+    this.rightWall = Bodies.rectangle(WORLD_WIDTH - 14, this.arenaHeight / 2, 28, this.arenaHeight, wallOptions);
+    this.bottomWall = Bodies.rectangle(WORLD_WIDTH / 2, this.arenaHeight - 14, WORLD_WIDTH, 28, wallOptions);
+    this.boundaryHeight = this.arenaHeight;
     const worldBodies = [
-      Bodies.rectangle(14, WORLD_HEIGHT / 2, 28, WORLD_HEIGHT, wallOptions),
-      Bodies.rectangle(WORLD_WIDTH - 14, WORLD_HEIGHT / 2, 28, WORLD_HEIGHT, wallOptions),
+      this.leftWall,
+      this.rightWall,
       Bodies.rectangle(WORLD_WIDTH / 2, 14, WORLD_WIDTH, 28, wallOptions),
-      Bodies.rectangle(WORLD_WIDTH / 2, WORLD_HEIGHT - 14, WORLD_WIDTH, 28, wallOptions),
+      this.bottomWall,
       ...this.layout.staticBodies.map((body) => this.createMatterStaticBody(body)),
       ...this.layout.sensorZones.map((zone) => {
         const body = this.createMatterSensor(zone);
@@ -619,14 +640,14 @@ export class GameSession {
   }
 
   private buildScene() {
-    const ground = new THREE.Mesh(
+    this.ground = new THREE.Mesh(
       new THREE.PlaneGeometry(WORLD_WIDTH - 28, WORLD_HEIGHT - 28),
       new THREE.MeshBasicMaterial({ color: this.sceneDefinition.palette.ground }),
     );
-    ground.position.z = -5;
-    this.scene.add(ground);
+    this.ground.position.z = -5;
+    this.scene.add(this.ground);
 
-    const lane = new THREE.Mesh(
+    this.lane = new THREE.Mesh(
       new THREE.PlaneGeometry(WORLD_WIDTH - 104, WORLD_HEIGHT - 126),
       new THREE.MeshBasicMaterial({
         color: new THREE.Color(this.sceneDefinition.palette.ground).lerp(new THREE.Color(this.sceneDefinition.palette.sky), 0.28),
@@ -634,8 +655,9 @@ export class GameSession {
         opacity: 0.78,
       }),
     );
-    lane.position.set(0, -26, -4);
-    this.scene.add(lane);
+    this.lane.position.z = -4;
+    this.scene.add(this.lane);
+    this.updateArenaSceneBounds();
 
     const dangerBoundaryY = this.dangerZone.geometry.shape === "rectangle"
       ? this.dangerZone.geometry.y + this.dangerZone.geometry.height / 2
@@ -687,7 +709,7 @@ export class GameSession {
     }
 
     this.buildModifierZone();
-    this.scene.add(buildSceneVisuals(this.sceneDefinition, (x, y) => this.toScene(x, y)));
+    this.refreshSceneVisuals();
     this.buildStaticBodyViews();
 
     this.launcher = new THREE.Group();
@@ -700,12 +722,12 @@ export class GameSession {
       new THREE.MeshBasicMaterial({ color: this.sceneDefinition.palette.boundary }),
     );
     this.launcher.add(launcherOuter, launcherInner);
-    this.launcher.position.copy(this.toScene(this.layout.launcher.x, this.layout.launcher.y));
     this.launcher.position.z = 2;
     this.scene.add(this.launcher);
+    this.updateLauncherView();
 
     const lineGeometry = new THREE.BufferGeometry().setFromPoints([
-      this.toScene(this.layout.launcher.x, this.layout.launcher.y),
+      this.toScene(this.launcherPoint.x, this.launcherPoint.y),
       this.toScene(this.aimPoint.x, this.aimPoint.y),
     ]);
     this.aimLine = new THREE.Line(
@@ -716,6 +738,42 @@ export class GameSession {
     this.aimLine.visible = false;
     this.aimLine.position.z = 3;
     this.scene.add(this.aimLine);
+  }
+
+  private updateArenaSceneBounds() {
+    const groundHeight = this.arenaHeight - 28;
+    this.ground.scale.y = groundHeight / (WORLD_HEIGHT - 28);
+    this.ground.position.copy(this.toScene(WORLD_WIDTH / 2, this.arenaHeight / 2));
+    this.ground.position.z = -5;
+
+    const laneHeight = this.arenaHeight - 126;
+    this.lane.scale.y = laneHeight / (WORLD_HEIGHT - 126);
+    this.lane.position.copy(this.toScene(WORLD_WIDTH / 2, this.arenaHeight / 2 + 26));
+    this.lane.position.z = -4;
+  }
+
+  private refreshSceneVisuals() {
+    if (this.sceneVisuals) {
+      this.scene.remove(this.sceneVisuals);
+      disposeSceneGraphResources(this.sceneVisuals);
+    }
+    this.sceneVisuals = buildSceneVisuals(
+      this.sceneDefinition,
+      (x, y) => this.toScene(x, y),
+      this.arenaHeight,
+    );
+    this.scene.add(this.sceneVisuals);
+  }
+
+  private updateWorldBounds() {
+    if (!this.leftWall || !this.rightWall || !this.bottomWall) return;
+    const heightRatio = this.arenaHeight / this.boundaryHeight;
+    Body.scale(this.leftWall, 1, heightRatio);
+    Body.scale(this.rightWall, 1, heightRatio);
+    Body.setPosition(this.leftWall, { x: 14, y: this.arenaHeight / 2 });
+    Body.setPosition(this.rightWall, { x: WORLD_WIDTH - 14, y: this.arenaHeight / 2 });
+    Body.setPosition(this.bottomWall, { x: WORLD_WIDTH / 2, y: this.arenaHeight - 14 });
+    this.boundaryHeight = this.arenaHeight;
   }
 
   private showDeliveryZoneLabel() {
@@ -860,15 +918,17 @@ export class GameSession {
     this.renderer.domElement.releasePointerCapture(event.pointerId);
     this.aimLine.visible = false;
     const target = this.pointerToWorld(event);
-    const direction = Vector.sub(target, this.layout.launcher);
+    const direction = Vector.sub(target, this.launcherPoint);
     if (direction.y > -70) {
-      this.pendingToast = this.tx("请朝场地上方瞄准");
       this.options.feedback.emit("error", this.options.getProfile().settings);
       this.emitSnapshot();
       return;
     }
     const distance = Vector.magnitude(direction);
-    const speed = launchSpeedForDistance(distance);
+    const speed = launchSpeedForDistance(
+      distance,
+      launchPowerScaleForLauncher(this.launcherPoint.y),
+    );
     const unit = Vector.normalise(direction);
     this.enqueueCommand({ type: "throw", velocityX: unit.x * speed, velocityY: unit.y * speed });
   };
@@ -891,7 +951,6 @@ export class GameSession {
     if (transition.shouldPause) this.runPhase.pause();
     this.runPhase.finishAim();
     this.aimLine.visible = false;
-    this.pendingToast = this.tx("渲染设备暂时中断，远征已安全暂停");
     this.lastDomainEvent = "renderer:context-lost";
     if (this.runPhase.hasStarted || this.entities.size > 0) this.persistRun();
     this.emitSnapshot();
@@ -904,7 +963,6 @@ export class GameSession {
     this.resize();
     if (transition.shouldResume && this.runPhase.hasStarted) this.runPhase.resume();
     this.lastTime = performance.now();
-    this.pendingToast = transition.shouldResume ? this.tx("渲染设备已恢复，远征继续") : this.tx("渲染设备已恢复");
     this.lastDomainEvent = "renderer:context-restored";
     this.emitSnapshot();
   };
@@ -1026,12 +1084,17 @@ export class GameSession {
 
   private stabilizeBodies() {
     let recovered = 0;
+    const launchPowerScale = launchPowerScaleForLauncher(this.launcherPoint.y);
+    const stabilityBounds = {
+      worldHeight: this.arenaHeight,
+      maxDynamicSpeed: 52 * launchPowerScale,
+    };
     for (const entity of this.entities.values()) {
-      const result = stabilizeDynamicBody(entity.body, entity.tier.collisionRadius, this.layout.launcher);
+      const result = stabilizeDynamicBody(entity.body, entity.tier.collisionRadius, this.launcherPoint, stabilityBounds);
       if (result === "boundary-recovered" || result === "non-finite-reset") recovered += 1;
     }
     for (const ball of this.balls.values()) {
-      const result = stabilizeDynamicBody(ball.body, ball.body.circleRadius || 32, this.layout.launcher);
+      const result = stabilizeDynamicBody(ball.body, ball.body.circleRadius || 32, this.launcherPoint, stabilityBounds);
       if (result === "boundary-recovered" || result === "non-finite-reset") recovered += 1;
     }
     if (recovered > 0) this.lastDomainEvent = `physics:recovered:${recovered}`;
@@ -1039,7 +1102,7 @@ export class GameSession {
 
   private throwBall(velocity: Vector) {
     const radius = 28;
-    const body = Bodies.circle(this.layout.launcher.x, this.layout.launcher.y, radius, {
+    const body = Bodies.circle(this.launcherPoint.x, this.launcherPoint.y, radius, {
       label: "pal-ball",
       restitution: 0.65,
       friction: 0.05,
@@ -1062,7 +1125,6 @@ export class GameSession {
     const profile = this.options.getProfile();
     const tutorialProfile = recordTutorialEvent(profile, "thrown");
     if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
-    this.pendingToast = this.tx("{pal}正在抵达", { pal: thrownPal.displayName });
     this.emitSnapshot();
   }
 
@@ -1244,23 +1306,17 @@ export class GameSession {
       this.mergeStickerUntilTick = this.tick + 84;
     }
     this.recordEvent({ type: "pal.merged", tick: this.tick, fromTier: from.tier, toTier: next.tier, combo: this.combo, terminal });
-    this.pendingToast = terminal
-      ? this.tx("{pal}诞生！继续完成剩余订单", { pal: next.displayName })
-      : this.tx("{from}合成为{to} · {combo}连锁", { from: from.displayName, to: next.displayName, combo: this.combo });
     if (this.startNextMergeCoinFlight()) this.emitSnapshot();
   }
 
   private hostPositionForWorld(x: number, y: number) {
     const hostWidth = this.host.clientWidth;
     const hostHeight = this.host.clientHeight;
-    const canvasScale = Math.min(hostWidth / WORLD_WIDTH, hostHeight / WORLD_HEIGHT);
-    const canvasWidth = WORLD_WIDTH * canvasScale;
-    const canvasHeight = WORLD_HEIGHT * canvasScale;
-    const canvasLeft = (hostWidth - canvasWidth) / 2;
-    const canvasTop = (hostHeight - canvasHeight) / 2;
+    const metrics = responsiveArenaMetrics(hostWidth, hostHeight);
+    const canvasLeft = (hostWidth - metrics.canvasWidth) / 2;
     return {
-      startXPercent: hostWidth > 0 ? clamp(((canvasLeft + (x / WORLD_WIDTH) * canvasWidth) / hostWidth) * 100, 5, 95) : 50,
-      startYPixels: clamp(canvasTop + (y / WORLD_HEIGHT) * canvasHeight, 24, Math.max(24, hostHeight - 24)),
+      startXPercent: hostWidth > 0 ? clamp(((canvasLeft + x * metrics.scale) / hostWidth) * 100, 5, 95) : 50,
+      startYPixels: clamp(y * metrics.scale, 24, Math.max(24, hostHeight - 24)),
     };
   }
 
@@ -1323,13 +1379,6 @@ export class GameSession {
       startAtTick: timeline.coinFlightStartTick,
       endAtTick: timeline.coinFlightEndTick,
     };
-    this.pendingToast = manual
-      ? this.tx("{pal}已由订单卡片直接接收", { pal: entity.tier.displayName })
-      : fulfilled.doubleReward
-        ? this.tx("双倍订单完成 · 金币奖励翻倍")
-        : entity.rewardMultiplier > 1
-          ? this.tx("祝福订单完成 · 金币奖励结算中")
-          : this.tx("订单完成 · 金币奖励结算中");
     this.recordEvent({ type: "order.completed", tick: this.tick, orderId: fulfilled.id, tier: fulfilled.pal.tier, reward: deliveredReward });
     this.orders.splice(orderIndex, 1);
     this.orderCompletionUntilTick = timeline.coinFlightEndTick;
@@ -1517,8 +1566,8 @@ export class GameSession {
   }
 
   private applyLauncherSafetyField() {
-    const launcherX = this.layout.launcher.x;
-    const launcherY = this.layout.launcher.y;
+    const launcherX = this.launcherPoint.x;
+    const launcherY = this.launcherPoint.y;
     for (const entity of this.entities.values()) {
       if (entity.state !== "active") continue;
       const force = launcherSafetyForce(
@@ -1581,7 +1630,6 @@ export class GameSession {
         });
         Sleeping.set(entity.body, false);
       }
-      this.pendingToast = modifier.activationMessage ?? modifier.label;
       return;
     }
 
@@ -1643,7 +1691,6 @@ export class GameSession {
         ? [...profile.completedSceneIds, this.sceneDefinition.id]
         : profile.completedSceneIds,
     });
-    this.pendingToast = this.tx("完成 {count} 份订单 · 远征胜利", { count: this.ordersCompletedThisRun });
     this.recordEvent({ type: "run.completed", tick: this.tick, routeId: this.route.id, elapsedTicks: this.tick });
     this.options.runRepository.clear();
     this.runPhase.complete();
@@ -1804,9 +1851,7 @@ export class GameSession {
         recentEvent: this.lastDomainEvent,
         textureSource: this.textureSource,
       },
-      toast: this.pendingToast,
     });
-    this.pendingToast = "";
   }
 
   private syncViews() {
@@ -1826,10 +1871,15 @@ export class GameSession {
   }
 
   private updateAimLine() {
-    const targetY = Math.min(this.aimPoint.y, this.layout.launcher.y - 60);
+    const targetY = Math.min(this.aimPoint.y, this.launcherPoint.y - 60);
     const positions = this.aimLine.geometry.attributes.position;
-    const target = this.toScene(this.aimPoint.x, targetY);
-    const launcher = this.toScene(this.layout.launcher.x, this.layout.launcher.y);
+    const guideEnd = pointAtFixedDistance(
+      this.launcherPoint,
+      { x: this.aimPoint.x, y: targetY },
+      aimGuideLengthForArena(this.arenaHeight),
+    );
+    const target = this.toScene(guideEnd.x, guideEnd.y);
+    const launcher = this.toScene(this.launcherPoint.x, this.launcherPoint.y);
     positions.setXYZ(0, launcher.x, launcher.y, 0);
     positions.setXYZ(1, target.x, target.y, 0);
     positions.needsUpdate = true;
@@ -1854,7 +1904,7 @@ export class GameSession {
       new THREE.RingGeometry(36, 48, 64),
       new THREE.MeshBasicMaterial({ color: 0x8fffe7, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
     );
-    mesh.position.copy(this.toScene(WORLD_WIDTH / 2, WORLD_HEIGHT / 2));
+    mesh.position.copy(this.toScene(WORLD_WIDTH / 2, this.arenaHeight / 2));
     mesh.position.z = 9;
     this.scene.add(mesh);
     this.bursts.push({
@@ -1873,7 +1923,7 @@ export class GameSession {
         new THREE.RingGeometry(pulse.innerRadius, pulse.outerRadius, 64),
         new THREE.MeshBasicMaterial({ color: pulse.color, transparent: true, opacity: pulse.initialOpacity, side: THREE.DoubleSide }),
       );
-      mesh.position.copy(this.toScene(this.layout.launcher.x, this.layout.launcher.y - 90));
+      mesh.position.copy(this.toScene(this.launcherPoint.x, this.launcherPoint.y - 90));
       mesh.position.z = 10 + index * 0.01;
       this.scene.add(mesh);
       this.bursts.push({
@@ -2066,7 +2116,7 @@ export class GameSession {
 
   private pointerToWorld(event: PointerEvent) {
     const rect = this.renderer.domElement.getBoundingClientRect();
-    const point = pointerToWorldPoint(event.clientX, event.clientY, rect);
+    const point = pointerToWorldPoint(event.clientX, event.clientY, rect, this.arenaHeight);
     return new THREE.Vector2(point.x, point.y);
   }
 
@@ -2074,12 +2124,59 @@ export class GameSession {
     return new THREE.Vector3(x - WORLD_WIDTH / 2, WORLD_HEIGHT / 2 - y, 0);
   }
 
+  private measureArena(): ResponsiveArenaMetrics {
+    return responsiveArenaMetrics(this.host.clientWidth, this.host.clientHeight);
+  }
+
+  private measureLauncherDockAnchor() {
+    const launcherCore = this.host.parentElement?.querySelector<HTMLElement>(".launcher-core");
+    if (!launcherCore) return undefined;
+    const hostRect = this.host.getBoundingClientRect();
+    const launcherRect = launcherCore.getBoundingClientRect();
+    if (hostRect.width <= 0 || hostRect.height <= 0 || launcherRect.height <= 0) return undefined;
+    return {
+      centerY: (
+        launcherRect.top
+        + launcherRect.height / 2
+        - hostRect.top
+      ) * (this.host.clientHeight / hostRect.height),
+      diameter: launcherRect.width * (this.host.clientWidth / hostRect.width),
+    };
+  }
+
+  private updateLauncherView(
+    metrics = this.measureArena(),
+    launcherDiameter = this.measureLauncherDockAnchor()?.diameter,
+  ) {
+    if (!this.launcher) return;
+    const visualDiameter = launcherVisualDiameterForDock(launcherDiameter ?? 72);
+    const visualScale = visualDiameter / (92 * metrics.scale);
+    this.launcher.position.copy(this.toScene(this.launcherPoint.x, this.launcherPoint.y));
+    this.launcher.scale.setScalar(visualScale);
+  }
+
   private resize() {
     // clientWidth/clientHeight stay in layout CSS pixels. getBoundingClientRect()
-    // includes the desktop shell's visual zoom and would scale the canvas twice.
-    const scale = Math.min(this.host.clientWidth / WORLD_WIDTH, this.host.clientHeight / WORLD_HEIGHT);
-    const width = Math.max(1, Math.floor(WORLD_WIDTH * scale));
-    const height = Math.max(1, Math.floor(WORLD_HEIGHT * scale));
+    // is used only to align the DOM launcher through the desktop shell's zoom.
+    const metrics = this.measureArena();
+    const launcherAnchor = this.measureLauncherDockAnchor();
+    const nextLauncherY = launcherWorldY(metrics, launcherAnchor?.centerY);
+    const heightChanged = Math.abs(metrics.worldHeight - this.arenaHeight) > 0.5;
+    const launcherDeltaY = nextLauncherY - this.launcherPoint.y;
+
+    this.arenaHeight = metrics.worldHeight;
+    this.launcherPoint.set(this.layout.launcher.x, nextLauncherY);
+    this.aimPoint.y += launcherDeltaY;
+    this.camera.bottom = WORLD_HEIGHT / 2 - this.arenaHeight;
+    this.camera.updateProjectionMatrix();
+
+    if (this.leftWall) this.updateWorldBounds();
+    if (this.ground) this.updateArenaSceneBounds();
+    if (heightChanged && this.sceneVisuals) this.refreshSceneVisuals();
+    if (this.launcher) this.updateLauncherView(metrics, launcherAnchor?.diameter);
+
+    const width = Math.max(1, Math.floor(metrics.canvasWidth));
+    const height = Math.max(1, Math.floor(metrics.canvasHeight));
     this.renderer.setSize(width, height, false);
     this.renderer.domElement.style.width = `${width}px`;
     this.renderer.domElement.style.height = `${height}px`;

@@ -128,9 +128,9 @@ export function spawnWeightsForHighestTier(highestTier: number): readonly number
   return [80, 20];
 }
 
-export function launchSpeedForDistance(distance: number) {
+export function launchSpeedForDistance(distance: number, powerScale = 1) {
   const normalizedDistance = Math.max(0, Math.min(1, distance / 500));
-  return 32 + normalizedDistance * 28;
+  return (32 + normalizedDistance * 28) * Math.max(0, powerScale);
 }
 
 export function formatCompactCoins(value: number) {

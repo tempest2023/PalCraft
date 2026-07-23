@@ -20,4 +20,17 @@ describe("dynamic body stability", () => {
     expect(stabilizeDynamicBody(body, 30, { x: 300, y: 600 })).toBe("speed-clamped");
     expect(body.speed).toBeLessThanOrEqual(52.01);
   });
+
+  it("uses responsive world bounds and speed limits for a tall arena", () => {
+    const body = Bodies.circle(300, 1500, 30);
+    Body.setVelocity(body, { x: 80, y: 0 });
+    expect(stabilizeDynamicBody(
+      body,
+      30,
+      { x: 300, y: 1200 },
+      { worldHeight: 1400, maxDynamicSpeed: 65 },
+    )).toBe("boundary-recovered");
+    expect(body.position.y).toBeLessThan(1400);
+    expect(Math.hypot(body.velocity.x, body.velocity.y)).toBeLessThanOrEqual(65.01);
+  });
 });

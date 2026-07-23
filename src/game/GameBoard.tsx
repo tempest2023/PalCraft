@@ -25,7 +25,6 @@ export function GameBoard({ scene, route, contentVersion, seed, language, palOut
     let completionTimer = 0;
     const session = new GameSession(hostRef.current, scene, route, {
       onSnapshot: (snapshot: GameSnapshot) => {
-        const currentToast = useGameStore.getState().toast;
         useGameStore.getState().patchView({
           nextPal: snapshot.nextPal,
           orders: snapshot.orders,
@@ -47,7 +46,6 @@ export function GameBoard({ scene, route, contentVersion, seed, language, palOut
           targetOrders: snapshot.targetOrders,
           completionSummary: snapshot.completionSummary,
           debug: snapshot.debug,
-          toast: snapshot.toast || currentToast,
         });
       },
       getProfile: () => useGameStore.getState().profile,

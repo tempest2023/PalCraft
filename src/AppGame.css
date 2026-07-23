@@ -328,7 +328,7 @@
   position: absolute;
   z-index: 30;
   right: 12px;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: env(safe-area-inset-bottom, 0);
   left: 12px;
   height: 94px;
   display: grid;
@@ -389,9 +389,9 @@
 }
 .launcher-preview { position: absolute; z-index: 2; inset: 5px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; }
 .launcher-preview .pal-portrait { position: relative; width: 56px; height: 56px; overflow: hidden; border-width: 0; box-shadow: none; }
-.launcher-reroll-mark { position: absolute; z-index: 8; right: -5px; bottom: -3px; width: 27px; height: 27px; display: grid; place-items: center; background: var(--deep); border: 2px solid var(--cream); border-radius: 50%; }
+.launcher-reroll-mark { position: absolute; z-index: 8; right: -5px; bottom: 0; width: 27px; height: 27px; display: grid; place-items: center; background: var(--deep); border: 2px solid var(--cream); border-radius: 50%; }
 .launcher-reroll-mark .ui-icon { width: 23px; height: 23px; }
-.launcher-cost { position: absolute; z-index: 9; bottom: -16px; left: 50%; min-width: 40px; height: 18px; padding: 1px 5px; display: flex; align-items: center; justify-content: center; color: var(--cream); background: rgb(18 63 43 / 94%); border: 1px solid rgb(255 246 216 / 72%); border-radius: 99px; font-size: 9px; font-weight: 900; transform: translateX(-50%); }
+.launcher-cost { position: absolute; z-index: 9; bottom: -1px; left: 50%; min-width: 40px; height: 18px; padding: 1px 5px; display: flex; align-items: center; justify-content: center; color: var(--cream); background: rgb(18 63 43 / 94%); border: 1px solid rgb(255 246 216 / 72%); border-radius: 99px; font-size: 9px; font-weight: 900; transform: translateX(-50%); }
 .launcher-cost .ui-icon { width: 14px; height: 14px; }
 .launcher-cooldown { position: absolute; z-index: 7; bottom: 19px; left: 50%; width: max-content; padding: 3px 7px; color: var(--cream); background: rgb(8 34 24 / 78%); border-radius: 99px; font-size: 8px; font-weight: 800; transform: translateX(-50%); transition: opacity 120ms ease; }
 .launcher-cooldown-shade {
@@ -451,24 +451,6 @@
   background: rgb(59 39 24 / 10%);
   border: 0;
   border-radius: 50%;
-}
-.game-toast {
-  position: absolute;
-  z-index: 44;
-  top: auto;
-  bottom: 118px;
-  left: 50%;
-  width: max-content;
-  max-width: 76%;
-  padding: 8px 13px;
-  color: var(--cream);
-  background: rgb(18 65 45 / 82%);
-  border-radius: 99px;
-  font-size: 9px;
-  font-weight: 700;
-  text-align: center;
-  transform: translateX(-50%);
-  animation: toast-in 320ms cubic-bezier(.16, 1, .3, 1) both;
 }
 .dev-double-order-control {
   position: absolute;
@@ -614,10 +596,6 @@
   from { opacity: 0; transform: translateY(20px) scale(.96); }
   to { opacity: 1; transform: none; }
 }
-@keyframes toast-in {
-  from { opacity: 0; transform: translate(-50%, -9px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
 @keyframes order-complete { 0% { transform: scale(1); } 45% { transform: scale(1.025); } 100% { transform: scale(1); } }
 @keyframes order-refresh { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes order-rescue-ready { from { transform: scale(1); } to { transform: scale(1.012); } }
@@ -675,7 +653,7 @@
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .game-frame { width: min(100vw, 760px); }
-  .launcher-dock { right: 18px; bottom: 8px; left: auto; width: 270px; }
+  .launcher-dock { right: auto; bottom: env(safe-area-inset-bottom, 0); left: 50%; width: 270px; transform: translateX(-50%); }
   .route-panel-trigger { right: auto; bottom: 16px; left: 14px; transform: none; }
   .route-panel-trigger:active:not(:disabled) { transform: translateY(2px) scale(.98); }
   .route-panel { right: 336px; bottom: 12px; left: 12px; }

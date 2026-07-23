@@ -29,7 +29,11 @@ function geometryFor(layer: SceneVisualLayer) {
   return new THREE.CircleGeometry(1, 18);
 }
 
-export function buildSceneVisuals(scene: SceneDefinition, toScene: ScenePointAdapter) {
+export function buildSceneVisuals(
+  scene: SceneDefinition,
+  toScene: ScenePointAdapter,
+  worldHeight = WORLD_HEIGHT,
+) {
   const group = new THREE.Group();
   group.name = `scene-visuals:${scene.id}`;
   const random = seededUnit(hashSceneId(scene.id));
@@ -54,7 +58,7 @@ export function buildSceneVisuals(scene: SceneDefinition, toScene: ScenePointAda
       const size = layer.size[0] + (layer.size[1] - layer.size[0]) * random();
       const normalizedX = layer.region.x[0] + (layer.region.x[1] - layer.region.x[0]) * random();
       const normalizedY = layer.region.y[0] + (layer.region.y[1] - layer.region.y[0]) * random();
-      position.copy(toScene(normalizedX * WORLD_WIDTH, normalizedY * WORLD_HEIGHT));
+      position.copy(toScene(normalizedX * WORLD_WIDTH, normalizedY * worldHeight));
       position.z = -3.4 + layerIndex * 0.08;
       quaternion.setFromAxisAngle(zAxis, layer.rotation + (random() - 0.5) * 0.6);
       if (layer.kind === "bar") scale.set(size * 2.8, Math.max(3, size * 0.12), 1);

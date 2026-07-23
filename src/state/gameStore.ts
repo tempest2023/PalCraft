@@ -92,7 +92,6 @@ interface GameViewState {
   targetOrders: number;
   completionSummary: CompletionSummaryView;
   debug: DebugMetricsView;
-  toast: string;
   achievementQueue: string[];
   setPhase: (phase: GamePhase) => void;
   patchView: (patch: Partial<Omit<GameViewState, "patchView" | "setPhase" | "applyProfile" | "dismissAchievement" | "clearAchievementQueue" | "markAchievementsViewed" | "setAchievementUnlocked" | "setAllAchievementsUnlocked">>) => void;
@@ -176,7 +175,6 @@ export const useGameStore = create<GameViewState>((set) => ({
     recentEvent: "session:boot",
     textureSource: "loading",
   },
-  toast: "",
   achievementQueue: [],
   setPhase: (phase) => set({ phase }),
   patchView: (patch) => set(patch),

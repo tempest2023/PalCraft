@@ -484,6 +484,7 @@ html[data-page-transition="back"]:not([data-page-transition-native]) .game-scree
   letter-spacing: -.06em;
   text-shadow: 0 5px 0 rgb(23 76 56 / 44%);
 }
+.hero-copy h1 > span, .hero-copy h1 > em { display: block; width: max-content; max-width: 100%; }
 .hero-copy h1 em { color: var(--sun); font-style: normal; }
 .hero-copy p { width: min(330px, 84%); margin: 0; color: #fff9e8; font-size: 18px; font-weight: 800; line-height: 1.35; text-shadow: 0 2px 5px rgb(12 48 33 / 58%); }
 .hero-pal {
@@ -542,6 +543,15 @@ html[data-page-transition="back"]:not([data-page-transition-native]) .game-scree
 .home-story-card span { color: var(--sun); font-size: 8px; font-weight: 900; letter-spacing: .08em; }
 .home-story-card strong { margin-top: 2px; font-size: 13px; }
 .home-story-card p { margin: 5px 0 0; font-size: 9px; line-height: 1.5; }
+.home-screen:lang(en) .home-hero--story-safe-title .hero-copy {
+  padding-top: clamp(126px, 15vh, 150px);
+}
+.home-screen:lang(en) .home-story-card p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
 
 .home-actions {
   position: relative;
@@ -606,7 +616,7 @@ html[data-page-transition="back"]:not([data-page-transition-native]) .game-scree
   font-weight: 900;
 }
 .home-menu i .ui-icon { width: 56px; height: 56px; padding: 0; }
-.home-menu span { overflow: hidden; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.home-menu span { width: 100%; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 1.1; text-align: center; white-space: nowrap; }
 .dev-entry { position: absolute; right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); min-width: 48px; min-height: 28px; color: var(--cream); background: rgb(8 30 21 / 74%); border: 1px solid rgb(255 255 255 / 24%); border-radius: 9px; font-size: 9px; font-weight: 900; }
 
 .pal-portrait {
