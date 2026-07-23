@@ -420,6 +420,25 @@
 .settings-legal > button small { margin-top: 3px; color: rgb(23 54 40 / 50%); font-size: 9px; }
 .settings-legal > button b { color: var(--leaf); font-family: "Lilita One", sans-serif; font-size: 26px; font-weight: 400; }
 .settings-legal > button:focus-visible { outline: 3px solid var(--sun); outline-offset: -4px; }
+.settings-version {
+  min-height: 48px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgb(23 54 40 / 48%);
+  border-top: 1px solid rgb(23 54 40 / 10%);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.settings-version strong {
+  color: rgb(23 54 40 / 68%);
+  font-family: "Lilita One", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .06em;
+}
 @media (hover: hover) {
   .settings-legal > button:hover { background: rgb(255 255 255 / 42%); }
 }

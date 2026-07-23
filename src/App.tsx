@@ -7,6 +7,7 @@ import { AchievementPage, AchievementToast } from "./achievements/AchievementPag
 import { AchievementDevPage } from "./achievements/AchievementDevPage";
 import { AchievementIcon, AchievementMenuBadge } from "./achievements/AchievementIcon";
 import { getAchievement, unreadAchievementCount } from "./achievements/catalog";
+import { APP_VERSION } from "./appVersion";
 import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
 import {
@@ -1115,6 +1116,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <span><strong>{t("版权与来源")}</strong><small>{t("查看素材归属与非官方声明")}</small></span>
               <b aria-hidden="true">›</b>
             </button>
+            <div className="settings-version">
+              <span>{t("应用版本")}</span>
+              <strong>v{APP_VERSION}</strong>
+            </div>
           </nav>
         </section>
       )}

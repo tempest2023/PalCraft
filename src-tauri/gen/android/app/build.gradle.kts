@@ -24,6 +24,25 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
+    signingConfigs {
+        create("release") {
+            val keystorePropertiesFile = rootProject.file("keystore.properties")
+            val keystoreProperties = Properties()
+
+            if (keystorePropertiesFile.exists()) {
+                keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+            }
+
+            val signingPassword =
+                System.getenv("PALCRAFT_ANDROID_KEY_PASSWORD")
+                    ?: keystoreProperties.getProperty("password")
+
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = signingPassword
+            storeFile = keystoreProperties.getProperty("storeFile")?.let(::file)
+            storePassword = signingPassword
+        }
+    }
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
@@ -37,6 +56,7 @@ android {
             }
         }
         getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(
                 *fileTree(".") { include("**/*.pro") }

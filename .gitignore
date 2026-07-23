@@ -13,6 +13,11 @@ dist-ssr
 .wrangler
 *.local
 
+# Android signing credentials
+src-tauri/gen/android/keystore.properties
+*.jks
+*.keystore
+
 # Editor directories and files
 .vscode
 .vscode/*

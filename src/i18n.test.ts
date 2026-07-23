@@ -42,4 +42,9 @@ describe("localization", () => {
   it("formats translated variables", () => {
     expect(translate("ja-JP", "下一只改为 {pal}", { pal: "モコロン" })).toBe("次のパルをモコロンに変更");
   });
+
+  it("localizes the app version label", () => {
+    expect(translate("en-US", "应用版本")).toBe("App version");
+    expect(translate("ja-JP", "应用版本")).toBe("アプリバージョン");
+  });
 });
