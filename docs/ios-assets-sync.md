@@ -186,10 +186,20 @@ bun run tauri ios dev
 Tauri 可能在移动新 App 产物时遇到上一次的模拟器输出。先备份或移除：
 
 ```text
-src-tauri/gen/apple/build/arm64-sim/PalCraft - 合成空涡龙.app
+src-tauri/gen/apple/build/arm64-sim/palcraft.app
 ```
 
 然后重新构建。
+
+### App 启动后立即出现 `EXC_BREAKPOINT (SIGTRAP)`
+
+iOS 的内部产品名和可执行文件名必须保持为 ASCII `palcraft`。当前项目通过
+`src-tauri/tauri.ios.conf.json` 和 Apple 工程中的 `PRODUCT_NAME` 固定该名称，
+同时使用 `CFBundleDisplayName` 让主屏幕名称继续显示为“合成空涡龙”。
+
+不要把 Apple 工程的 `PRODUCT_NAME` 改成纯中文。纯中文可执行文件名会让 Wry
+在查询 `com.apple.WebKit` Bundle 版本时触发 CoreFoundation/NSBundle 的
+`SIGTRAP` 启动崩溃。
 
 ### 构建报 `Multiple commands produce ... libapp.a`
 

@@ -10,7 +10,7 @@ configs:
 settingGroups:
   app:
     base:
-      PRODUCT_NAME: PalCraft - 合成空涡龙
+      PRODUCT_NAME: palcraft
       PRODUCT_BUNDLE_IDENTIFIER: com.minigame.palcraft
 targetTemplates:
   app:
@@ -40,7 +40,9 @@ targets:
     info:
       path: palcraft_iOS/Info.plist
       properties:
+        CFBundleDisplayName: 合成空涡龙
         LSRequiresIPhoneOS: true
+        NSLocalNetworkUsageDescription: 用于在开发模式下连接 Mac 上运行的 PalCraft 调试服务器。
         UILaunchStoryboardName: LaunchScreen
         UIRequiredDeviceCapabilities: [arm64, metal]
         UISupportedInterfaceOrientations:

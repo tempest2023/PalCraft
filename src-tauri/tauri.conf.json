@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "PalCraft - 合成空涡龙",
+  "productName": "合成空涡龙",
   "version": "0.1.0",
   "identifier": "com.minigame.palcraft",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "PalCraft - 合成空涡龙",
+        "title": "合成空涡龙",
         "width": 500,
         "height": 1200,
         "minWidth": 500,
