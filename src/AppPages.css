@@ -389,6 +389,40 @@
 .language-options button small { overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .language-options button.is-selected { color: var(--cream); background: var(--deep); border-color: var(--deep); box-shadow: 0 3px 0 color-mix(in srgb, var(--deep), black 20%); }
 .language-options button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.settings-legal {
+  margin: 14px 16px max(24px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: rgb(255 255 255 / 54%);
+  border: 1px solid rgb(23 54 40 / 9%);
+  border-radius: 21px;
+}
+.settings-legal__heading { padding: 15px 15px 10px; }
+.settings-legal__heading span { color: rgb(23 54 40 / 48%); font-size: 8px; font-weight: 900; letter-spacing: .12em; }
+.settings-legal__heading h2 { margin: 2px 0 0; font-size: 15px; }
+.settings-legal > button {
+  width: 100%;
+  min-height: 68px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgb(23 54 40 / 10%);
+  border-radius: 0;
+  text-align: left;
+  text-decoration: none;
+}
+.settings-legal > button span, .settings-legal > button strong, .settings-legal > button small { display: block; }
+.settings-legal > button strong { font-size: 13px; }
+.settings-legal > button small { margin-top: 3px; color: rgb(23 54 40 / 50%); font-size: 9px; }
+.settings-legal > button b { color: var(--leaf); font-family: "Lilita One", sans-serif; font-size: 26px; font-weight: 400; }
+.settings-legal > button:focus-visible { outline: 3px solid var(--sun); outline-offset: -4px; }
+@media (hover: hover) {
+  .settings-legal > button:hover { background: rgb(255 255 255 / 42%); }
+}
 
 .route-archive-list { padding: 0 16px 24px; display: grid; gap: 12px; }
 .route-archive-list > article { padding: 15px; background: rgb(255 255 255 / 58%); border: 1px solid rgb(23 54 40 / 10%); border-radius: 21px; box-shadow: 0 3px 0 rgb(23 54 40 / 9%); }

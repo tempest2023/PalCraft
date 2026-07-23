@@ -6,6 +6,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 declare const process: { env: Record<string, string | undefined> };
 
 const supportedLanguages = ["zh-CN", "ja-JP", "en-US"] as const;
+const legalPagePaths = ["/privacy/", "/terms/", "/copyright/"] as const;
 type Language = (typeof supportedLanguages)[number];
 
 interface BuildSeoContent {
@@ -252,6 +253,11 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
             `      <image:loc>${escapeXml(imageUrl)}</image:loc>`,
             `      <image:title>${escapeXml(seoContentByLanguage[language].imageAlt)}</image:title>`,
             "    </image:image>",
+            "  </url>",
+          ]),
+          ...legalPagePaths.flatMap((path) => [
+            "  <url>",
+            `    <loc>${escapeXml(new URL(path, `${siteUrl}/`).href)}</loc>`,
             "  </url>",
           ]),
           "</urlset>",

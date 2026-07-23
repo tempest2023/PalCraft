@@ -1,0 +1,80 @@
+.in-app-legal {
+  background:
+    radial-gradient(circle at 88% 1%, color-mix(in oklab, var(--scene-accent) 22%, transparent), transparent 24%),
+    linear-gradient(#fff9df, #f3ebce);
+}
+.in-app-legal__body {
+  margin: 16px;
+  padding: 22px 18px 26px;
+  background: rgb(255 252 237 / 84%);
+  border: 1px solid rgb(23 54 40 / 10%);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 rgb(23 54 40 / 9%);
+}
+.in-app-legal__summary {
+  margin: 0;
+  padding: 15px 16px;
+  color: var(--deep);
+  background: color-mix(in oklab, var(--sun) 66%, var(--cream));
+  border-left: 5px solid var(--coral);
+  border-radius: 4px 15px 15px 4px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+.in-app-legal__summary--notice { color: var(--cream); background: var(--deep); border-left-color: var(--sun); }
+.in-app-legal__date { margin: 12px 1px 26px; color: rgb(23 54 40 / 48%); font-size: 9px; }
+.in-app-legal__section + .in-app-legal__section { margin-top: 25px; padding-top: 23px; border-top: 1px solid rgb(23 54 40 / 12%); }
+.in-app-legal__section h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.in-app-legal__section h2 span {
+  margin-right: 8px;
+  color: var(--coral);
+  font-family: "Lilita One", sans-serif;
+  font-weight: 400;
+}
+.in-app-legal__section p,
+.in-app-legal__section li {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.in-app-legal__section p { margin: 8px 0 0; }
+.in-app-legal__section ul { margin: 8px 0 0; padding-left: 19px; }
+.in-app-legal__section li + li { margin-top: 7px; }
+.in-app-legal__section li::marker { color: var(--coral); }
+.in-app-legal__nav {
+  margin: 29px -4px 0;
+  padding-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  border-top: 1px solid rgb(23 54 40 / 12%);
+}
+.in-app-legal__nav button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 4px;
+  color: rgb(23 54 40 / 60%);
+  background: transparent;
+  border: 1px solid rgb(23 54 40 / 14%);
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.in-app-legal__nav button[aria-current="page"] { color: var(--cream); background: var(--deep); border-color: var(--deep); }
+.in-app-legal__footnote {
+  margin-top: 16px;
+  display: block;
+  color: rgb(23 54 40 / 42%);
+  font-size: 9px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 359px) {
+  .in-app-legal__body { margin-inline: 10px; padding-inline: 15px; }
+  .in-app-legal__section p, .in-app-legal__section li { font-size: 12px; }
+}

@@ -38,6 +38,7 @@ import {
   translate,
   type Language,
 } from "./i18n";
+import { LegalPage, type LegalPageId } from "./legal/LegalPage";
 import { createDefaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
 import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
@@ -122,7 +123,7 @@ function tierRarityClass(tier: number) {
   return tier >= 4 ? `tier-rarity tier-rarity--${Math.min(tier, 7)}` : "tier-rarity";
 }
 
-type AppScreen = "home" | "map" | "research" | "archive" | "achievements" | "routes" | "guide" | "settings" | "dev" | "dev-achievements" | "game";
+type AppScreen = "home" | "map" | "research" | "archive" | "achievements" | "routes" | "guide" | "settings" | "dev" | "dev-achievements" | "game" | LegalPageId;
 type AmbientTheme = "forest" | "bamboo" | "ocean" | "volcano" | "desert" | "snow" | "sakura" | "crystal" | "sky" | "world-tree" | "restricted";
 type PageTransitionDirection = "forward" | "back";
 
@@ -135,6 +136,9 @@ const screenDepth: Readonly<Record<AppScreen, number>> = {
   routes: 1,
   guide: 1,
   settings: 1,
+  privacy: 2,
+  terms: 2,
+  copyright: 2,
   dev: 1,
   "dev-achievements": 2,
   game: 2,
@@ -987,7 +991,33 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             ))}
             <div className="tutorial-reset"><span><strong>{t("新手引导")}</strong><small>{t("重新显示局内操作提示")}</small></span><button onClick={restartTutorial}>{t("重新开始")}</button></div>
           </div>
+          <nav className="settings-legal" aria-label={t("关于与法律")}>
+            <div className="settings-legal__heading">
+              <span>ABOUT &amp; LEGAL</span>
+              <h2>{t("关于与法律")}</h2>
+            </div>
+            <button type="button" onClick={() => navigateTo("privacy")}>
+              <span><strong>{t("隐私政策")}</strong><small>{t("应用不收集任何个人信息")}</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+            <button type="button" onClick={() => navigateTo("terms")}>
+              <span><strong>{t("服务条款")}</strong><small>{t("仅限非商业教育示范")}</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+            <button type="button" onClick={() => navigateTo("copyright")}>
+              <span><strong>{t("版权与来源")}</strong><small>{t("查看素材归属与非官方声明")}</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+          </nav>
         </section>
+      )}
+
+      {(screen === "privacy" || screen === "terms" || screen === "copyright") && (
+        <LegalPage
+          page={screen}
+          onBack={() => navigateTo("settings", "back")}
+          onNavigate={(page) => navigateTo(page)}
+        />
       )}
 
       {screen === "dev" && import.meta.env.DEV && (
