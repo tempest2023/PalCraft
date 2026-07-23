@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "bun run content:compile && node node_modules/.bin/vite",
+    "dev": "bun run content:compile && bunx --bun vite",
     "build": "bun run content:validate && bunx --bun tsc && bunx --bun vite build && bun scripts/prepare-sites-build.ts",
     "test": "vitest run",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
