@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { isTauri } from "@tauri-apps/api/core";
+import { flushSync } from "react-dom";
 import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
 import { versionedAssetUrl } from "./content/assetCatalog";
 import { AchievementPage, AchievementToast } from "./achievements/AchievementPage";
@@ -122,6 +123,25 @@ function tierRarityClass(tier: number) {
 
 type AppScreen = "home" | "map" | "research" | "archive" | "achievements" | "routes" | "guide" | "settings" | "dev" | "dev-achievements" | "game";
 type AmbientTheme = "forest" | "bamboo" | "ocean" | "volcano" | "desert" | "snow" | "sakura" | "crystal" | "sky" | "world-tree" | "restricted";
+type PageTransitionDirection = "forward" | "back";
+
+const screenDepth: Readonly<Record<AppScreen, number>> = {
+  home: 0,
+  map: 1,
+  research: 1,
+  archive: 1,
+  achievements: 1,
+  routes: 1,
+  guide: 1,
+  settings: 1,
+  dev: 1,
+  "dev-achievements": 2,
+  game: 2,
+};
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+};
 
 const ambientThemeBySceneId: Readonly<Record<string, AmbientTheme>> = {
   "wind-island": "forest",
@@ -321,6 +341,43 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const activeAchievement = getAchievement(activeAchievementId);
   const unreadAchievements = unreadAchievementCount(profile);
 
+  const navigateTo = useCallback((nextScreen: AppScreen, requestedDirection?: PageTransitionDirection) => {
+    if (nextScreen === screen) return;
+    const direction = requestedDirection
+      ?? (screenDepth[nextScreen] < screenDepth[screen] ? "back" : "forward");
+    const root = document.documentElement;
+    const reduceMotion = profile.settings.reducedMotion
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const updateScreen = () => {
+      flushSync(() => setScreen(nextScreen));
+      setVolumeOpen(false);
+    };
+
+    root.dataset.pageTransition = direction;
+    const transitionDocument = document as ViewTransitionDocument;
+    if (!reduceMotion && transitionDocument.startViewTransition) {
+      root.dataset.pageTransitionNative = "true";
+      const cleanup = () => {
+        if (root.dataset.pageTransition === direction) delete root.dataset.pageTransition;
+        delete root.dataset.pageTransitionNative;
+      };
+      try {
+        const transition = transitionDocument.startViewTransition(updateScreen);
+        void transition.finished.then(cleanup, cleanup);
+        return;
+      } catch {
+        cleanup();
+        root.dataset.pageTransition = direction;
+      }
+    }
+
+    delete root.dataset.pageTransitionNative;
+    updateScreen();
+    window.setTimeout(() => {
+      if (root.dataset.pageTransition === direction) delete root.dataset.pageTransition;
+    }, reduceMotion ? 0 : 420);
+  }, [profile.settings.reducedMotion, screen]);
+
   const currentScene = scenes.find((scene) => scene.id === selection.sceneId) ?? grasslandScene;
   const availableRoutes = useMemo(() => compatibleRoutes(currentScene, routes), [currentScene, routes]);
   const currentRoute = routes.find((route) => route.id === selection.routeId) ?? availableRoutes[0] ?? routes[0];
@@ -449,7 +506,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     startRequested.current = true;
     setRoutePanelOpen(false);
     setPhase("intro");
-    setScreen("game");
+    navigateTo("game");
   };
 
   const togglePause = () => {
@@ -468,7 +525,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setSelection((current) => ({ ...current, seed: nextSelectionSeed(current.seed) }));
     setSessionEpoch((value) => value + 1);
     setPhase("intro");
-    setScreen("map");
+    navigateTo("map", "back");
   };
 
   const advanceToNextMap = () => {
@@ -482,7 +539,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setSessionEpoch((value) => value + 1);
     startRequested.current = false;
     setPhase("intro");
-    setScreen("map");
+    navigateTo("map", "back");
   };
 
   const returnHome = () => {
@@ -491,7 +548,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setPhase("intro");
     setSessionEpoch((value) => value + 1);
     setRoutePanelOpen(false);
-    setScreen("home");
+    navigateTo("home", "back");
   };
 
   const buyUpgrade = (upgradeId: (typeof upgrades)[number]["id"]) => {
@@ -570,7 +627,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     const route = selectRuntimeRoute(grasslandScene, routes, profile, seed);
     setSelection({ sceneId: grasslandScene.id, routeId: route.id, seed });
     setSessionEpoch((value) => value + 1);
-    setScreen("map");
+    navigateTo("map");
   };
 
   const resetPlayerData = () => {
@@ -583,7 +640,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setSelection({ sceneId: grasslandScene.id, routeId: route.id, seed });
     setSessionEpoch((value) => value + 1);
     setStoryOpen(true);
-    setScreen("home");
+    navigateTo("home", "back");
   };
 
   const applyDevProfile = (patch: Partial<typeof profile>) => applyProfile({ ...profile, ...patch });
@@ -639,7 +696,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
   const openExpeditionFromHome = () => {
     if (!activeRun || !activeRunScene || !activeRunRoute || !canContinueActiveRun) {
-      setScreen("map");
+      navigateTo("map");
       return;
     }
     const resumeSelection = selectionFromRun(activeRun);
@@ -654,7 +711,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setSessionEpoch((value) => value + 1);
     setRoutePanelOpen(false);
     setPhase("intro");
-    setScreen("game");
+    navigateTo("game");
   };
 
   return (
@@ -670,7 +727,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <section className="mobile-page home-screen">
           <header className="home-status">
             <div className="brand-lockup"><img className="game-icon" src="/assets/branding/game-icon.png" alt={`Pal Craft ${getPalName("jetragon", language)}`} /><b>PAL CRAFT</b></div>
-            <button className="currency-pill" onClick={() => setScreen("research")} aria-label={t("打开功能台")}>
+            <button className="currency-pill" onClick={() => navigateTo("research")} aria-label={t("打开功能台")}>
               <UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong>
             </button>
             <button
@@ -679,7 +736,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               aria-label={profile.settings.soundEnabled ? t("音乐音量 {percent}%", { percent: Math.round(profile.settings.musicVolume * 100) }) : t("开启音乐")}
               aria-expanded={volumeOpen}
             ><SoundIcon muted={!profile.settings.soundEnabled || profile.settings.musicVolume === 0} /></button>
-            <button className="round-button" onClick={() => setScreen("settings")} aria-label={t("设置")}><UiIcon name="settings" /></button>
+            <button className="round-button" onClick={() => navigateTo("settings")} aria-label={t("设置")}><UiIcon name="settings" /></button>
           </header>
 
           {volumeOpen && (
@@ -708,7 +765,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <span>PALWORLD CREATIVE WORKSHOP</span>
               <p>{t("与{pal}并肩远征，探索十片帕鲁生态。", { pal: getPalName("cattiva", language) })}</p>
             </div>
-            <img className="hero-pal" src={`/assets/pals/${heroPal.palId}/portrait.png`} alt={heroPal.displayName} />
+            <img className="hero-pal" src={versionedAssetUrl(`/assets/pals/${heroPal.palId}/portrait.png`, assetRevision)} alt={heroPal.displayName} />
             <div className="hero-island" />
             {profile.homeStorySeen && (
               <aside className="home-story-card" aria-label={t("当前冒险日志")}>
@@ -724,13 +781,13 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <b><UiIcon name="start-merge" /></b>
             </button>
             <nav className="home-menu" aria-label={t("主菜单")}>
-              <button onClick={() => setScreen("archive")}><i><UiIcon name="paldex" /></i><span>{t("帕鲁图鉴")}</span></button>
-              <button onClick={() => setScreen("research")}><i><UiIcon name="feature-station" /></i><span>{t("功能台")}</span></button>
-              <button onClick={() => setScreen("routes")}><i><UiIcon name="merge-path" /></i><span>{t("合成路径")}</span></button>
-              <button onClick={() => { markAchievementsViewed(); setScreen("achievements"); }}><i><AchievementIcon className="achievement-menu-icon" /></i><span>{language === "zh-CN" ? "成就" : language === "ja-JP" ? "実績" : "Achievements"}</span><AchievementMenuBadge count={unreadAchievements} /></button>
-              <button onClick={() => setScreen("guide")}><i><UiIcon name="instructions" /></i><span>{t("玩法说明")}</span></button>
+              <button onClick={() => navigateTo("archive")}><i><UiIcon name="paldex" /></i><span>{t("帕鲁图鉴")}</span></button>
+              <button onClick={() => navigateTo("research")}><i><UiIcon name="feature-station" /></i><span>{t("功能台")}</span></button>
+              <button onClick={() => navigateTo("routes")}><i><UiIcon name="merge-path" /></i><span>{t("合成路径")}</span></button>
+              <button onClick={() => { markAchievementsViewed(); navigateTo("achievements"); }}><i><AchievementIcon className="achievement-menu-icon" /></i><span>{language === "zh-CN" ? "成就" : language === "ja-JP" ? "実績" : "Achievements"}</span><AchievementMenuBadge count={unreadAchievements} /></button>
+              <button onClick={() => navigateTo("guide")}><i><UiIcon name="instructions" /></i><span>{t("玩法说明")}</span></button>
             </nav>
-            {import.meta.env.DEV && <button className="dev-entry" onClick={() => setScreen("dev")}>DEV</button>}
+            {import.meta.env.DEV && <button className="dev-entry" onClick={() => navigateTo("dev")}>DEV</button>}
           </div>
           {audioPromptOpen ? (
             <div className="story-overlay audio-consent-overlay" role="dialog" aria-modal="true" aria-labelledby="audio-consent-title">
@@ -755,7 +812,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "map" && (
         <section className="mobile-page page-surface map-screen">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
+            <button className="back-button" onClick={() => navigateTo("home", "back")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
             <div><h1>{t("选择地图")}</h1><span>EXPEDITION MAP</span></div>
             <div className="page-counter">{mainlineScenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).length}<small> / {mainlineScenes.length}</small></div>
           </header>
@@ -797,7 +854,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "research" && (
         <section className="mobile-page page-surface scroll-page research-screen">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
+            <button className="back-button" onClick={() => navigateTo("home", "back")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
             <div><h1>{t("功能台")}</h1><span>PAL WORKBENCH</span></div>
             <div className="page-counter page-counter--icon"><UiIcon name="feature-station" /></div>
           </header>
@@ -843,7 +900,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "archive" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
+            <button className="back-button" onClick={() => navigateTo("home", "back")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
             <div><h1>{t("帕鲁图鉴")}</h1><span>PAL ARCHIVE</span></div>
             <div className="page-counter">{profile.discoveredPalIds.length}<small> / {palCatalog.length}</small></div>
           </header>
@@ -871,13 +928,13 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       )}
 
       {screen === "achievements" && (
-        <AchievementPage profile={profile} language={language} onBack={() => setScreen("home")} />
+        <AchievementPage profile={profile} language={language} onBack={() => navigateTo("home", "back")} />
       )}
 
       {screen === "routes" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
+            <button className="back-button" onClick={() => navigateTo("home", "back")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
             <div><h1>{t("合成路径")}</h1><span>MERGE ARCHIVE</span></div>
             <div className="page-counter">{routes.filter((route) => route.tiers.some((tier) => discoveredPalIds.has(tier.palId))).length}<small> / {routes.length}</small></div>
           </header>
@@ -910,7 +967,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "guide" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
+            <button className="back-button" onClick={() => navigateTo("home", "back")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
             <div><h1>{t("玩法说明")}</h1><span>HOW TO PLAY</span></div>
             <div className="page-counter">?</div>
           </header>
@@ -928,7 +985,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "settings" && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
+            <button className="back-button" onClick={() => navigateTo("home", "back")} aria-label={t("返回主界面")}><UiIcon name="back" /></button>
             <div><h1>{t("设置")}</h1><span>PREFERENCES</span></div>
             <div className="page-counter page-counter--icon"><UiIcon name="settings" /></div>
           </header>
@@ -977,7 +1034,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "dev" && import.meta.env.DEV && (
         <section className="mobile-page page-surface scroll-page">
           <header className="page-header">
-            <button className="back-button" onClick={() => setScreen("home")} aria-label="返回主界面"><UiIcon name="back" /></button>
+            <button className="back-button" onClick={() => navigateTo("home", "back")} aria-label="返回主界面"><UiIcon name="back" /></button>
             <div><h1>DEV 工具</h1><span>DEVELOPMENT</span></div>
             <div className="page-counter">DEV</div>
           </header>
@@ -1009,7 +1066,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <small className="dev-tuning-note">单位是源贴图像素；0 会关闭奶油色轮廓。数值会保存在当前浏览器。</small>
           </div>
           <div className="dev-actions">
-            <button className="dev-subpage-entry" onClick={() => setScreen("dev-achievements")}><span><strong>成就系统控制</strong><small>逐项激活、关闭并测试解锁提醒</small></span><b>›</b></button>
+            <button className="dev-subpage-entry" onClick={() => navigateTo("dev-achievements")}><span><strong>成就系统控制</strong><small>逐项激活、关闭并测试解锁提醒</small></span><b>›</b></button>
             <button onClick={resetPlayerData}>一键清空玩家数据</button>
             <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
             <button onClick={() => applyDevProfile({ completedSceneIds: scenes.map((scene) => scene.id) })}>一键解锁全地图</button>
@@ -1035,7 +1092,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
         <AchievementDevPage
           profile={profile}
           language={language}
-          onBack={() => setScreen("dev")}
+          onBack={() => navigateTo("dev", "back")}
           onSetUnlocked={setAchievementUnlocked}
           onSetAllUnlocked={setAllAchievementsUnlocked}
         />
