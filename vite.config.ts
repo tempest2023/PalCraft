@@ -6,7 +6,17 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 declare const process: { env: Record<string, string | undefined> };
 
 const supportedLanguages = ["zh-CN", "ja-JP", "en-US"] as const;
-const legalPagePaths = ["/privacy/", "/terms/", "/copyright/"] as const;
+const legalPagePaths = [
+  "/privacy/",
+  "/terms/",
+  "/copyright/",
+  "/en/privacy/",
+  "/en/terms/",
+  "/en/copyright/",
+  "/ja/privacy/",
+  "/ja/terms/",
+  "/ja/copyright/",
+] as const;
 type Language = (typeof supportedLanguages)[number];
 
 interface BuildSeoContent {

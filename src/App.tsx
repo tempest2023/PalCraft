@@ -1127,6 +1127,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {(screen === "privacy" || screen === "terms" || screen === "copyright") && (
         <LegalPage
           page={screen}
+          language={language}
           onBack={() => navigateTo("settings", "back")}
           onNavigate={(page) => navigateTo(page)}
         />

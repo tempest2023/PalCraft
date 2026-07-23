@@ -73,6 +73,8 @@
   line-height: 1.6;
   text-align: center;
 }
+.in-app-legal[lang="en-US"] .page-header h1,
+.in-app-legal[lang="ja-JP"] .page-header h1 { font-size: 18px; }
 
 @media (max-width: 359px) {
   .in-app-legal__body { margin-inline: 10px; padding-inline: 15px; }

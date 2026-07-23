@@ -4,12 +4,17 @@ import { LegalPage, type LegalPageId } from "./LegalPage";
 
 describe("legal pages", () => {
   it.each([
-    ["privacy", "隐私政策"],
-    ["terms", "服务条款"],
-    ["copyright", "版权与来源"],
-  ] as const)("renders %s as an in-app page without document navigation links", (page, title) => {
+    ["privacy", "zh-CN", "隐私政策"],
+    ["terms", "en-US", "Terms of Service"],
+    ["copyright", "ja-JP", "著作権と出典"],
+  ] as const)("renders %s in %s without document navigation links", (page, language, title) => {
     const markup = renderToStaticMarkup(
-      <LegalPage page={page as LegalPageId} onBack={() => undefined} onNavigate={() => undefined} />,
+      <LegalPage
+        page={page as LegalPageId}
+        language={language}
+        onBack={() => undefined}
+        onNavigate={() => undefined}
+      />,
     );
 
     expect(markup).toContain(`<h1>${title}</h1>`);
