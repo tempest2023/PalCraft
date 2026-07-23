@@ -10,6 +10,10 @@ describe("loading screen", () => {
 
     expect(markup).toContain('role="progressbar"');
     expect(markup).toContain('aria-valuenow="42"');
+    expect(markup).toContain('class="loading-game-title"');
+    expect(markup).toContain('aria-label="合成空涡龙"');
+    expect(markup).toContain("is-pink-accent");
+    expect(markup).not.toContain("<br");
     expect(markup).not.toContain("冒险 TIP");
     expect(markup).toContain("<strong>42%</strong>");
     expect(markup).not.toContain("<i>!</i>");

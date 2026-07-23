@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { CSSProperties } from "react";
-import type { Language } from "../i18n";
+import { getPalName, type Language } from "../i18n";
 import type { ResourceLoadingStage } from "./resourcePreloader";
 import "./LoadingScreen.css";
 
@@ -106,6 +106,21 @@ export function LoadingScreen({
     const index = Math.floor(Math.random() * text.tips.length);
     return text.tips[index];
   }, [text.tips]);
+  const gameTitleLead = language === "en-US" ? "MERGE" : "合成";
+  const localizedPalName = getPalName("jetragon", language);
+  const gameTitleName = language === "en-US" ? localizedPalName.toUpperCase() : localizedPalName;
+  const gameTitle = `${gameTitleLead}${gameTitleName}`;
+  const titleCharacters = (value: string, offset: number, accentIndex = -1) => (
+    [...value].map((character, index) => (
+      <i
+        className={`loading-title-char loading-title-char--${(offset + index) % 5}${index === accentIndex ? " is-pink-accent" : ""}`}
+        data-char={character}
+        key={`${character}-${index}`}
+      >
+        {character === " " ? "\u00a0" : character}
+      </i>
+    ))
+  );
   const style = {
     "--loading-ratio": percentage / 100,
   } as CSSProperties;
@@ -125,10 +140,19 @@ export function LoadingScreen({
           <span><b>PAL CRAFT</b><small>POCKET EXPEDITION</small></span>
         </div>
 
+        <h1 className="loading-game-title" data-language={language} aria-label={gameTitle}>
+          <span className="loading-title-word" aria-hidden="true">
+            {titleCharacters(gameTitleLead, 0)}
+          </span>
+          <span className="loading-title-word loading-title-name" aria-hidden="true">
+            {titleCharacters(gameTitleName, gameTitleLead.length, language === "zh-CN" ? 1 : 0)}
+          </span>
+        </h1>
+
         {!readyToEnter && (
           <div className="loading-copy" aria-live="polite">
             <span>{error ? "PACKING PAUSED" : "NOW LOADING"}</span>
-            <h1>{error ? text.errorTitle : text.title}</h1>
+            <h2>{error ? text.errorTitle : text.title}</h2>
             <p>{error ? text.errorMessage : text.stages[stage]}</p>
           </div>
         )}

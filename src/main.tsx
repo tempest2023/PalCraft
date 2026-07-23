@@ -11,6 +11,7 @@ import { preloadGameResources, type ResourceLoadingStage } from "./loading/resou
 import { hydratePlatformPersistence } from "./persistence/bootstrap";
 import { defaultProfile, loadProfile, saveProfile, tryMigrateProfile } from "./persistence/profile";
 import { readPersistenceRecord } from "./platform/persistence";
+import { useResponsiveViewport } from "./responsiveViewport";
 import { languageFromSeoPath } from "./seoLocalization";
 
 type AppModule = typeof import("./App");
@@ -47,6 +48,7 @@ function stageForProgress(progress: number): BootStage {
 }
 
 function Bootstrap() {
+  useResponsiveViewport();
   const [reducedMotion, setReducedMotion] = useState(() => cachedProfile().settings.reducedMotion);
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const [progress, setProgress] = useState(0);
@@ -149,17 +151,19 @@ function Bootstrap() {
   }
 
   return (
-    <LoadingScreen
-      progress={progress}
-      stage={stage}
-      language={language}
-      reducedMotion={reducedMotion}
-      error={error}
-      readyToEnter={Boolean(ready)}
-      entering={entering}
-      onRetry={() => window.location.reload()}
-      onEnter={() => void enterGame()}
-    />
+    <div className="loading-shell">
+      <LoadingScreen
+        progress={progress}
+        stage={stage}
+        language={language}
+        reducedMotion={reducedMotion}
+        error={error}
+        readyToEnter={Boolean(ready)}
+        entering={entering}
+        onRetry={() => window.location.reload()}
+        onEnter={() => void enterGame()}
+      />
+    </div>
   );
 }
 
