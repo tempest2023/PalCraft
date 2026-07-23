@@ -147,7 +147,7 @@ const en: Readonly<Record<string, string>> = {
   "当前棋盘已经保存。返回其他界面时，会保留游戏进度。": "The board has been saved. Your run will remain available when you visit other screens.",
   "返回地图重开": "Return and restart",
   "取消": "Cancel",
-  "重新挑战": "Restart map",
+  "重新挑战": "Restart game",
   "远征胜利": "Expedition victory",
   "远征完成": "Expedition complete",
   "新地图开放": "NEW MAP UNLOCKED",
