@@ -139,7 +139,7 @@ export function LoadingScreen({
       <section className="loading-card">
         <div className="loading-brand">
           <img src="/assets/branding/game-icon.png" alt="" />
-          <span><b>PAL CRAFT</b><small>POCKET EXPEDITION</small></span>
+          <span><b>PALCRAFT</b><small>POCKET EXPEDITION</small></span>
         </div>
 
         <h1 className="loading-game-title" data-language={language} aria-label={gameTitle}>

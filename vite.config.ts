@@ -41,6 +41,12 @@ const seoContentByLanguage = JSON.parse(
 
 const host = process.env.TAURI_DEV_HOST;
 const isTauriFrontend = Boolean(process.env.TAURI_ENV_PLATFORM);
+const defaultDevServerPorts = { server: 3003, hmr: 3004 };
+const devServerPortsByMode: Record<string, typeof defaultDevServerPorts> = {
+  "tauri-pc": { server: 3003, hmr: 3004 },
+  "tauri-ios": { server: 3005, hmr: 3006 },
+  "tauri-android": { server: 3007, hmr: 3008 },
+};
 
 function normalizeSiteUrl(value: string | undefined) {
   if (!value) return undefined;
@@ -280,58 +286,60 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(async ({ command, mode }) => ({
-  plugins: [
-    react(),
-    seoPlugin(resolveSiteUrl()),
-    ...(mode === "test" || (isTauriFrontend && command === "serve") ? [] : [
-      cloudflare({
-        config: {
-          name: "palcraft",
-          main: "./worker/index.ts",
-          compatibility_date: "2026-05-22",
-          assets: {
-            binding: "ASSETS",
-            not_found_handling: "single-page-application",
+export default defineConfig(async ({ command, mode }) => {
+  const devServerPorts = devServerPortsByMode[mode] ?? defaultDevServerPorts;
+
+  return {
+    plugins: [
+      react(),
+      seoPlugin(resolveSiteUrl()),
+      ...(mode === "test" || (isTauriFrontend && command === "serve") ? [] : [
+        cloudflare({
+          config: {
+            name: "palcraft",
+            main: "./worker/index.ts",
+            compatibility_date: "2026-05-22",
+            assets: {
+              binding: "ASSETS",
+              not_found_handling: "single-page-application",
+            },
           },
-        },
-      }),
-    ]),
-  ],
-  build: {
-    chunkSizeWarningLimit: 550,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes("/node_modules/three/")) return "rendering";
-          if (id.includes("/node_modules/matter-js/")) return "physics";
-          if (["react", "react-dom", "zustand", "zod"].some((name) => id.includes(`/node_modules/${name}/`))) {
-            return "interface";
-          }
+        }),
+      ]),
+    ],
+    build: {
+      chunkSizeWarningLimit: 550,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("/node_modules/three/")) return "rendering";
+            if (id.includes("/node_modules/matter-js/")) return "physics";
+            if (["react", "react-dom", "zustand", "zod"].some((name) => id.includes(`/node_modules/${name}/`))) {
+              return "interface";
+            }
+          },
         },
       },
     },
-  },
 
-  // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
-  //
-  // 1. prevent Vite from obscuring rust errors
-  clearScreen: false,
-  // 2. tauri expects a fixed port, fail if that port is not available
-  server: {
-    port: 3003,
-    strictPort: true,
-    host: host || "127.0.0.1",
-    hmr: host
-      ? {
-          protocol: "ws",
-          host,
-          port: 3004,
-        }
-      : undefined,
-    watch: {
-      // 3. tell Vite to ignore watching `src-tauri`
-      ignored: ["**/src-tauri/**"],
+    // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
+    //
+    // 1. prevent Vite from obscuring rust errors
+    clearScreen: false,
+    // 2. tauri expects fixed, platform-specific ports and fails if one is not available
+    server: {
+      port: devServerPorts.server,
+      strictPort: true,
+      host: host || "127.0.0.1",
+      hmr: {
+        protocol: "ws",
+        host: host || "127.0.0.1",
+        port: devServerPorts.hmr,
+      },
+      watch: {
+        // 3. tell Vite to ignore watching `src-tauri`
+        ignored: ["**/src-tauri/**"],
+      },
     },
-  },
-}));
+  };
+});

@@ -112,6 +112,28 @@ bun run tauri ios init
 
 iOS 命令只能在已安装 Xcode 的 macOS 上运行；Android 命令需要 Android Studio、Android SDK 和 JDK。
 
+#### PC、iOS、Android 并行开发
+
+三个 Tauri 开发目标使用互不冲突的 Vite HTTP 与 HMR 端口：
+
+| 目标 | HTTP | HMR |
+| --- | ---: | ---: |
+| PC | `3003` | `3004` |
+| iOS | `3005` | `3006` |
+| Android | `3007` | `3008` |
+
+可以在三个终端中同时启动：
+
+```bash
+bun run tauri dev
+bun run tauri ios dev
+bun run tauri android dev
+```
+
+Tauri 会自动合并 `tauri.conf.json`、`tauri.ios.conf.json` 或 `tauri.android.conf.json`，并调用对应的 `dev:pc`、`dev:ios` 或 `dev:android` 前端脚本。所有端口都启用了严格占用检查；如果启动失败，可用 `lsof -nP -iTCP:<端口> -sTCP:LISTEN` 查找占用进程。
+
+在 iOS 或 Android 真机上开发时，可给对应命令增加 `--host`，让 Tauri 选择局域网地址并通过 `TAURI_DEV_HOST` 暴露 Vite 服务；主机防火墙需要允许该平台对应的 HTTP 与 HMR 端口。
+
 #### Android
 
 ```bash

@@ -801,7 +801,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       {screen === "home" && (
         <section className="mobile-page home-screen">
           <header className="home-status">
-            <div className="brand-lockup"><img className="game-icon" src="/assets/branding/game-icon.png" alt={`Pal Craft ${getPalName("jetragon", language)}`} /><b>PAL CRAFT</b></div>
+            <div className="brand-lockup"><img className="game-icon" src="/assets/branding/game-icon.png" alt={`PalCraft ${getPalName("jetragon", language)}`} /><b>PALCRAFT</b></div>
             <button className="currency-pill" onClick={() => navigateTo("research")} aria-label={t("打开功能台")}>
               <UiIcon name="coin" /><strong>{formatCompactCoins(profile.coins)}</strong>
             </button>

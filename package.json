@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "bun run content:compile && bunx --bun vite",
+    "dev:pc": "bun run content:compile && bunx --bun vite --mode tauri-pc",
+    "dev:ios": "bun run content:compile && bunx --bun vite --mode tauri-ios",
+    "dev:android": "bun run content:compile && bunx --bun vite --mode tauri-android",
     "build": "bun run content:validate && bunx --bun tsc && bunx --bun vite build && bun scripts/prepare-sites-build.ts",
     "test": "vitest run",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
