@@ -42,6 +42,11 @@ import { LegalPage, type LegalPageId } from "./legal/LegalPage";
 import { createDefaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
 import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
+import {
+  detectEdgeBackSwipe,
+  isHorizontalBackSwipeCandidate,
+  type GesturePoint,
+} from "./platform/navigationGestures";
 import { useResponsiveViewport } from "./responsiveViewport";
 import { useGameStore } from "./state/gameStore";
 import { isAudioUnlocked, preloadFeedbackAudio, setBackgroundMusic, stopBackgroundMusic, unlockAudio } from "./platform/feedback";
@@ -144,8 +149,27 @@ const screenDepth: Readonly<Record<AppScreen, number>> = {
   game: 2,
 };
 
+const backScreenByScreen: Partial<Readonly<Record<AppScreen, AppScreen>>> = {
+  map: "home",
+  research: "home",
+  archive: "home",
+  achievements: "home",
+  routes: "home",
+  guide: "home",
+  settings: "home",
+  privacy: "settings",
+  terms: "settings",
+  copyright: "settings",
+  dev: "home",
+  "dev-achievements": "dev",
+};
+
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> };
+};
+
+type NativeBackWindow = Window & {
+  __PALCRAFT_HANDLE_NATIVE_BACK__?: () => boolean;
 };
 
 const ambientThemeBySceneId: Readonly<Record<string, AmbientTheme>> = {
@@ -477,6 +501,89 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     sessionRef.current?.setPaused(paused);
     setPhase(paused ? "paused" : "playing");
   };
+
+  const handleBackNavigation = useCallback(() => {
+    if (screen === "game") {
+      if (phase === "paused") {
+        if (confirmRestart) setConfirmRestart(false);
+        return true;
+      }
+      if (phase === "playing") {
+        sessionRef.current?.setPaused(true);
+        setPhase("paused");
+      }
+      return true;
+    }
+
+    const target = backScreenByScreen[screen];
+    if (!target) return false;
+    navigateTo(target, "back");
+    return true;
+  }, [confirmRestart, navigateTo, phase, screen, setPhase]);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    const nativeWindow = window as NativeBackWindow;
+    const previousNativeBackHandler = nativeWindow.__PALCRAFT_HANDLE_NATIVE_BACK__;
+    const touchBackEnabled = screen === "game" || Boolean(backScreenByScreen[screen]);
+    let gestureStart: GesturePoint | null = null;
+
+    nativeWindow.__PALCRAFT_HANDLE_NATIVE_BACK__ = handleBackNavigation;
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (!touchBackEnabled || event.touches.length !== 1) {
+        gestureStart = null;
+        return;
+      }
+      const touch = event.touches[0];
+      const edgeWidth = Math.min(48, window.innerWidth * 0.12);
+      if (touch.clientX > edgeWidth && touch.clientX < window.innerWidth - edgeWidth) {
+        gestureStart = null;
+        return;
+      }
+      gestureStart = { x: touch.clientX, y: touch.clientY, time: event.timeStamp };
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (!gestureStart || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const current = { x: touch.clientX, y: touch.clientY, time: event.timeStamp };
+      if (isHorizontalBackSwipeCandidate(gestureStart, current) && event.cancelable) {
+        event.preventDefault();
+      }
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const start = gestureStart;
+      gestureStart = null;
+      const touch = event.changedTouches[0];
+      if (!start || !touch) return;
+      const direction = detectEdgeBackSwipe(
+        start,
+        { x: touch.clientX, y: touch.clientY, time: event.timeStamp },
+        window.innerWidth,
+      );
+      if (!direction) return;
+      if (event.cancelable) event.preventDefault();
+      handleBackNavigation();
+    };
+    const cancelGesture = () => {
+      gestureStart = null;
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
+    window.addEventListener("touchmove", onTouchMove, { capture: true, passive: false });
+    window.addEventListener("touchend", onTouchEnd, { capture: true, passive: false });
+    window.addEventListener("touchcancel", cancelGesture, { capture: true, passive: true });
+
+    return () => {
+      if (nativeWindow.__PALCRAFT_HANDLE_NATIVE_BACK__ === handleBackNavigation) {
+        nativeWindow.__PALCRAFT_HANDLE_NATIVE_BACK__ = previousNativeBackHandler;
+      }
+      window.removeEventListener("touchstart", onTouchStart, true);
+      window.removeEventListener("touchmove", onTouchMove, true);
+      window.removeEventListener("touchend", onTouchEnd, true);
+      window.removeEventListener("touchcancel", cancelGesture, true);
+    };
+  }, [handleBackNavigation]);
 
   const restartFromMap = () => {
     if (sessionRef.current) sessionRef.current.abandonRun();

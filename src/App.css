@@ -40,7 +40,14 @@
 .tier-rarity--5 { color: #8b4bc2 !important; }
 .tier-rarity--6 { color: #b87500 !important; }
 .tier-rarity--7 { color: #cf3c35 !important; }
-html, body, #root { width: 100%; height: var(--app-viewport-height); min-width: 320px; min-height: 0; margin: 0; }
+html, body, #root {
+  width: 100%;
+  height: var(--app-viewport-height);
+  min-width: 320px;
+  min-height: 0;
+  margin: 0;
+  overscroll-behavior-x: none;
+}
 body {
   overflow: hidden;
   background: radial-gradient(circle at 50% 12%, #376f53, transparent 44%), #102c22;
