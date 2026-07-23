@@ -263,6 +263,56 @@ button:disabled { cursor: not-allowed; }
   overflow: hidden;
   background: var(--page);
   box-shadow: 0 0 70px rgb(0 0 0 / 34%);
+  view-transition-name: app-screen;
+}
+
+.game-screen { view-transition-name: app-screen; }
+
+::view-transition-group(app-screen) {
+  z-index: 100;
+  overflow: clip;
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+
+::view-transition-old(app-screen),
+::view-transition-new(app-screen) {
+  width: 100%;
+  height: 100%;
+  animation-duration: 360ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+  mix-blend-mode: normal;
+}
+
+html[data-page-transition="forward"]::view-transition-old(app-screen) {
+  animation-name: ios-push-old;
+}
+
+html[data-page-transition="forward"]::view-transition-new(app-screen) {
+  animation-name: ios-push-new;
+  box-shadow: -18px 0 38px rgb(7 30 21 / 22%);
+}
+
+html[data-page-transition="back"]::view-transition-old(app-screen) {
+  z-index: 2;
+  animation-name: ios-pop-old;
+  box-shadow: -18px 0 38px rgb(7 30 21 / 22%);
+}
+
+html[data-page-transition="back"]::view-transition-new(app-screen) {
+  z-index: 1;
+  animation-name: ios-pop-new;
+}
+
+html[data-page-transition="forward"]:not([data-page-transition-native]) .mobile-page,
+html[data-page-transition="forward"]:not([data-page-transition-native]) .game-screen {
+  animation: fallback-page-forward 340ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+html[data-page-transition="back"]:not([data-page-transition-native]) .mobile-page,
+html[data-page-transition="back"]:not([data-page-transition-native]) .game-screen {
+  animation: fallback-page-back 300ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .home-screen {
@@ -651,6 +701,30 @@ button:disabled { cursor: not-allowed; }
 @keyframes volume-pop {
   from { opacity: 0; transform: translateY(-7px) scale(.96); }
   to { opacity: 1; transform: none; }
+}
+@keyframes ios-push-old {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: .9; transform: translate3d(-24%, 0, 0); }
+}
+@keyframes ios-push-new {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes ios-pop-old {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+@keyframes ios-pop-new {
+  from { opacity: .9; transform: translate3d(-24%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes fallback-page-forward {
+  from { opacity: .72; transform: translate3d(18%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes fallback-page-back {
+  from { opacity: .78; transform: translate3d(-12%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes ambient-drift {
   0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(.7); }
