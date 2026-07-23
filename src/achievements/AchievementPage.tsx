@@ -50,12 +50,12 @@ function AchievementRow({ definition, profile, language, unlocked }: { definitio
 }
 
 export function AchievementPage({ profile, language, onBack }: { profile: Profile; language: Language; onBack: () => void }) {
-  const [filter, setFilter] = useState<Filter>("all");
   const text = pageCopy[language];
   const unlockedIds = useMemo(() => {
     const savedIds = new Set(profile.unlockedAchievementIds);
     return new Set(achievements.filter((definition) => savedIds.has(definition.id)).map((definition) => definition.id));
   }, [profile.unlockedAchievementIds]);
+  const [filter, setFilter] = useState<Filter>(() => unlockedIds.size > 0 ? "unlocked" : "all");
   const unlocked = unlockedIds.size;
   const filtered = useMemo(() => achievements.filter((definition) => {
     const isUnlocked = unlockedIds.has(definition.id);
