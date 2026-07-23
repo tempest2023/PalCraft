@@ -5,7 +5,7 @@
   "identifier": "com.minigame.palcraft",
   "build": {
     "beforeDevCommand": "bun run dev",
-    "devUrl": "http://127.0.0.1:1420",
+    "devUrl": "http://127.0.0.1:3003",
     "beforeBuildCommand": "bun run build",
     "frontendDist": "../dist"
   },
