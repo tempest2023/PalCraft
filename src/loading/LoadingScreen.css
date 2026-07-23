@@ -227,11 +227,16 @@
   width: 100%;
   margin-inline: 0;
   flex-direction: column;
-  gap: .1em;
-  font-size: clamp(3.4rem, 15.5vw, 4.5rem);
+  gap: .04em;
+  font-size: clamp(3.25rem, 14.5vw, 4.25rem);
   line-height: .9;
   letter-spacing: 0;
   transform: none;
+}
+
+.loading-game-title[data-language="en-US"] .loading-title-to {
+  margin-block: -.08em -.02em;
+  font-size: .58em;
 }
 
 .loading-game-title[data-language="en-US"] .loading-title-name {
@@ -476,8 +481,8 @@
     font-size: clamp(56px, 18.5vw, 66px);
   }
   .loading-game-title[data-language="en-US"] {
-    gap: .06em;
-    font-size: clamp(2.65rem, 13vw, 3.25rem);
+    gap: .02em;
+    font-size: clamp(2.55rem, 12vw, 3.1rem);
   }
   .loading-game-title[data-language="ja-JP"] { font-size: clamp(38px, 12.4vw, 55px); }
   .loading-copy { margin-top: 0; }
@@ -489,9 +494,8 @@
 @media (orientation: landscape) and (max-height: 560px) {
   .loading-card { width: min(100%, 760px); padding-inline: 32px; }
   .loading-game-title[data-language="en-US"] {
-    flex-direction: row;
-    gap: .08em;
-    font-size: clamp(2.75rem, 7vw, 3.5rem);
+    gap: .02em;
+    font-size: clamp(2.35rem, 6vw, 3rem);
   }
   .loading-copy { margin-top: 16px; }
   .loading-copy h2 { font-size: 32px; }

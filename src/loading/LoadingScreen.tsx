@@ -110,7 +110,7 @@ export function LoadingScreen({
   const localizedPalName = getPalName("jetragon", language);
   const gameTitleName = language === "en-US" ? localizedPalName.toUpperCase() : localizedPalName;
   const gameTitle = language === "en-US"
-    ? `${gameTitleLead} ${gameTitleName}`
+    ? `${gameTitleLead} TO ${gameTitleName}`
     : `${gameTitleLead}${gameTitleName}`;
   const titleCharacters = (value: string, offset: number, accentIndex = -1) => (
     [...value].map((character, index) => (
@@ -146,8 +146,13 @@ export function LoadingScreen({
           <span className="loading-title-word" aria-hidden="true">
             {titleCharacters(gameTitleLead, 0)}
           </span>
+          {language === "en-US" && (
+            <span className="loading-title-word loading-title-to" aria-hidden="true">
+              {titleCharacters("TO", gameTitleLead.length)}
+            </span>
+          )}
           <span className="loading-title-word loading-title-name" aria-hidden="true">
-            {titleCharacters(gameTitleName, gameTitleLead.length, language === "zh-CN" ? 1 : 0)}
+            {titleCharacters(gameTitleName, gameTitleLead.length + (language === "en-US" ? 2 : 0), language === "zh-CN" ? 1 : 0)}
           </span>
         </h1>
 

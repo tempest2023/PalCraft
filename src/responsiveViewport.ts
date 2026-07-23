@@ -5,6 +5,14 @@ const DESKTOP_LAYOUT_HEIGHT = 844;
 const DESKTOP_SCALE_BREAKPOINT = 960;
 const MAX_DESKTOP_SCALE = 2;
 
+type NavigatorPlatformInfo = Pick<Navigator, "maxTouchPoints" | "platform" | "userAgent">;
+
+export function isIOSDevice(device: NavigatorPlatformInfo) {
+  return /iPad|iPhone|iPod/i.test(device.userAgent)
+    || /iPad|iPhone|iPod/i.test(device.platform)
+    || (device.platform === "MacIntel" && device.maxTouchPoints > 1);
+}
+
 export function useResponsiveViewport() {
   useEffect(() => {
     const root = document.documentElement;

@@ -17,10 +17,14 @@
   isolation: isolate;
   background: var(--scene-ground);
   box-shadow: 0 0 70px rgb(0 0 0 / 42%);
+  --game-bottom-safe-area: env(safe-area-inset-bottom, 0px);
   --game-top-reserve: max(130px, calc(max(12px, env(safe-area-inset-top)) + 118px));
   --order-target-y: calc(max(12px, env(safe-area-inset-top)) + 69px);
   user-select: none;
   -webkit-user-select: none;
+}
+.app-shell[data-ios-device="true"] .game-frame {
+  --game-bottom-safe-area: max(28px, calc(env(safe-area-inset-bottom, 0px) + 10px));
 }
 .game-frame::before {
   position: absolute;
@@ -30,7 +34,7 @@
   pointer-events: none;
   background: linear-gradient(90deg, rgb(10 40 27 / 17%), transparent 8% 92%, rgb(10 40 27 / 17%)), linear-gradient(rgb(255 249 205 / 11%), transparent 18%);
 }
-.game-host { position: absolute; top: var(--game-top-reserve); right: 0; bottom: 0; left: 0; display: grid; place-items: start center; overflow: hidden; touch-action: none; }
+.game-host { position: absolute; top: var(--game-top-reserve); right: 0; bottom: var(--game-bottom-safe-area); left: 0; display: grid; place-items: start center; overflow: hidden; touch-action: none; }
 .game-canvas { position: absolute; top: 0; left: 50%; display: block; cursor: crosshair; touch-action: none; transform: translateX(-50%); }
 
 .game-top-hud {
@@ -328,7 +332,7 @@
   position: absolute;
   z-index: 30;
   right: 12px;
-  bottom: env(safe-area-inset-bottom, 0);
+  bottom: var(--game-bottom-safe-area);
   left: 12px;
   height: 94px;
   display: grid;
@@ -653,7 +657,7 @@
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .game-frame { width: min(100vw, 760px); }
-  .launcher-dock { right: auto; bottom: env(safe-area-inset-bottom, 0); left: 50%; width: 270px; transform: translateX(-50%); }
+  .launcher-dock { right: auto; bottom: var(--game-bottom-safe-area); left: 50%; width: 270px; transform: translateX(-50%); }
   .route-panel-trigger { right: auto; bottom: 16px; left: 14px; transform: none; }
   .route-panel-trigger:active:not(:disabled) { transform: translateY(2px) scale(.98); }
   .route-panel { right: 336px; bottom: 12px; left: 12px; }

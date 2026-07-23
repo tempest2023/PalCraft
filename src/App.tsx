@@ -48,7 +48,7 @@ import {
   isHorizontalBackSwipeCandidate,
   type GesturePoint,
 } from "./platform/navigationGestures";
-import { useResponsiveViewport } from "./responsiveViewport";
+import { isIOSDevice, useResponsiveViewport } from "./responsiveViewport";
 import { useGameStore } from "./state/gameStore";
 import { isAudioUnlocked, preloadFeedbackAudio, setBackgroundMusic, stopBackgroundMusic, unlockAudio } from "./platform/feedback";
 
@@ -260,6 +260,10 @@ function loadDevPalOutlineWidth() {
 
 function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   useResponsiveViewport();
+  const runsOnIOS = useMemo(
+    () => typeof navigator !== "undefined" && isIOSDevice(navigator),
+    [],
+  );
   const language = useGameStore((state) => state.profile.settings.language);
   const t = useCallback(
     (source: string, variables?: Readonly<Record<string, string | number>>) => translate(language, source, variables),
@@ -789,6 +793,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       className={`app-shell app-shell--${screen}`}
       style={sceneStyle}
       data-scene={currentScene.id}
+      data-ios-device={runsOnIOS || undefined}
       data-reduced-motion={profile.settings.reducedMotion || undefined}
       data-high-contrast={profile.settings.highContrast || undefined}
     >
@@ -828,11 +833,26 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             </aside>
           )}
 
-          <div className={`home-hero${profile.homeStorySeen && language === "en-US" ? " home-hero--story-safe-title" : ""}`} aria-labelledby="game-title">
+          <div className={`home-hero${profile.homeStorySeen ? " home-hero--story-safe-title" : ""}`} aria-labelledby="game-title">
             <div className="hero-sun" />
             <div className="hero-copy">
-              <h1 id="game-title"><span>{t("合成")}</span><em>{getPalName("jetragon", language)}</em></h1>
-              <span>PALWORLD CREATIVE WORKSHOP</span>
+              <h1
+                id="game-title"
+                aria-label={`${t("合成")} ${getPalName("jetragon", language)}`}
+              >
+                {language === "en-US" ? (
+                  <>
+                    <span className="hero-title-merge">MERGE</span>
+                    <span className="hero-title-to">TO</span>
+                  </>
+                ) : language === "ja-JP" ? (
+                  <>
+                    <span className="hero-title-ja-merge">合成して</span>
+                    <span className="hero-title-ja-aim">目指せ</span>
+                  </>
+                ) : <span className="hero-title-zh-merge">{t("合成")}</span>}
+                <em>{getPalName("jetragon", language)}</em>
+              </h1>
               <p>{t("与{pal}并肩远征，探索十片帕鲁生态。", { pal: getPalName("cattiva", language) })}</p>
             </div>
             <img className="hero-pal" src={versionedAssetUrl(`/assets/pals/${heroPal.palId}/portrait.png`, assetRevision)} alt={heroPal.displayName} />

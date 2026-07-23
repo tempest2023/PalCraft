@@ -32,7 +32,8 @@ describe("loading screen", () => {
       <LoadingScreen progress={86} stage="audio" language="en-US" error onRetry={() => undefined} />,
     );
 
-    expect(markup).toContain('aria-label="MERGE JETRAGON"');
+    expect(markup).toContain('aria-label="MERGE TO JETRAGON"');
+    expect(markup).toContain('class="loading-title-word loading-title-to"');
     expect(markup).toContain('class="loading-title-word loading-title-name"');
     expect(markup).toContain("A few supplies did not make it");
     expect(markup).toContain(">Pack again</button>");
