@@ -25,7 +25,27 @@
     <title>合成空涡龙｜免费在线帕鲁合成游戏 - PalCraft</title>
 
     <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      #root {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        margin: 0;
+      }
+      body {
+        overflow: hidden;
+        background: #102c22;
+        overscroll-behavior: none;
+      }
       .seo-bootstrap {
+        width: 100%;
+        height: 100%;
         min-height: 100vh;
         padding: 32px;
         display: grid;
@@ -36,6 +56,9 @@
         background: radial-gradient(circle at 50% 20%, #376f53, transparent 42%), #102c22;
         font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
         text-align: center;
+      }
+      @supports (height: 100dvh) {
+        .seo-bootstrap { min-height: 100dvh; }
       }
       .seo-bootstrap img { width: 96px; height: 96px; border-radius: 22px; }
       .seo-bootstrap h1 { margin: 4px 0 0; font-size: clamp(32px, 8vw, 52px); }
@@ -50,11 +73,52 @@
       <main class="seo-bootstrap">
         <img src="/assets/branding/game-icon.png" data-seo="bootstrap-image" alt="合成空涡龙游戏中的森猛犸与风起之岛" width="96" height="96" />
         <h1 data-seo="heading">合成空涡龙</h1>
-        <p data-seo="intro">一款免费的在线投掷合成游戏。与捣蛋猫踏上远征，合成不同阶级的帕鲁，完成订单并探索草原、竹林、海岛、火山、沙漠、雪山、樱花岛与世界树。</p>
-        <small data-seo="loading">正在载入帕洛斯群岛……</small>
+        <p data-seo="intro">一款免费的在线投掷与合成冒险游戏。与捣蛋猫踏上远征，合成不同阶级的帕鲁，完成订单并探索更多未知的地图。</p>
+        <small data-seo="loading">捣蛋猫正在准备...</small>
         <noscript><p class="seo-js-required" data-seo="javascript-required">请启用 JavaScript 后开始游戏。</p></noscript>
       </main>
     </div>
+    <script>
+      (() => {
+        if (!window.isTauri) return;
+        const supported = new Set(["zh-CN", "ja-JP", "en-US"]);
+        let language = "";
+        try {
+          const rawProfile = ["palcraft.profile.v3", "palcraft.profile.v2", "palcraft.profile.v1"]
+            .map((key) => localStorage.getItem(key))
+            .find(Boolean);
+          const savedLanguage = rawProfile ? JSON.parse(rawProfile)?.settings?.language : "";
+          if (supported.has(savedLanguage)) language = savedLanguage;
+        } catch {
+          // A missing or invalid profile falls back to the Android system locale.
+        }
+        if (!language) {
+          const systemLanguage = navigator.language.trim().toLowerCase().split(/[-_]/, 1)[0];
+          language = systemLanguage === "zh" ? "zh-CN" : systemLanguage === "ja" ? "ja-JP" : "en-US";
+        }
+        const copy = {
+          "zh-CN": {
+            heading: "合成空涡龙",
+            intro: "一款免费的在线投掷与合成冒险游戏。与捣蛋猫踏上远征，合成不同阶级的帕鲁，完成订单并探索更多未知的地图。",
+            loading: "捣蛋猫正在准备...",
+          },
+          "ja-JP": {
+            heading: "ジェッドランを合成",
+            intro: "無料で遊べる投げて合成するオンラインゲーム。ツッパニャンと遠征に出発し、同じランクのパルを合成して依頼を達成し、さらに未知のマップを探索しよう。",
+            loading: "ツッパニャンが準備中...",
+          },
+          "en-US": {
+            heading: "Merge to Jetragon",
+            intro: "A free online launch-and-merge game. Set out with Cattiva, combine matching Pal tiers, complete expedition orders, and explore more unknown maps.",
+            loading: "Cattiva is getting ready...",
+          },
+        };
+        document.documentElement.lang = language;
+        document.querySelector("[data-seo='heading']").textContent = copy[language].heading;
+        document.querySelector("[data-seo='intro']").textContent = copy[language].intro;
+        document.querySelector("[data-seo='loading']").textContent = copy[language].loading;
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

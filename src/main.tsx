@@ -9,7 +9,7 @@ import { LoadingScreen } from "./loading/LoadingScreen";
 import { MINIMUM_BOOT_LOADING_MS, pacedBootProgress } from "./loading/progressPacing";
 import { preloadGameResources, type ResourceLoadingStage } from "./loading/resourcePreloader";
 import { hydratePlatformPersistence } from "./persistence/bootstrap";
-import { defaultProfile, loadProfile, saveProfile, tryMigrateProfile } from "./persistence/profile";
+import { createDefaultProfile, loadProfile, saveProfile, tryMigrateProfile } from "./persistence/profile";
 import { readPersistenceRecord } from "./platform/persistence";
 import { useResponsiveViewport } from "./responsiveViewport";
 import { languageFromSeoPath } from "./seoLocalization";
@@ -25,9 +25,9 @@ interface ReadyPayload {
 function cachedProfile() {
   try {
     const raw = readPersistenceRecord("profile");
-    return raw ? tryMigrateProfile(JSON.parse(raw)) ?? defaultProfile : defaultProfile;
+    return raw ? tryMigrateProfile(JSON.parse(raw)) ?? createDefaultProfile() : createDefaultProfile();
   } catch {
-    return defaultProfile;
+    return createDefaultProfile();
   }
 }
 
@@ -87,8 +87,8 @@ function Bootstrap() {
       setStage("preparing");
 
       const minimumLoadingTime = new Promise((resolve) => window.setTimeout(resolve, MINIMUM_BOOT_LOADING_MS));
-      const appModulePromise = import("./App");
       const persistencePromise = hydratePlatformPersistence();
+      const appModulePromise = persistencePromise.then(() => import("./App"));
       const contentPromise = loadRuntimeContent();
 
       await persistencePromise;

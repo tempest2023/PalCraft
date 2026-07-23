@@ -38,7 +38,7 @@ import {
   translate,
   type Language,
 } from "./i18n";
-import { defaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
+import { createDefaultProfile, tutorialComplete, type PlayerSettings } from "./persistence/profile";
 import { reconcileRunSave, selectionFromRun } from "./persistence/runCompatibility";
 import { clearRunSave, loadRunSave, saveRun } from "./persistence/runSave";
 import { useResponsiveViewport } from "./responsiveViewport";
@@ -592,7 +592,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const resetPlayerData = () => {
     clearRunSave();
     clearAchievementQueue();
-    const resetProfile = structuredClone(defaultProfile);
+    const resetProfile = createDefaultProfile(profile.settings.language);
     applyProfile(resetProfile);
     const seed = freshSelectionSeed();
     const route = selectRuntimeRoute(grasslandScene, routes, resetProfile, seed);

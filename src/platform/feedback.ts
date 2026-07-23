@@ -20,13 +20,32 @@ const cueConfig: Record<FeedbackCue, CueAudioConfig> = {
 };
 
 const musicConfig = {
-  // The meadow source averages about 14 dB quieter than the game loop, so it
-  // needs a higher track gain before the player's volume multiplier is applied.
-  menu: { file: "menu-meadow.mp3", volume: 0.85 },
-  game: { file: "game-upbeat.mp3", volume: 0.17 },
+  // Keep both loops near -18 LUFS at full in-app volume. The sources differ by
+  // about 14 dB, so they need separate gains before the player's multiplier.
+  // Their measured true peaks still retain at least 2.5 dB of headroom.
+  menu: { file: "menu-meadow.mp3", volume: 1.7 },
+  game: { file: "game-upbeat.mp3", volume: 0.34 },
 } as const;
 
 export type BackgroundMusicMode = keyof typeof musicConfig | "off";
+
+export function backgroundMusicGain(
+  mode: Exclude<BackgroundMusicMode, "off">,
+  playerVolume: number,
+) {
+  return musicConfig[mode].volume * Math.max(0, Math.min(1, playerVolume));
+}
+
+export type AudioLifecycleAction = "none" | "resume" | "suspend";
+
+export function audioLifecycleAction(
+  appIsActive: boolean,
+  contextState: AudioContextState,
+): AudioLifecycleAction {
+  if (contextState === "closed") return "none";
+  if (appIsActive) return contextState === "suspended" ? "resume" : "none";
+  return contextState === "running" ? "suspend" : "none";
+}
 
 let audioContext: AudioContext | null = null;
 const rawAudioData = new Map<string, Promise<ArrayBuffer | null>>();
@@ -37,9 +56,54 @@ let currentMusicMode: Exclude<BackgroundMusicMode, "off"> | null = null;
 let currentMusicSource: AudioBufferSourceNode | null = null;
 let currentMusicGain: GainNode | null = null;
 let musicRevision = 0;
+let appAudioActive = true;
+let lifecycleListenersInstalled = false;
+let lifecycleTransition = Promise.resolve();
+
+async function applyAudioLifecycle() {
+  const context = audioContext;
+  if (!context) return;
+
+  const action = audioLifecycleAction(appAudioActive, context.state);
+  try {
+    if (action === "suspend") await context.suspend();
+    if (action === "resume") await context.resume();
+  } catch {
+    return;
+  }
+
+  if (appAudioActive && context.state === "running") await syncBackgroundMusic();
+}
+
+function setAppAudioActive(active: boolean) {
+  appAudioActive = active;
+  lifecycleTransition = lifecycleTransition
+    .then(applyAudioLifecycle, applyAudioLifecycle);
+}
+
+function installAudioLifecycleListeners() {
+  if (
+    lifecycleListenersInstalled
+    || typeof document === "undefined"
+    || typeof window === "undefined"
+  ) return;
+  lifecycleListenersInstalled = true;
+  appAudioActive = document.visibilityState !== "hidden";
+
+  document.addEventListener("visibilitychange", () => {
+    setAppAudioActive(document.visibilityState !== "hidden");
+  });
+  window.addEventListener("blur", () => setAppAudioActive(false));
+  window.addEventListener("focus", () => setAppAudioActive(true));
+  window.addEventListener("pagehide", () => setAppAudioActive(false));
+  window.addEventListener("pageshow", () => {
+    setAppAudioActive(document.visibilityState !== "hidden");
+  });
+}
 
 function getAudioContext() {
   if (typeof window === "undefined") return null;
+  installAudioLifecycleListeners();
   const AudioContextConstructor = window.AudioContext
     ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioContextConstructor) return null;
@@ -103,7 +167,10 @@ async function syncBackgroundMusic() {
   if (!context || context.state !== "running") return;
   const config = musicConfig[requestedMode];
   if (currentMusicMode === requestedMode && currentMusicSource && currentMusicGain) {
-    currentMusicGain.gain.setValueAtTime(config.volume * desiredMusicVolume, context.currentTime);
+    currentMusicGain.gain.setValueAtTime(
+      backgroundMusicGain(requestedMode, desiredMusicVolume),
+      context.currentTime,
+    );
     return;
   }
   const path = audioAssetPath("music", config.file);
@@ -115,7 +182,7 @@ async function syncBackgroundMusic() {
   const gain = context.createGain();
   source.buffer = buffer;
   source.loop = true;
-  gain.gain.value = config.volume * desiredMusicVolume;
+  gain.gain.value = backgroundMusicGain(requestedMode, desiredMusicVolume);
   source.connect(gain).connect(context.destination);
   source.start();
   currentMusicSource = source;
@@ -151,12 +218,12 @@ export function preloadFeedbackAudio() {
 }
 
 export function isAudioUnlocked() {
-  return audioContext?.state === "running";
+  return appAudioActive && audioContext?.state === "running";
 }
 
 export async function unlockAudio() {
   const context = getAudioContext();
-  if (!context) return false;
+  if (!context || !appAudioActive) return false;
   try {
     if (context.state !== "running") await context.resume();
   } catch {

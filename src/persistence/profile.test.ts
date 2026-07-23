@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { defaultProfile, migrateProfile, recordEarnedCoins } from "./profile";
+import { createDefaultProfile, defaultProfile, migrateProfile, recordEarnedCoins } from "./profile";
 
 describe("profile migration", () => {
   it("starts a new player with no coins", () => {
     expect(defaultProfile.coins).toBe(0);
+  });
+
+  it("creates a new profile with the detected system language", () => {
+    expect(createDefaultProfile("zh-CN").settings.language).toBe("zh-CN");
+    expect(createDefaultProfile("ja-JP").settings.language).toBe("ja-JP");
+    expect(createDefaultProfile("en-US").settings.language).toBe("en-US");
   });
 
   it("preserves old 玉藻狐 discoveries when gumoss becomes the 叶泥泥 ID", () => {

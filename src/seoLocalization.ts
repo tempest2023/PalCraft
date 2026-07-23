@@ -21,6 +21,13 @@ export interface LocalizedSeoContent {
 
 export const seoContentByLanguage: Readonly<Record<Language, LocalizedSeoContent>> = seoLocalization;
 
+export function languageFromSystemLocale(locale: string | null | undefined): Language {
+  const languageCode = locale?.trim().toLowerCase().split(/[-_]/, 1)[0];
+  if (languageCode === "zh") return "zh-CN";
+  if (languageCode === "ja") return "ja-JP";
+  return "en-US";
+}
+
 export function languageFromSeoPath(pathname: string): Language | null {
   const firstSegment = pathname.split("/").filter(Boolean)[0]?.toLowerCase();
   if (firstSegment === "ja") return "ja-JP";

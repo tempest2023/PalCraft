@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { readPersistenceRecord, writePersistenceRecord } from "../platform/persistence";
-import { supportedLanguages } from "../i18n";
+import { systemLanguage } from "../platform/language";
+import { supportedLanguages, type Language } from "../seoLocalization";
 
 export const UpgradeIdSchema = z.enum([
   "field-capacitor",
@@ -130,6 +131,12 @@ export const defaultProfile: Profile = {
   },
 };
 
+export function createDefaultProfile(language: Language = systemLanguage()): Profile {
+  const profile = structuredClone(defaultProfile);
+  profile.settings.language = language;
+  return profile;
+}
+
 export function tryMigrateProfile(input: unknown): Profile | null {
   const current = ProfileSchema.safeParse(input);
   if (current.success) return current.data;
@@ -189,12 +196,12 @@ export function migrateProfile(input: unknown): Profile {
 export function loadProfile(): Profile {
   try {
     const raw = readPersistenceRecord("profile");
-    if (!raw) return structuredClone(defaultProfile);
+    if (!raw) return createDefaultProfile();
     const profile = migrateProfile(JSON.parse(raw));
     saveProfile(profile);
     return profile;
   } catch {
-    return structuredClone(defaultProfile);
+    return createDefaultProfile();
   }
 }
 
