@@ -85,6 +85,9 @@ Vercel 会自动回退到 `VERCEL_PROJECT_PRODUCTION_URL`。绑定自定义域�
 # 开发模式（热更新）
 bun run tauri dev
 
+# 从品牌图生成带透明圆角的 macOS 图标与 icon.icns
+bun run assets:build-macos-icon
+
 # 调试构建
 bun run tauri build --debug
 
