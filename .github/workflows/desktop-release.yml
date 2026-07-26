@@ -1,0 +1,166 @@
+name: Desktop Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+            config: src-tauri/tauri.windows.conf.json
+          - name: Linux x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb,rpm
+            config: src-tauri/tauri.linux.conf.json
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential \
+            curl \
+            file \
+            gstreamer1.0-libav \
+            gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libxdo-dev \
+            patchelf \
+            rpm \
+            wget
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ${{ matrix.target }}
+
+      - name: Verify release version
+        run: bun run release:check
+
+      - name: Run frontend tests
+        run: bun run test
+
+      - name: Run Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --all-features --locked --target ${{ matrix.target }}
+
+      - name: Import optional Windows signing certificate
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          IS_TAG_RELEASE: ${{ github.ref_type == 'tag' }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE)) {
+            if ($env:IS_TAG_RELEASE -eq "true") {
+              throw "Official tag releases require the WINDOWS_CERTIFICATE and WINDOWS_CERTIFICATE_PASSWORD secrets."
+            }
+            Write-Host "WINDOWS_CERTIFICATE is not configured; installers will be unsigned."
+            exit 0
+          }
+
+          $certificatePath = Join-Path $env:RUNNER_TEMP "palcraft-release.pfx"
+          [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString -String $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $certificates = Import-PfxCertificate -FilePath $certificatePath -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          Remove-Item $certificatePath -Force
+          $signingCertificate = $certificates | Where-Object { $_.HasPrivateKey } | Select-Object -First 1
+          if ($null -eq $signingCertificate) {
+            throw "The imported PFX does not contain a certificate with a private key."
+          }
+          "TAURI_BUNDLER_WINDOWS_CERTIFICATE_THUMBPRINT=$($signingCertificate.Thumbprint)" >> $env:GITHUB_ENV
+
+      - name: Build desktop installers
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: .
+          tauriScript: bun run tauri
+          args: --config ${{ matrix.config }} --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: ${{ github.ref_type == 'tag' && '合成空涡龙 v__VERSION__' || '' }}
+          releaseBody: "Windows x64 与 Linux x64 正式发行候选包。公开前请完成安装、启动、存档与音频验收。"
+          releaseDraft: true
+          prerelease: false
+          uploadUpdaterJson: false
+          uploadWorkflowArtifacts: true
+          workflowArtifactNamePattern: "[platform]-[arch]-[bundle]"
+          releaseAssetNamePattern: "PalCraft_[version]_[platform]_[arch][setup][ext]"
+
+      - name: Verify Windows bundle outputs and signatures
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bundleRoot = "src-tauri/target/${{ matrix.target }}/release/bundle"
+          $installers = @(Get-ChildItem -Path $bundleRoot -Recurse -File | Where-Object { $_.Extension -in ".exe", ".msi" })
+          if (($installers | Where-Object { $_.Extension -eq ".exe" }).Count -lt 1) {
+            throw "NSIS installer was not generated."
+          }
+          if (($installers | Where-Object { $_.Extension -eq ".msi" }).Count -lt 1) {
+            throw "MSI installer was not generated."
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:TAURI_BUNDLER_WINDOWS_CERTIFICATE_THUMBPRINT)) {
+            foreach ($installer in $installers) {
+              $signature = Get-AuthenticodeSignature $installer.FullName
+              if ($signature.Status -ne "Valid") {
+                throw "Invalid Authenticode signature for $($installer.FullName): $($signature.Status)"
+              }
+            }
+          }
+
+      - name: Verify Linux bundle outputs
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bundle_root="src-tauri/target/${{ matrix.target }}/release/bundle"
+          find "$bundle_root" -type f -name '*.AppImage' -print -quit | grep -q .
+          find "$bundle_root" -type f -name '*.deb' -print -quit | grep -q .
+          find "$bundle_root" -type f -name '*.rpm' -print -quit | grep -q .

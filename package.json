@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  },
   "scripts": {
     "dev": "bun run content:compile && bunx --bun vite",
     "dev:pc": "bun run content:compile && bunx --bun vite --mode tauri-pc",
@@ -26,7 +29,10 @@
     "models:stage-fmodel": "bun scripts/stage-fmodel-assets.ts",
     "models:render": "bun scripts/render-model-portraits.ts",
     "preview": "bunx --bun vite preview",
-    "tauri": "bun node_modules/@tauri-apps/cli/tauri.js"
+    "tauri": "bun node_modules/@tauri-apps/cli/tauri.js",
+    "release:check": "bun scripts/verify-release-version.ts",
+    "release:windows": "bun run release:check && bun run tauri build --config src-tauri/tauri.windows.conf.json --target x86_64-pc-windows-msvc --bundles nsis,msi",
+    "release:linux": "bun run release:check && bun run tauri build --config src-tauri/tauri.linux.conf.json --target x86_64-unknown-linux-gnu --bundles appimage,deb,rpm"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

@@ -48,7 +48,13 @@
 
 ## 开发、构建与发布
 
-先安装项目依赖：
+### 开发环境要求
+
+- Bun 1.3.9
+- Node.js `^20.19.0`、`^22.12.0` 或 `>=24.0.0`（推荐 Node.js 22 LTS；Node.js 21/23 不受当前 Vite/Vitest 支持）
+- Rust stable（仅 Tauri 桌面端和移动端开发需要）
+
+安装项目依赖：
 
 ```bash
 bun install
@@ -103,6 +109,47 @@ bun run tauri bundle
 ```
 
 默认产物位于 `src-tauri/target/release/bundle/`。Release 安装包是否签名和公证，取决于 macOS、Windows 或 Linux 的平台签名配置。
+
+#### Windows / Linux 正式发行包
+
+正式桌面发行固定为 x64 架构，并使用平台专用配置：
+
+```bash
+# 在 Windows x64 上生成 NSIS .exe 与 MSI .msi
+bun run release:windows
+
+# 在 Linux x64 上生成 AppImage、Deb 与 RPM
+bun run release:linux
+```
+
+Windows 产物位于 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/`；Linux 产物位于 `src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/`。Windows 的 NSIS 安装器支持简体中文/英文并按当前用户安装；MSI 的 Upgrade Code 已固定，后续版本不得更换。Linux AppImage 会携带媒体框架，以保证游戏音频在更多发行版上可用。
+
+仓库的 `Desktop Release` GitHub Actions 工作流会在两类场景运行：
+
+- 手动触发：只生成 Actions 构建产物，适合发行前测试。
+- 推送与应用版本一致的 `vX.Y.Z` 标签：构建安装包并创建 GitHub 草稿 Release，真机验收后再手动公开。
+
+三个版本号必须始终一致，可在打标签前执行检查：
+
+```bash
+bun run release:check
+```
+
+Windows 公开发行使用 Authenticode 代码签名证书。将 PFX 文件做 Base64 编码后保存为仓库 Secret `WINDOWS_CERTIFICATE`，密码保存为 `WINDOWS_CERTIFICATE_PASSWORD`；工作流会自动导入、签名并验证 `.exe/.msi`。手动触发时未配置证书仍可生成未签名测试包；版本标签触发的正式 Release 会在缺少证书时停止，避免误发未签名安装器。
+
+建议的正式发布顺序：
+
+```bash
+# 1. 同步 package.json、src-tauri/tauri.conf.json、src-tauri/Cargo.toml 中的版本
+bun run release:check
+bun run verify
+
+# 2. 提交后创建同版本标签并推送，例如 0.1.0
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+草稿 Release 生成后，应分别在干净的 Windows 10/11 与主流 Linux 发行版上检查安装/卸载、首次启动、音频、存档恢复和中文显示，再公开发布。
 
 ### Tauri 移动端
 
