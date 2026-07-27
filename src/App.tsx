@@ -1333,7 +1333,16 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 } as CSSProperties}
                 aria-hidden="true"
               >
+                <i className="delivery-flight__trail" />
+                <i className="delivery-flight__ring" />
                 <img src={versionedAssetUrl(`/assets/pals/${deliveryFlight.pal.palId}/portrait.png`, assetRevision)} alt="" />
+                {[0, 1, 2, 3].map((spark) => (
+                  <i
+                    className="delivery-flight__spark"
+                    key={spark}
+                    style={{ "--delivery-spark-angle": `${spark * 90 + 24}deg` } as CSSProperties}
+                  />
+                ))}
               </span>
             )}
             {coinFlight && (

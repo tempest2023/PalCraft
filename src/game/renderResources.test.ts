@@ -16,16 +16,22 @@ describe("Three.js resource ownership", () => {
     expect(secondDispose).toHaveBeenCalledTimes(1);
   });
 
-  it("disposes instanced scene geometries and materials exactly once", () => {
+  it("disposes shared and 3D scene resources exactly once", () => {
     const group = buildSceneVisuals(grasslandScene, (x, y) => new THREE.Vector3(x, y, 0));
-    const geometries = group.children.map((child) => (child as THREE.InstancedMesh).geometry);
-    const materials = group.children.map((child) => (child as THREE.InstancedMesh).material as THREE.Material);
-    const geometrySpies = geometries.map((geometry) => vi.spyOn(geometry, "dispose"));
-    const materialSpies = materials.map((material) => vi.spyOn(material, "dispose"));
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    group.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      geometries.add(object.geometry);
+      const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+      objectMaterials.forEach((material) => materials.add(material));
+    });
+    const geometrySpies = [...geometries].map((geometry) => vi.spyOn(geometry, "dispose"));
+    const materialSpies = [...materials].map((material) => vi.spyOn(material, "dispose"));
 
     expect(disposeSceneGraphResources(group)).toEqual({
-      geometries: grasslandScene.visualLayers.length,
-      materials: grasslandScene.visualLayers.length,
+      geometries: geometries.size,
+      materials: materials.size,
     });
     for (const spy of [...geometrySpies, ...materialSpies]) expect(spy).toHaveBeenCalledTimes(1);
   });
