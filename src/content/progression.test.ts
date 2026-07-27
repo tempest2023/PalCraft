@@ -17,14 +17,14 @@ describe("scene progression", () => {
     expect(magnetDetectionRange(defaultProfile)).toBeGreaterThan(cattiva!.renderDiameter);
   });
 
-  it("doubles the level-one magnet range and reaches the entire board at max level", () => {
+  it("increases the level-one magnet range and reaches the entire board at max level", () => {
     const base = structuredClone(defaultProfile);
     const levelOne = structuredClone(defaultProfile);
     const maxed = structuredClone(defaultProfile);
     levelOne.upgrades["magnet-coil"] = 1;
     maxed.upgrades["magnet-coil"] = 5;
-    expect(magnetDetectionRange(base)).toBe(384);
-    expect(magnetDetectionRange(levelOne)).toBe(640);
+    expect(magnetDetectionRange(base)).toBe(360);
+    expect(magnetDetectionRange(levelOne)).toBe(520);
     expect(magnetDetectionRange(maxed)).toBeGreaterThan(Math.hypot(720, 1120));
   });
 

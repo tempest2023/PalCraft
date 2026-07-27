@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ece5cf" />
+    <meta
+      name="description"
+      content="合成空涡龙新版经济与技能数值说明：九关通关节奏、金币收入区间、技能解锁和推荐升级路线。"
+    />
+    <title>远征经济手册 · 合成空涡龙</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: oklch(93% 0.035 88);
+        --paper-deep: oklch(88% 0.055 84);
+        --paper-light: oklch(97% 0.018 90);
+        --ink: oklch(27% 0.045 176);
+        --ink-soft: oklch(43% 0.04 165);
+        --moss: oklch(49% 0.105 151);
+        --moss-dark: oklch(36% 0.09 154);
+        --sun: oklch(78% 0.145 79);
+        --sun-deep: oklch(63% 0.145 63);
+        --coral: oklch(62% 0.14 35);
+        --sky: oklch(78% 0.085 222);
+        --line: oklch(73% 0.035 92);
+        --shadow: oklch(31% 0.05 164 / 0.13);
+        --display: "STSong", "Songti SC", "Noto Serif CJK SC", serif;
+        --body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --space-12: 3rem;
+        --space-16: 4rem;
+        --space-24: 6rem;
+        --radius-sm: 0.55rem;
+        --radius-md: 1rem;
+        --content: 74rem;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+      }
+
+      body {
+        margin: 0;
+        min-width: 20rem;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 7% 8%, oklch(83% 0.08 151 / 0.28) 0 8rem, transparent 8.1rem),
+          radial-gradient(circle at 94% 24%, oklch(86% 0.08 76 / 0.38) 0 11rem, transparent 11.1rem),
+          linear-gradient(115deg, transparent 0 48%, oklch(69% 0.04 91 / 0.12) 48.1% 48.4%, transparent 48.5% 100%),
+          var(--paper);
+        font-family: var(--body);
+        font-size: 1rem;
+        line-height: 1.6;
+        font-kerning: normal;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        content: "";
+        opacity: 0.28;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .skip-link {
+        position: fixed;
+        top: 0;
+        left: var(--space-4);
+        z-index: 20;
+        padding: var(--space-3) var(--space-4);
+        color: var(--paper-light);
+        background: var(--ink);
+        transform: translateY(-110%);
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .scroll-progress {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 30;
+        height: 0.25rem;
+        background: var(--coral);
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        min-height: 4.5rem;
+        padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-3) max(var(--space-4), env(safe-area-inset-left));
+        border-bottom: 1px solid color-mix(in oklch, var(--line), transparent 25%);
+        background: color-mix(in oklch, var(--paper), transparent 8%);
+        backdrop-filter: blur(14px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        position: relative;
+        width: 2.4rem;
+        aspect-ratio: 1;
+        border: 0.16rem solid var(--ink);
+        border-radius: 50%;
+        background: linear-gradient(var(--sun) 0 47%, var(--ink) 47% 54%, var(--paper-light) 54%);
+        box-shadow: inset 0 0 0 0.18rem var(--paper-light);
+      }
+
+      .brand-mark::after {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: 0.62rem;
+        aspect-ratio: 1;
+        border: 0.14rem solid var(--ink);
+        border-radius: 50%;
+        content: "";
+        background: var(--paper-light);
+        transform: translate(-50%, -50%);
+      }
+
+      .brand-copy {
+        display: grid;
+        line-height: 1.15;
+      }
+
+      .brand-copy strong {
+        font-family: var(--display);
+        font-size: 1.04rem;
+      }
+
+      .brand-copy small {
+        color: var(--ink-soft);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .site-nav {
+        display: none;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .site-nav a {
+        min-height: 2.75rem;
+        padding: 0.62rem 0.8rem;
+        border-radius: 999px;
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .site-nav a[aria-current="true"],
+      .site-nav a:hover {
+        color: var(--paper-light);
+        background: var(--moss-dark);
+      }
+
+      main {
+        overflow: clip;
+      }
+
+      .shell {
+        width: min(calc(100% - 2rem), var(--content));
+        margin-inline: auto;
+      }
+
+      .hero {
+        position: relative;
+        display: grid;
+        gap: var(--space-12);
+        min-height: calc(100svh - 4.5rem);
+        padding-block: clamp(4rem, 10vw, 8rem) var(--space-16);
+      }
+
+      .hero-copy {
+        align-self: center;
+        max-width: 48rem;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin: 0 0 var(--space-6);
+        color: var(--moss-dark);
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 2.5rem;
+        height: 0.16rem;
+        content: "";
+        background: var(--coral);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        line-height: 1.08;
+      }
+
+      h1 {
+        max-width: 11ch;
+        margin-bottom: var(--space-6);
+        font-size: clamp(3rem, 9vw, 7.4rem);
+        font-weight: 800;
+        letter-spacing: -0.065em;
+      }
+
+      .hero-lead {
+        max-width: 40rem;
+        margin-bottom: var(--space-8);
+        color: var(--ink-soft);
+        font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+        line-height: 1.75;
+      }
+
+      .hero-verdict {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-2) var(--space-4);
+        padding: var(--space-3) var(--space-4);
+        border-block: 1px solid var(--ink);
+      }
+
+      .hero-verdict strong {
+        color: var(--coral);
+        font-family: var(--display);
+        font-size: clamp(1.7rem, 5vw, 2.6rem);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hero-visual {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 20rem;
+      }
+
+      .compass {
+        position: relative;
+        width: min(78vw, 25rem);
+        aspect-ratio: 1;
+        border: 1px solid var(--ink-soft);
+        border-radius: 50%;
+        background:
+          linear-gradient(90deg, transparent 49.8%, var(--line) 49.9% 50.1%, transparent 50.2%),
+          linear-gradient(transparent 49.8%, var(--line) 49.9% 50.1%, transparent 50.2%),
+          repeating-radial-gradient(circle, transparent 0 13%, color-mix(in oklch, var(--moss), transparent 72%) 13.3% 13.8%);
+        transform: rotate(-7deg);
+      }
+
+      .compass::before,
+      .compass::after {
+        position: absolute;
+        inset: 10%;
+        border: 1px dashed var(--moss);
+        border-radius: 43% 57% 51% 49% / 52% 42% 58% 48%;
+        content: "";
+      }
+
+      .compass::after {
+        inset: 24%;
+        border-color: var(--sun-deep);
+        border-style: solid;
+        transform: rotate(28deg);
+      }
+
+      .compass-core {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 46%;
+        aspect-ratio: 1;
+        border: 0.22rem solid var(--ink);
+        border-radius: 50%;
+        color: var(--paper-light);
+        background: var(--moss-dark);
+        box-shadow: 0.75rem 0.9rem 0 var(--sun);
+        text-align: center;
+        transform: translate(-50%, -50%) rotate(7deg);
+      }
+
+      .compass-core b {
+        display: block;
+        font-family: var(--display);
+        font-size: clamp(3rem, 10vw, 5.2rem);
+        line-height: 0.8;
+      }
+
+      .compass-core span {
+        display: block;
+        margin-top: var(--space-2);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+
+      .map-pin {
+        position: absolute;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 2.1rem;
+        aspect-ratio: 1;
+        border: 0.12rem solid var(--ink);
+        border-radius: 50% 50% 50% 0;
+        color: var(--ink);
+        background: var(--sun);
+        font-size: 0.75rem;
+        font-weight: 900;
+        transform: rotate(-45deg);
+      }
+
+      .map-pin span {
+        transform: rotate(45deg);
+      }
+
+      .pin-one { top: 5%; left: 48%; }
+      .pin-two { top: 31%; right: -1%; }
+      .pin-three { bottom: 6%; right: 19%; }
+      .pin-four { bottom: 13%; left: 7%; }
+      .pin-five { top: 24%; left: 1%; }
+
+      .hero-note {
+        position: absolute;
+        right: 0;
+        bottom: 3%;
+        max-width: 12rem;
+        padding: var(--space-3) var(--space-4);
+        color: var(--paper-light);
+        background: var(--coral);
+        font-family: var(--display);
+        font-size: 1.05rem;
+        line-height: 1.3;
+        transform: rotate(2.5deg);
+      }
+
+      .manifesto {
+        display: grid;
+        gap: var(--space-8);
+        padding-block: var(--space-12) var(--space-24);
+        border-top: 1px solid var(--line);
+      }
+
+      .manifesto-intro {
+        max-width: 37rem;
+      }
+
+      .manifesto h2,
+      .section-title {
+        margin-bottom: var(--space-4);
+        font-size: clamp(2.2rem, 6vw, 4.5rem);
+        letter-spacing: -0.045em;
+      }
+
+      .manifesto-grid {
+        display: grid;
+        gap: var(--space-8);
+      }
+
+      .principle {
+        position: relative;
+        padding-top: var(--space-4);
+        border-top: 0.22rem solid var(--ink);
+      }
+
+      .principle:nth-child(2) { border-color: var(--coral); }
+      .principle:nth-child(3) { border-color: var(--moss); }
+
+      .principle .number {
+        color: var(--sun-deep);
+        font-family: var(--display);
+        font-size: 2.5rem;
+        font-weight: 800;
+      }
+
+      .principle h3 {
+        margin-bottom: var(--space-3);
+        font-size: 1.5rem;
+      }
+
+      .principle p {
+        max-width: 31rem;
+        margin-bottom: 0;
+        color: var(--ink-soft);
+      }
+
+      .chapter {
+        padding-block: var(--space-16) var(--space-24);
+      }
+
+      .chapter-dark {
+        color: var(--paper-light);
+        background: var(--ink);
+      }
+
+      .chapter-dark .eyebrow,
+      .chapter-dark .section-lead {
+        color: var(--paper-deep);
+      }
+
+      .chapter-dark .eyebrow::before {
+        background: var(--sun);
+      }
+
+      .section-head {
+        display: grid;
+        gap: var(--space-4);
+        margin-bottom: var(--space-12);
+      }
+
+      .section-index {
+        color: var(--coral);
+        font-family: var(--display);
+        font-size: 1.1rem;
+        font-weight: 800;
+      }
+
+      .section-lead {
+        max-width: 43rem;
+        margin-bottom: 0;
+        color: var(--ink-soft);
+        font-size: 1.08rem;
+      }
+
+      .journey {
+        position: relative;
+        display: grid;
+        gap: var(--space-6);
+      }
+
+      .journey::before {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 1.18rem;
+        width: 0.12rem;
+        content: "";
+        background: color-mix(in oklch, var(--sun), transparent 52%);
+      }
+
+      .journey-stop {
+        position: relative;
+        display: grid;
+        grid-template-columns: 2.5rem 1fr;
+        gap: var(--space-4);
+      }
+
+      .stop-marker {
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        aspect-ratio: 1;
+        border: 0.12rem solid var(--paper-light);
+        border-radius: 50%;
+        color: var(--ink);
+        background: var(--sun);
+        font-family: var(--display);
+        font-weight: 800;
+      }
+
+      .stop-copy {
+        padding-bottom: var(--space-6);
+        border-bottom: 1px solid color-mix(in oklch, var(--paper-light), transparent 82%);
+      }
+
+      .stop-copy h3 {
+        margin-bottom: var(--space-2);
+        font-size: 1.45rem;
+      }
+
+      .stop-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        margin-bottom: var(--space-3);
+        color: var(--paper-deep);
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .unlock-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 2rem;
+        padding: 0.2rem 0.65rem;
+        border: 1px solid var(--sun);
+        border-radius: 999px;
+        color: var(--sun);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .unlock-tag::before {
+        content: "✦";
+      }
+
+      .income-summary {
+        display: grid;
+        gap: var(--space-6);
+        margin-bottom: var(--space-12);
+      }
+
+      .income-statement {
+        padding: var(--space-6);
+        border: 1px solid var(--ink);
+        background: var(--paper-light);
+      }
+
+      .income-statement small {
+        display: block;
+        margin-bottom: var(--space-2);
+        color: var(--ink-soft);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .income-statement strong {
+        display: block;
+        margin-bottom: var(--space-2);
+        font-family: var(--display);
+        font-size: clamp(2rem, 7vw, 4.25rem);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .income-statement p {
+        margin: 0;
+        color: var(--ink-soft);
+      }
+
+      .income-statement.accent {
+        color: var(--paper-light);
+        background: var(--moss-dark);
+        transform: rotate(-1deg);
+      }
+
+      .income-statement.accent small,
+      .income-statement.accent p {
+        color: var(--paper-deep);
+      }
+
+      .range-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .range-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .range-legend i {
+        width: 1.7rem;
+        height: 0.45rem;
+        background: var(--moss);
+      }
+
+      .range-legend .ceiling-key {
+        background: var(--sun-deep);
+      }
+
+      .income-chart {
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .income-row {
+        display: grid;
+        grid-template-columns: 2.2rem minmax(5.5rem, 8rem) 1fr;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .income-map {
+        color: var(--coral);
+        font-family: var(--display);
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+
+      .income-name {
+        overflow: hidden;
+        font-size: 0.86rem;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .bar-stage {
+        position: relative;
+        height: 2rem;
+        border-left: 1px solid var(--ink);
+        background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--line) calc(20% - 1px) 20%);
+      }
+
+      .bar-ceiling,
+      .bar-conservative {
+        position: absolute;
+        left: 0;
+        border-radius: 0 999px 999px 0;
+      }
+
+      .bar-ceiling {
+        top: 0.3rem;
+        height: 1.4rem;
+        background: var(--sun);
+      }
+
+      .bar-conservative {
+        top: 0.65rem;
+        height: 0.7rem;
+        background: var(--moss-dark);
+      }
+
+      .bar-values {
+        position: absolute;
+        inset: 100% 0 auto;
+        display: flex;
+        justify-content: space-between;
+        padding-top: 0.1rem;
+        color: var(--ink-soft);
+        font-size: 0.66rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .chart-note {
+        margin: var(--space-8) 0 0;
+        padding-left: var(--space-4);
+        border-left: 0.2rem solid var(--coral);
+        color: var(--ink-soft);
+      }
+
+      .roadmap-summary {
+        display: grid;
+        gap: var(--space-4);
+        margin-bottom: var(--space-12);
+      }
+
+      .roadmap-meter {
+        padding: var(--space-6);
+        color: var(--paper-light);
+        background: var(--moss-dark);
+      }
+
+      .roadmap-meter strong {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-3);
+        font-family: var(--display);
+        font-size: 1.35rem;
+      }
+
+      .roadmap-meter strong span {
+        color: var(--sun);
+        font-size: 2rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .meter-track {
+        height: 0.75rem;
+        overflow: hidden;
+        border: 1px solid var(--paper-deep);
+        border-radius: 999px;
+      }
+
+      .meter-fill {
+        width: 88.85%;
+        height: 100%;
+        background: var(--sun);
+      }
+
+      .roadmap-meter p {
+        margin: var(--space-3) 0 0;
+        color: var(--paper-deep);
+        font-size: 0.86rem;
+      }
+
+      .roadmap {
+        display: grid;
+        gap: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .roadmap-step {
+        display: grid;
+        gap: var(--space-3);
+        padding-block: var(--space-6);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .roadmap-map {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-3);
+      }
+
+      .roadmap-map b {
+        color: var(--coral);
+        font-family: var(--display);
+        font-size: 2rem;
+      }
+
+      .roadmap-map span {
+        color: var(--ink-soft);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .roadmap-buy {
+        font-weight: 750;
+      }
+
+      .roadmap-numbers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        color: var(--ink-soft);
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .roadmap-numbers .safe {
+        color: var(--moss-dark);
+        font-weight: 800;
+      }
+
+      .upgrade-layout {
+        display: grid;
+        gap: var(--space-8);
+      }
+
+      .upgrade-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+      }
+
+      .upgrade-tab {
+        min-height: 3.5rem;
+        padding: var(--space-3);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        color: var(--ink-soft);
+        background: transparent;
+        font-weight: 800;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .upgrade-tab[aria-selected="true"] {
+        border-color: var(--ink);
+        color: var(--paper-light);
+        background: var(--ink);
+      }
+
+      .upgrade-tab:focus-visible {
+        outline: 0.2rem solid var(--coral);
+        outline-offset: 0.15rem;
+      }
+
+      .upgrade-detail {
+        min-height: 25rem;
+        padding: clamp(1.25rem, 5vw, 3rem);
+        border: 1px solid var(--ink);
+        background: var(--paper-light);
+        box-shadow: 0.85rem 0.85rem 0 var(--paper-deep);
+      }
+
+      .upgrade-detail-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-8);
+      }
+
+      .upgrade-detail h3 {
+        margin-bottom: var(--space-2);
+        font-size: clamp(2rem, 6vw, 3.4rem);
+      }
+
+      .upgrade-role {
+        margin: 0;
+        color: var(--ink-soft);
+      }
+
+      .unlock-stamp {
+        flex: 0 0 auto;
+        max-width: 7rem;
+        padding: var(--space-2) var(--space-3);
+        border: 0.14rem solid var(--coral);
+        color: var(--coral);
+        font-size: 0.72rem;
+        font-weight: 900;
+        line-height: 1.25;
+        text-align: center;
+        transform: rotate(3deg);
+      }
+
+      .level-curve {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(4.6rem, 1fr));
+        gap: var(--space-2);
+        overflow-x: auto;
+        padding-bottom: var(--space-3);
+      }
+
+      .level-cell {
+        min-height: 8.8rem;
+        padding: var(--space-3);
+        border-top: 0.2rem solid var(--moss);
+        background: var(--paper);
+      }
+
+      .level-cell:first-child {
+        border-color: var(--ink-soft);
+      }
+
+      .level-cell b,
+      .level-cell span,
+      .level-cell small {
+        display: block;
+      }
+
+      .level-cell b {
+        margin-bottom: var(--space-3);
+        font-family: var(--display);
+        font-size: 1.15rem;
+      }
+
+      .level-cell span {
+        min-height: 3.6rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1.45;
+      }
+
+      .level-cell small {
+        margin-top: var(--space-3);
+        color: var(--coral);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .economy-grid {
+        display: grid;
+        gap: var(--space-12);
+      }
+
+      .formula {
+        padding: var(--space-6);
+        color: var(--paper-light);
+        background: var(--coral);
+        font-family: var(--display);
+        font-size: clamp(1.3rem, 4vw, 2rem);
+        line-height: 1.4;
+        transform: rotate(-0.5deg);
+      }
+
+      .data-block h3 {
+        margin-bottom: var(--space-4);
+        font-size: 1.55rem;
+      }
+
+      .data-table-wrap {
+        overflow-x: auto;
+        border-block: 1px solid var(--ink);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+
+      th,
+      td {
+        min-width: 4.4rem;
+        padding: var(--space-3) var(--space-2);
+        border-bottom: 1px solid var(--line);
+        text-align: center;
+      }
+
+      th:first-child,
+      td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 6rem;
+        color: var(--ink-soft);
+        background: var(--paper);
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-align: left;
+      }
+
+      th {
+        font-family: var(--display);
+      }
+
+      .probability-note {
+        display: grid;
+        gap: var(--space-6);
+        padding: var(--space-6);
+        border: 1px dashed var(--moss-dark);
+        background: color-mix(in oklch, var(--sky), var(--paper-light) 76%);
+      }
+
+      .probability-note strong {
+        font-family: var(--display);
+        font-size: 1.4rem;
+      }
+
+      .probability-note p {
+        margin: 0;
+      }
+
+      .final-proof {
+        display: grid;
+        gap: var(--space-8);
+        align-items: center;
+      }
+
+      .proof-equation {
+        padding: var(--space-8);
+        border: 1px solid var(--paper-deep);
+        color: var(--paper-light);
+      }
+
+      .proof-equation span,
+      .proof-equation strong {
+        display: block;
+      }
+
+      .proof-equation span {
+        color: var(--paper-deep);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .proof-equation strong {
+        margin-block: var(--space-3);
+        color: var(--sun);
+        font-family: var(--display);
+        font-size: clamp(2rem, 8vw, 4.4rem);
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .proof-copy h2 {
+        margin-bottom: var(--space-4);
+        font-size: clamp(2.2rem, 6vw, 4rem);
+      }
+
+      .proof-copy p {
+        margin-bottom: var(--space-4);
+        color: var(--paper-deep);
+      }
+
+      .site-footer {
+        padding: var(--space-8) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-8), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+        border-top: 1px solid var(--line);
+        color: var(--ink-soft);
+        background: var(--paper-deep);
+        font-size: 0.78rem;
+      }
+
+      .site-footer .shell {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(1rem);
+        transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      @media (min-width: 44rem) {
+        .site-nav { display: flex; }
+        .hero { grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 0.75fr); }
+        .manifesto { grid-template-columns: 0.72fr 1.28fr; }
+        .manifesto-grid { grid-template-columns: repeat(3, 1fr); }
+        .section-head { grid-template-columns: 4rem minmax(0, 1fr) minmax(18rem, 0.7fr); align-items: start; }
+        .section-title { margin: 0; }
+        .income-summary { grid-template-columns: 1fr 1.15fr; align-items: center; }
+        .roadmap-summary { grid-template-columns: 1fr 1fr; align-items: center; }
+        .roadmap-step { grid-template-columns: 7rem minmax(0, 1fr) minmax(13rem, 0.55fr); align-items: center; }
+        .upgrade-layout { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
+        .upgrade-tabs { grid-template-columns: 1fr; position: sticky; top: 6rem; }
+        .economy-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.55fr); }
+        .final-proof { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+      }
+
+      @media (min-width: 64rem) {
+        .shell { width: min(calc(100% - 5rem), var(--content)); }
+        .journey { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--space-2); }
+        .journey::before { top: 1.2rem; right: 0; bottom: auto; left: 0; width: auto; height: 0.12rem; }
+        .journey-stop { grid-template-columns: 1fr; gap: var(--space-4); }
+        .stop-copy { min-height: 15rem; padding-right: var(--space-3); border-bottom: 0; }
+        .stop-copy h3 { font-size: 1.2rem; writing-mode: vertical-rl; min-height: 6rem; }
+        .stop-meta { display: grid; gap: 0; }
+        .unlock-tag { margin-top: var(--space-3); border: 0; border-radius: 0; padding: 0; align-items: flex-start; }
+        .income-chart { gap: var(--space-5, 1.25rem); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        .reveal { opacity: 1; transform: none; }
+      }
+
+      @media print {
+        .site-header, .scroll-progress { display: none; }
+        body { background: var(--paper-light); }
+        .hero { min-height: auto; }
+        .chapter { break-inside: avoid; }
+        .reveal { opacity: 1; transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="返回页面顶部">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-copy"><strong>远征经济手册</strong><small>PalCraft · Balance 0.8</small></span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a href="#journey">通关节奏</a>
+        <a href="#income">收入区间</a>
+        <a href="#roadmap">升级路线</a>
+        <a href="#rules">数值全表</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero shell" id="top">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">Balance field notes · 修订版</p>
+          <h1>九站远征，一条看得见的成长曲线</h1>
+          <p class="hero-lead">
+            新数值把主动技能交给关卡，把升级选择交给金币。玩家不必重复刷图，也不需要赌双倍订单的好运；完成第九张地图，六项研究就能全部升至 L5。
+          </p>
+          <div class="hero-verdict">
+            <span>第九关保守余量</span>
+            <strong>+1,245</strong>
+            <span>金币</span>
+          </div>
+        </div>
+        <div class="hero-visual reveal" aria-label="九关远征示意图">
+          <div class="compass" aria-hidden="true">
+            <span class="map-pin pin-one"><span>01</span></span>
+            <span class="map-pin pin-two"><span>03</span></span>
+            <span class="map-pin pin-three"><span>05</span></span>
+            <span class="map-pin pin-four"><span>07</span></span>
+            <span class="map-pin pin-five"><span>09</span></span>
+            <div class="compass-core"><div><b>09</b><span>ALL LEVELS</span></div></div>
+          </div>
+          <div class="hero-note">世界树是终章，不是满级门槛。</div>
+        </div>
+      </section>
+
+      <section class="manifesto shell reveal" aria-labelledby="design-title">
+        <div class="manifesto-intro">
+          <p class="eyebrow">设计准则</p>
+          <h2 id="design-title">让成长来自选择，不来自反复劳动</h2>
+        </div>
+        <div class="manifesto-grid">
+          <article class="principle">
+            <span class="number">01</span>
+            <h3>关卡负责开放能力</h3>
+            <p>重抽开局可用；第一关开放上升气流，第二关开放同类磁吸。之后不再追加隐形门槛。</p>
+          </article>
+          <article class="principle">
+            <span class="number">02</span>
+            <h3>金币负责形成流派</h3>
+            <p>六项研究各有五级。先买经济、操作容错或节奏加速，都能沿主线自然补齐。</p>
+          </article>
+          <article class="principle">
+            <span class="number">03</span>
+            <h3>概率只制造惊喜</h3>
+            <p>双倍订单逐单独立抽取，概率为 8%–18%。没有连续普通订单计数，也没有保底。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="chapter chapter-dark" id="journey" aria-labelledby="journey-title">
+        <div class="shell">
+          <div class="section-head reveal">
+            <span class="section-index">01</span>
+            <h2 class="section-title" id="journey-title">玩家通关节奏</h2>
+            <p class="section-lead">前两关完成能力教学，中段逐步把金币投入操作手感与收入效率，后段进入奖励区域并收束全部升级。</p>
+          </div>
+          <div class="journey" id="journey-list"></div>
+        </div>
+      </section>
+
+      <section class="chapter shell" id="income" aria-labelledby="income-title">
+        <div class="section-head reveal">
+          <span class="section-index">02</span>
+          <h2 class="section-title" id="income-title">收入不是一个点，是一段可解释的区间</h2>
+          <p class="section-lead">下限不计任何双倍好运，只计不可避免的 T7 合成与首通奖励；上限不允许拖延刷钱，但把订单与连击效率推到理论顶点。</p>
+        </div>
+
+        <div class="income-summary reveal">
+          <article class="income-statement">
+            <small>第九关 · 保守累计毛收入</small>
+            <strong>11,345</strong>
+            <p>账簿 L0、零双倍订单、只计不可避免的 T7 合成。</p>
+          </article>
+          <article class="income-statement accent">
+            <small>第九关 · 概率期望区间</small>
+            <strong>12,034–18,217</strong>
+            <p>按账簿 L0–L5 的独立双倍概率与合理合成范围计算。</p>
+          </article>
+        </div>
+
+        <div class="range-legend" aria-label="图例">
+          <span><i></i>保守下限</span>
+          <span><i class="ceiling-key"></i>规划上限</span>
+        </div>
+        <div class="income-chart reveal" id="income-chart" aria-label="各地图收入范围图"></div>
+        <p class="chart-note reveal">第十关世界树仍提供 2,517–5,704 金币，但满级预算在进入世界树之前已经闭环。</p>
+      </section>
+
+      <section class="chapter" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="shell">
+          <div class="section-head reveal">
+            <span class="section-index">03</span>
+            <h2 class="section-title" id="roadmap-title">一条稳健的升级路线</h2>
+            <p class="section-lead">这不是唯一解。它先降低重抽摩擦，再补订单收益与操作技能；每一步都低于当时的保守可支配金币。</p>
+          </div>
+
+          <div class="roadmap-summary reveal">
+            <div>
+              <p class="eyebrow">预算压力测试</p>
+              <p>假设每关重抽两次，而且九关全部按未升级的最高价 10 金币计算，共预留 180 金币。实际上讯号棱镜会让支出更低。</p>
+            </div>
+            <div class="roadmap-meter">
+              <strong>全升级成本 <span>9,920</span></strong>
+              <div class="meter-track" aria-label="全升级成本占保守可支配金币的 88.85%"><div class="meter-fill"></div></div>
+              <p>占第九关保守可支配金币 11,165 的 88.85%</p>
+            </div>
+          </div>
+
+          <div class="roadmap reveal" id="roadmap-list"></div>
+        </div>
+      </section>
+
+      <section class="chapter shell" id="upgrades" aria-labelledby="upgrade-title">
+        <div class="section-head reveal">
+          <span class="section-index">04</span>
+          <h2 class="section-title" id="upgrade-title">六项研究，三种成长动机</h2>
+          <p class="section-lead">经济型研究改善订单与重抽，节奏型研究缩短等待，操作型研究强化两个主动技能。选择一项查看完整等级曲线。</p>
+        </div>
+        <div class="upgrade-layout reveal">
+          <div class="upgrade-tabs" id="upgrade-tabs" role="tablist" aria-label="研究项目"></div>
+          <div class="upgrade-detail" id="upgrade-detail" role="tabpanel" tabindex="0"></div>
+        </div>
+      </section>
+
+      <section class="chapter shell" id="rules" aria-labelledby="rules-title">
+        <div class="section-head reveal">
+          <span class="section-index">05</span>
+          <h2 class="section-title" id="rules-title">金币从哪里来</h2>
+          <p class="section-lead">所有关键数值都是显式逐级数组，正式游戏、内容报告和收入计算器读取同一份配置。</p>
+        </div>
+
+        <div class="formula reveal">基础金币 × 路线倍率 × 账簿倍率 × 奖励区域倍率 → 四舍五入 → 按订单创建时状态决定是否 ×2</div>
+
+        <div class="economy-grid">
+          <div>
+            <article class="data-block reveal">
+              <h3>订单与合成奖励</h3>
+              <div class="data-table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Tier</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">订单金币</th><td>2</td><td>5</td><td>10</td><td>20</td><td>40</td><td>85</td><td>220</td></tr>
+                    <tr><th scope="row">合成金币</th><td>0</td><td>0</td><td>0</td><td>1</td><td>4</td><td>12</td><td>30</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="data-block reveal">
+              <h3>账簿成长</h3>
+              <div class="data-table-wrap">
+                <table>
+                  <thead><tr><th scope="col">等级</th><th>L0</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">订单倍率</th><td>1.00</td><td>1.05</td><td>1.10</td><td>1.15</td><td>1.20</td><td>1.25</td></tr>
+                    <tr><th scope="row">双倍概率</th><td>8%</td><td>10%</td><td>12%</td><td>14%</td><td>16%</td><td>18%</td></tr>
+                    <tr><th scope="row">重抽费用</th><td>10</td><td>8</td><td>6</td><td>5</td><td>4</td><td>3</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <aside class="probability-note reveal">
+            <strong>双倍状态在订单创建时固化</strong>
+            <p>每个订单只进行一次独立概率抽取，最终奖励与双倍状态一起保存。重进游戏不会改变结果。</p>
+            <p><b>路线：</b>简单 0.90 · 普通 1.00 · 困难 1.15</p>
+            <p><b>奖励区：</b>樱花岛 1.10 · 天阳乡 1.15 · 世界树 1.20</p>
+            <p><b>连击：</b>1.00 / 1.15 / 1.30 / 1.45 / 1.60，第五连击后封顶。</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="chapter chapter-dark">
+        <div class="shell final-proof reveal">
+          <div class="proof-equation">
+            <span>第九关保守验算</span>
+            <strong>11,345 − 180 − 9,920</strong>
+            <span>= 1,245 金币余量</span>
+          </div>
+          <div class="proof-copy">
+            <p class="eyebrow">结论</p>
+            <h2>满级是主线成长的结果，不是刷图的奖励。</h2>
+            <p>玩家可以把世界树当成检验完整构筑的终章，而不必把它当作补齐基础能力的打工关卡。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell"><span>合成空涡龙 · 游戏经济与技能数值重做</span><span>口径：正式配置 · 纯计算 · 不含随机模拟</span></div>
+    </footer>
+
+    <script>
+      const maps = [
+        { name: "风起之岛", income: 707, ceiling: 1786, cumulative: 707, note: "基础投掷与订单", unlock: "开放上升气流" },
+        { name: "翠竹溪谷", income: 727, ceiling: 1806, cumulative: 1434, note: "开始主动修正场面", unlock: "开放同类磁吸" },
+        { name: "潮风群岛", income: 820, ceiling: 1996, cumulative: 2254, note: "海流改变落点判断" },
+        { name: "黑曜焦土", income: 850, ceiling: 2026, cumulative: 3104, note: "热浪处理中央拥堵" },
+        { name: "砂岩台地", income: 1140, ceiling: 2742, cumulative: 4244, note: "订单要求开始提升" },
+        { name: "白银雪山", income: 1312, ceiling: 3100, cumulative: 5556, note: "低摩擦扩大操作收益" },
+        { name: "樱花岛", income: 1778, ceiling: 4232, cumulative: 7334, note: "首次进入 1.10 奖励区" },
+        { name: "天坠之地", income: 1715, ceiling: 3978, cumulative: 9049, note: "能量脉冲检验节奏" },
+        { name: "天阳乡", income: 2296, ceiling: 5386, cumulative: 11345, note: "1.15 奖励区完成构筑", unlock: "六项研究全部 L5" },
+      ];
+
+      const roadmap = [
+        { map: 1, levels: 5, buy: "讯号棱镜 L2 · 协会账簿 L1 · 场域电容 L1 · 风场增压器 L1", spent: 570, available: 687 },
+        { map: 2, levels: 9, buy: "磁吸线圈 L2 · 协会账簿 L2 · 发射台冷却器 L1", spent: 1200, available: 1394 },
+        { map: 3, levels: 13, buy: "场域电容 L2 · 讯号棱镜 L3 · 磁吸线圈 L3 · 风场增压器 L2", spent: 2040, available: 2194 },
+        { map: 4, levels: 16, buy: "协会账簿 L3 · 发射台冷却器 L3", spent: 2950, available: 3024 },
+        { map: 5, levels: 19, buy: "场域电容 L3 · 讯号棱镜 L4 · 磁吸线圈 L4", spent: 3980, available: 4144 },
+        { map: 6, levels: 22, buy: "场域电容 L4 · 风场增压器 L3 · 发射台冷却器 L4", spent: 5240, available: 5436 },
+        { map: 7, levels: 25, buy: "协会账簿 L4 · 讯号棱镜 L5 · 磁吸线圈 L5", spent: 6790, available: 7194 },
+        { map: 8, levels: 28, buy: "场域电容 L5 · 协会账簿 L5 · 风场增压器 L4", spent: 8630, available: 8889 },
+        { map: 9, levels: 30, buy: "风场增压器 L5 · 发射台冷却器 L5", spent: 9920, available: 11165 },
+      ];
+
+      const upgrades = [
+        {
+          id: "field", name: "场域电容", role: "主动技能节奏", unlock: "通关第一关", costs: [120, 200, 320, 480, 680],
+          effects: ["磁吸 15秒 · 气流 20秒", "13.5秒 · 18秒", "12秒 · 16秒", "10.5秒 · 14秒", "9秒 · 12秒", "7.5秒 · 10秒"],
+        },
+        {
+          id: "ledger", name: "协会账簿", role: "订单收入核心", unlock: "开局开放", costs: [140, 230, 360, 540, 750],
+          effects: ["订单 +0% · 双倍 8%", "+5% · 10%", "+10% · 12%", "+15% · 14%", "+20% · 16%", "+25% · 18%"],
+        },
+        {
+          id: "signal", name: "讯号棱镜", role: "订单选择自由", unlock: "开局开放", costs: [80, 130, 200, 300, 430],
+          effects: ["重抽 10 金币", "8 金币", "6 金币", "5 金币", "4 金币", "3 金币"],
+        },
+        {
+          id: "magnet", name: "磁吸线圈", role: "同类磁吸范围", unlock: "通关第二关", costs: [100, 170, 270, 410, 580],
+          effects: ["范围 360", "范围 520", "范围 700", "范围 900", "范围 1150", "范围 1400"],
+        },
+        {
+          id: "wind", name: "风场增压器", role: "上升气流强度", unlock: "通关第一关", costs: [100, 170, 270, 410, 580],
+          effects: ["1.6秒 · 力量 1.00", "1.85秒 · 1.10", "2.1秒 · 1.20", "2.35秒 · 1.30", "2.7秒 · 1.42", "3.0秒 · 1.55"],
+        },
+        {
+          id: "launcher", name: "发射台冷却器", role: "投掷循环加速", unlock: "开局开放", costs: [130, 210, 340, 510, 710],
+          effects: ["冷却 1.00秒", "0.85秒", "0.70秒", "0.55秒", "0.40秒", "0.25秒"],
+        },
+      ];
+
+      const number = new Intl.NumberFormat("zh-CN");
+      const journeyList = document.querySelector("#journey-list");
+      journeyList.innerHTML = maps.map((map, index) => `
+        <article class="journey-stop reveal">
+          <span class="stop-marker">${String(index + 1).padStart(2, "0")}</span>
+          <div class="stop-copy">
+            <h3>${map.name}</h3>
+            <div class="stop-meta"><span>本关 ≥ ${number.format(map.income)}</span><span>累计 ${number.format(map.cumulative)}</span></div>
+            <p>${map.note}</p>
+            ${map.unlock ? `<span class="unlock-tag">${map.unlock}</span>` : ""}
+          </div>
+        </article>
+      `).join("");
+
+      const maxIncome = 5704;
+      const incomeChart = document.querySelector("#income-chart");
+      incomeChart.innerHTML = [...maps, { name: "世界树", income: 2517, ceiling: 5704 }].map((map, index) => `
+        <div class="income-row">
+          <span class="income-map">${String(index + 1).padStart(2, "0")}</span>
+          <span class="income-name">${map.name}</span>
+          <div class="bar-stage" aria-label="${map.name}保守收入 ${map.income}，规划上限 ${map.ceiling}">
+            <span class="bar-ceiling" style="width:${(map.ceiling / maxIncome * 100).toFixed(2)}%"></span>
+            <span class="bar-conservative" style="width:${(map.income / maxIncome * 100).toFixed(2)}%"></span>
+            <span class="bar-values"><span>${number.format(map.income)}</span><span>${number.format(map.ceiling)}</span></span>
+          </div>
+        </div>
+      `).join("");
+
+      const roadmapList = document.querySelector("#roadmap-list");
+      roadmapList.innerHTML = roadmap.map((step) => `
+        <article class="roadmap-step">
+          <div class="roadmap-map"><b>0${step.map}</b><span>通关后 · ${step.levels}/30 级</span></div>
+          <div class="roadmap-buy">${step.buy}</div>
+          <div class="roadmap-numbers">
+            <span>累计投入 ${number.format(step.spent)}</span>
+            <span>保守可用 ${number.format(step.available)}</span>
+            <span class="safe">余 ${number.format(step.available - step.spent)}</span>
+          </div>
+        </article>
+      `).join("");
+
+      const tabs = document.querySelector("#upgrade-tabs");
+      const detail = document.querySelector("#upgrade-detail");
+
+      function renderUpgrade(activeIndex, focus = false) {
+        tabs.innerHTML = upgrades.map((upgrade, index) => `
+          <button class="upgrade-tab" id="tab-${upgrade.id}" type="button" role="tab" aria-selected="${index === activeIndex}" aria-controls="upgrade-detail" tabindex="${index === activeIndex ? 0 : -1}" data-index="${index}">${upgrade.name}</button>
+        `).join("");
+        const upgrade = upgrades[activeIndex];
+        detail.setAttribute("aria-labelledby", `tab-${upgrade.id}`);
+        detail.innerHTML = `
+          <div class="upgrade-detail-head">
+            <div><h3>${upgrade.name}</h3><p class="upgrade-role">${upgrade.role}</p></div>
+            <span class="unlock-stamp">${upgrade.unlock}</span>
+          </div>
+          <div class="level-curve">
+            ${upgrade.effects.map((effect, level) => `
+              <div class="level-cell"><b>L${level}</b><span>${effect}</span><small>${level === 0 ? "基础效果" : `${number.format(upgrade.costs[level - 1])} 金币`}</small></div>
+            `).join("")}
+          </div>
+        `;
+        if (focus) document.querySelector(`#tab-${upgrade.id}`).focus();
+      }
+
+      renderUpgrade(0);
+      tabs.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-index]");
+        if (button) renderUpgrade(Number(button.dataset.index));
+      });
+      tabs.addEventListener("keydown", (event) => {
+        if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const current = Number(event.target.dataset.index);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? upgrades.length - 1 :
+          (event.key === "ArrowDown" || event.key === "ArrowRight") ? (current + 1) % upgrades.length : (current - 1 + upgrades.length) % upgrades.length;
+        renderUpgrade(next, true);
+      });
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
+
+      const navLinks = [...document.querySelectorAll(".site-nav a")];
+      const sections = navLinks.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach((link) => link.setAttribute("aria-current", String(link.getAttribute("href") === `#${entry.target.id}`)));
+        });
+      }, { rootMargin: "-20% 0px -70%" });
+      sections.forEach((section) => sectionObserver.observe(section));
+
+      const progress = document.querySelector(".scroll-progress");
+      window.addEventListener("scroll", () => {
+        const distance = document.documentElement.scrollHeight - innerHeight;
+        progress.style.transform = `scaleX(${distance > 0 ? scrollY / distance : 0})`;
+      }, { passive: true });
+    </script>
+  </body>
+</html>

@@ -66,6 +66,8 @@ export const SceneAuthoringSchema = z.object({
     order: z.number().int().positive(),
     sphereAsset: z.string().regex(/^[a-z0-9-]+$/),
     targetOrders: z.number().int().positive(),
+    firstCompletionCoins: z.number().int().nonnegative(),
+    repeatCompletionCoins: z.number().int().nonnegative(),
     story: z.string().min(1),
     victoryStory: z.string().min(1),
     available: z.boolean().default(true),

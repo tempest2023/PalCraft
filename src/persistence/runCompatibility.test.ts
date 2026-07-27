@@ -4,7 +4,7 @@ import { hasPersistableOrders, RunSaveSchema } from "./runSave";
 import { reconcileRunSave, selectionFromRun } from "./runCompatibility";
 
 const savedRun = RunSaveSchema.parse({
-  schemaVersion: 5,
+  schemaVersion: 6,
   contentVersion: "content-older",
   sceneId: "wind-island",
   layoutVariantId: "layout-removed",
@@ -12,7 +12,7 @@ const savedRun = RunSaveSchema.parse({
   rngState: 42,
   tick: 300,
   nextTier: 1,
-  orders: [{ tier: 2, reward: 18 }],
+  orders: [{ tier: 2, reward: 18, rewardMultiplier: 0.9 }],
   highestTier: 3,
   magnetCooldownTicks: 0,
   shakeCooldownTicks: 0,

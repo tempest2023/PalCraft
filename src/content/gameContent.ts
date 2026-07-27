@@ -5,6 +5,7 @@ import { palCatalog } from "./palCatalog";
 import { compileRouteAuthoring } from "./routeCompiler";
 import { compileSceneAuthoring } from "./sceneCompiler";
 import { sceneLayouts } from "./sceneLayouts";
+import { balanceConfig } from "./balanceConfig";
 
 type SceneAuthoringInput = z.input<typeof SceneAuthoringSchema>;
 
@@ -121,6 +122,7 @@ function makeScene(input: {
   available?: boolean;
 }) {
   const kind = input.kind ?? "mainline";
+  const rewardIndex = Math.min(balanceConfig.economy.firstCompletionCoinsByCampaignOrder.length - 1, Math.max(0, input.order - 1));
   return compileSceneAuthoring(SceneAuthoringSchema.parse({
     id: input.id,
     displayName: input.displayName,
@@ -134,6 +136,8 @@ function makeScene(input: {
       order: input.order,
       sphereAsset: input.sphereAsset,
       targetOrders: input.targetOrders,
+      firstCompletionCoins: balanceConfig.economy.firstCompletionCoinsByCampaignOrder[rewardIndex],
+      repeatCompletionCoins: balanceConfig.economy.repeatCompletionCoinsByCampaignOrder[rewardIndex],
       story: input.story,
       victoryStory: input.victoryStory,
       available: input.available ?? true,
@@ -203,7 +207,7 @@ export const sakurajimaScene = makeScene({
   route: sakuraIslandRoute, order: 7, targetOrders: 17, sphereAsset: "ultimate", layoutKey: "sunlit-island",
   story: "岛上的花期被异常月光困在同一天。你与捣蛋猫追随花瓣，寻找辉月伊与通往天空裂隙的航标。",
   victoryStory: "辉月伊用月光点亮花火航标，一座破碎大陆从云层上方显现——那就是天坠之地。",
-  modifier: { type: "reward-zone", zoneId: "sun-blessing", label: "樱光祝福", strength: 1.15 },
+  modifier: { type: "reward-zone", zoneId: "sun-blessing", label: "樱光祝福", strength: 1.1 },
   palette: { sky: "#f2d4dd", ground: "#8fbb72", boundary: "#4f5860", accent: "#ef9fb4" },
 });
 export const feybreakScene = makeScene({
@@ -219,7 +223,7 @@ export const sunshineScene = makeScene({
   route: sunshineRoute, order: 9, targetOrders: 18, sphereAsset: "ancient-1", layoutKey: "sunshine-realm",
   story: "天阳乡悬在云海尽头，空涡龙守护着通往世界树的最后一道天空之门。",
   victoryStory: "空涡龙承认了你的训练师资格，并愿意载你飞越风暴。世界树的树冠终于触手可及。",
-  modifier: { type: "reward-zone", zoneId: "solar-blessing", label: "天阳祝福", strength: 1.32 },
+  modifier: { type: "reward-zone", zoneId: "solar-blessing", label: "天阳祝福", strength: 1.15 },
   palette: { sky: "#f1dfb6", ground: "#a9b96d", boundary: "#4c5f55", accent: "#f1b95b" },
 });
 export const worldTreeScene = makeScene({
@@ -227,7 +231,7 @@ export const worldTreeScene = makeScene({
   route: worldTreeRoute, order: 10, targetOrders: 18, sphereAsset: "ancient-2", layoutKey: "world-tree-crown",
   story: "树冠深处没有庆典，只有来自群星之外的杰诺多兰。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
   victoryStory: "杰诺多兰的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
-  modifier: { type: "reward-zone", zoneId: "canopy-blessing", label: "树冠祝福", strength: 1.42 },
+  modifier: { type: "reward-zone", zoneId: "canopy-blessing", label: "树冠祝福", strength: 1.2 },
   palette: { sky: "#d9e8ca", ground: "#5f8a62", boundary: "#23483b", accent: "#e6d486" },
 });
 
@@ -263,7 +267,7 @@ export const mainlineScenes: SceneDefinition[] = [
 export const scenes: SceneDefinition[] = [...mainlineScenes, ...dlcScenes];
 
 export const gameContent = {
-  version: "content-0.7.0",
+  version: "content-0.8.0",
   routes,
   scenes,
 } as const;

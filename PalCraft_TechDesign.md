@@ -348,7 +348,6 @@ const RuntimeTierSchema = z.object({
   friction: z.number().min(0),
   restitution: z.number().min(0).max(1),
   spawnWeight: z.number().nonnegative(),
-  deliveryValue: z.number().int().nonnegative(),
 });
 
 const RuntimeRouteSchema = z.object({
@@ -427,7 +426,7 @@ type GameEvent =
 
 事件是已经发生的事实；`throwBall()`、`useSkill()` 等玩家意图使用命令，不混入事件类型。
 
-当前实现使用 `GameCommandSchema` 校验投掷、磁吸、震荡和重抽命令，UI 只负责入队；`GameSession` 在固定 Tick 开头去重并执行。`GameEventSchema` 覆盖开始、投掷、生成、合成、订单、技能、过载和路线完成，有界日志保留最近 64 条供诊断 HUD 与回放排错使用。既有订单的奖励在创建时固化并由 Run Save v5 保存，购买研究升级只影响之后生成的订单。Profile v3 额外保存最近四条路线，用于运行时防重复选择。
+当前实现使用 `GameCommandSchema` 校验投掷、磁吸、震荡和重抽命令，UI 只负责入队；`GameSession` 在固定 Tick 开头去重并执行。`GameEventSchema` 覆盖开始、投掷、生成、合成、订单、技能、过载和路线完成，有界日志保留最近 64 条供诊断 HUD 与回放排错使用。既有订单的奖励倍率和双倍结果在创建时固化并由 Run Save v6 保存，购买研究升级只影响之后生成的订单。Profile v6 与 Run Save v6 不迁移旧版数据，用于本轮经济重置。
 
 事件还会发布到构造时注入的 `GameEventSink`。React/平台适配层统一把已发生的投掷、生成、合成、订单、技能、过载和完成事件映射为音效与触觉；规则分支只在命令当场失败时使用错误反馈 Port，因此成功反馈、分析或未来回放订阅不会反向影响规则结果。
 
@@ -512,7 +511,7 @@ score =
 
 构建输出人类可读报告，列出每条路线的成长曲线、难度分、警告和所用素材。
 
-当前 `content:compile` 会同步生成经 `ContentReportSchema` 校验的 `content-report.json`，记录每条路线的 Pal 序列、渲染直径、碰撞半径、交付价值、生成权重、难度分、素材覆盖和警告，并列出各场地的布局数、Modifier 与批准路线。构建门禁要求报告版本和路线/场地数量与 RuntimeContent 一致，且所有路线素材覆盖完整。
+当前 `content:compile` 会同步生成经 `ContentReportSchema` 校验的 `content-report.json`，记录订单、合成、双倍概率、重抽和升级总成本，以及每条路线的 Pal 序列、渲染直径、碰撞半径、生成权重、难度分、素材覆盖和警告，并列出各场地的通关奖励、布局数、Modifier 与批准路线。构建门禁要求报告版本和路线/场地数量与 RuntimeContent 一致，且所有路线素材覆盖完整。
 
 `content:validate` 还会按固定 Seed 对全部 54 个批准场地/布局/路线组合执行 `BalanceConfig.contentGate` 指定数量的无渲染运行，并阻断完成率、平均完成时间、金币、过载率或实体峰值超出配置区间的内容。完整批量报告仍可用 `balance:simulate` 增加 runs 单独生成。
 
@@ -788,11 +787,11 @@ interface Order {
 
 奖励基于 Tier、路线难度、等待时间和连续完成奖励，并设上下限。经济数值全部来自平衡配置。
 
-当前 `BalanceConfig.economy` 统一定义每 Tier/连锁合成金币、路线首通与重复通关奖励、账簿每级订单倍率和研究成本增长率；路线交付基础值、难度倍率和技能成本也分别由同一配置与已校验 Definition 提供，规则代码不再嵌入这些经济常量。
+当前 `BalanceConfig.economy` 统一定义逐 Tier 订单金币、逐 Tier/连锁合成金币、双倍订单概率、各关首通与重复通关奖励、账簿倍率、重抽费用和六项研究的逐级成本；规则代码不再嵌入这些经济常量。`economy:calculate` 直接读取正式配置，按纯计算方式核对前九关的收入范围和满级预算。
 
 技能以数据描述成本、冷却和等级上限，以代码实现效果。MVP 技能只选择能改变操作的能力，例如轨迹预测、同类磁吸、棋盘震动和下一只重抽。技能通过命令请求执行，由规则层验证金币、冷却和当前阶段。
 
-当前 `SkillDefinitionSchema` 固化磁吸、震荡和重抽的升级来源、最大等级、基础/最低冷却或费用及每级缩减；`progression` 规则函数只读取定义，`GameSession` 只保留磁吸力、震荡力和重抽行为。调整数值或等级曲线不需要修改效果代码。
+当前 `SkillDefinitionSchema` 固化磁吸、升空气流和重抽的升级来源、解锁关卡、最大等级与逐级冷却；`progression` 规则函数读取显式效果曲线，`GameSession` 只保留磁吸力、气流力和重抽行为。通关风起之岛后开放升空气流，通关翠竹溪谷后开放同类磁吸，重抽始终开放。
 
 ### 8.7 过载
 

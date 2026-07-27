@@ -14,7 +14,8 @@ describe("content report", () => {
     );
     expect(report.routes).toHaveLength(10);
     expect(report.routes[0].renderDiameters).toHaveLength(7);
-    expect(report.routes[0].rewardMultiplier).toBe(0.92);
+    expect(report.routes[0].rewardMultiplier).toBe(0.9);
+    expect(report.economy.totalUpgradeCost).toBe(9920);
     expect(report.routes[0].assetCoverage).toEqual({ available: 7, required: 7 });
     expect(report.routes[0].warnings).toEqual([]);
     expect(report.scenes.find((scene) => scene.id === "world-tree")?.approvedRouteIds).toHaveLength(1);

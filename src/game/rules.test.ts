@@ -109,7 +109,7 @@ describe("game rules", () => {
   });
 
   it("calculates a stable order reward", () => {
-    expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(12);
+    expect(orderReward(dragonRoute.tiers[2], 1.25)).toBe(13);
   });
 
   it("randomizes T3-T5 orders without changing their totals or the T6-T7 ending", () => {
@@ -141,16 +141,18 @@ describe("game rules", () => {
     }
   });
 
-  it("keeps double orders at a ten-percent boundary", () => {
-    expect(isDoubleOrderRoll(0)).toBe(true);
-    expect(isDoubleOrderRoll(0.099999)).toBe(true);
-    expect(isDoubleOrderRoll(0.1)).toBe(false);
+  it("keeps double orders at the configured probability boundary", () => {
+    expect(isDoubleOrderRoll(0, 0.08)).toBe(true);
+    expect(isDoubleOrderRoll(0.079999, 0.08)).toBe(true);
+    expect(isDoubleOrderRoll(0.08, 0.08)).toBe(false);
   });
 
-  it("only awards merge coins for T6 and T7", () => {
-    expect(mergeCoinReward(5, 8, 1)).toBe(0);
-    expect(mergeCoinReward(6, 2, 0.25)).toBe(3);
-    expect(mergeCoinReward(7, 3, 0.25)).toBe(5);
+  it("awards bounded merge coins from T4 onward", () => {
+    expect(mergeCoinReward(3, 8)).toBe(0);
+    expect(mergeCoinReward(4, 1)).toBe(1);
+    expect(mergeCoinReward(5, 8)).toBe(6);
+    expect(mergeCoinReward(6, 2)).toBe(14);
+    expect(mergeCoinReward(7, 3)).toBe(39);
     expect([4, 5, 6, 7].map(tierRarityLabel)).toEqual(["稀有", "史诗", "传说", "神话"]);
   });
 
@@ -172,7 +174,7 @@ describe("game rules", () => {
 
   it("validates the minimal run state needed to rebuild Matter bodies", () => {
     const parsed = RunSaveSchema.parse({
-      schemaVersion: 5,
+      schemaVersion: 6,
       contentVersion: gameContent.version,
       sceneId: "verdant-basin",
       layoutVariantId: "meadow-open",
@@ -180,7 +182,7 @@ describe("game rules", () => {
       rngState: 42,
       tick: 120,
       nextTier: 1,
-      orders: [{ tier: 2, reward: 21 }, { tier: 1, reward: 8 }],
+      orders: [{ tier: 2, reward: 21, rewardMultiplier: 1 }, { tier: 1, reward: 8, rewardMultiplier: 1 }],
       highestTier: 3,
       magnetCooldownTicks: 100,
       shakeCooldownTicks: 200,
@@ -198,12 +200,12 @@ describe("game rules", () => {
     expect(parsed.entities[0].tier).toBe(2);
     expect(parsed.entities[0].ageTicks).toBe(0);
     expect(parsed.orders).toEqual([
-      { tier: 2, reward: 21, doubleReward: false, ageTicks: 0 },
-      { tier: 1, reward: 8, doubleReward: false, ageTicks: 0 },
+      { tier: 2, reward: 21, rewardMultiplier: 1, doubleReward: false, ageTicks: 0 },
+      { tier: 1, reward: 8, rewardMultiplier: 1, doubleReward: false, ageTicks: 0 },
     ]);
   });
 
-  it("migrates legacy run saves without losing physics state", () => {
+  it("rejects legacy run saves", () => {
     const migrated = migrateRunSave({
       schemaVersion: 1,
       contentVersion: gameContent.version,
@@ -225,13 +227,10 @@ describe("game rules", () => {
       }],
       updatedAt: 1,
     });
-    expect(migrated?.schemaVersion).toBe(5);
-    expect(migrated?.layoutVariantId).toBe("legacy-default");
-    expect(migrated?.orders).toEqual([{ tier: 2, reward: 0, doubleReward: false, ageTicks: 0 }]);
-    expect(migrated?.entities[0].velocityY).toBe(-2);
+    expect(migrated).toBeNull();
   });
 
-  it("preserves the reward fixed when an order was created", () => {
+  it("does not carry fixed rewards forward from old run schemas", () => {
     const migrated = migrateRunSave({
       schemaVersion: 4,
       contentVersion: gameContent.version,
@@ -256,13 +255,10 @@ describe("game rules", () => {
       }],
       updatedAt: 1,
     });
-    expect(migrated?.orders[0].reward).toBe(37);
-    expect(migrated?.orders[0].doubleReward).toBe(true);
-    expect(migrated?.schemaVersion).toBe(5);
-    expect(migrated?.entities[0].rewardMultiplier).toBe(1);
+    expect(migrated).toBeNull();
   });
 
-  it("migrates v1 profiles into the permanent research model", () => {
+  it("resets v1 profiles for the new economy", () => {
     const migrated = migrateProfile({
       schemaVersion: 1,
       coins: 125,
@@ -271,15 +267,15 @@ describe("game rules", () => {
       routesCompleted: ["dragon-ascent"],
       routeBestTiers: { "dragon-ascent": 4 },
     });
-    expect(migrated.schemaVersion).toBe(5);
-    expect(migrated.coins).toBe(125);
-    expect(migrated.totalCoinsEarned).toBe(125);
+    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.coins).toBe(0);
+    expect(migrated.totalCoinsEarned).toBe(0);
     expect(migrated.upgrades["launcher-cooler"]).toBe(0);
     expect(migrated.settings.soundEnabled).toBe(true);
     expect(migrated.recentRouteIds).toEqual([]);
   });
 
-  it("adds new optional settings to existing v2 profiles without losing progress", () => {
+  it("resets v2 profiles instead of preserving progress", () => {
     const existingV2 = structuredClone(defaultProfile) as Record<string, unknown>;
     existingV2.schemaVersion = 2;
     delete existingV2.recentRouteIds;
@@ -288,9 +284,9 @@ describe("game rules", () => {
     existingV2.settings = settings;
     existingV2.coins = 222;
     const migrated = migrateProfile(existingV2);
-    expect(migrated.schemaVersion).toBe(5);
-    expect(migrated.coins).toBe(222);
-    expect(migrated.totalCoinsEarned).toBe(222);
+    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.coins).toBe(0);
+    expect(migrated.totalCoinsEarned).toBe(0);
     expect(migrated.settings.developerHud).toBe(false);
     expect(migrated.settings.showSpawnPool).toBe(false);
     expect(migrated.recentRouteIds).toEqual([]);
@@ -308,18 +304,18 @@ describe("game rules", () => {
         "launcher-cooler": 2,
       },
     };
-    expect(orderRewardMultiplier(upgraded)).toBeCloseTo(1.3);
-    expect(rerollCost(upgraded)).toBe(16);
-    expect(magnetCooldownTicks(upgraded)).toBe(552);
+    expect(orderRewardMultiplier(upgraded)).toBeCloseTo(1.15);
+    expect(rerollCost(upgraded)).toBe(6);
+    expect(magnetCooldownTicks(upgraded)).toBe(720);
     expect(MAGNET_DURATION_TICKS).toBe(90);
-    expect(launcherCooldownTicks(upgraded)).toBe(38);
-    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(384);
-    expect(updraftCooldownTicks(upgraded)).toBe(684);
-    expect(updraftDurationTicks(upgraded)).toBe(132);
+    expect(launcherCooldownTicks(upgraded)).toBe(42);
+    expect(magnetDetectionRange(structuredClone(defaultProfile))).toBe(360);
+    expect(updraftCooldownTicks(upgraded)).toBe(960);
+    expect(updraftDurationTicks(upgraded)).toBe(126);
     expect(updraftForceMultiplier(upgraded)).toBe(1.2);
     expect(upgradeEffectDescription("magnet-coil", 5)).toBe("全场覆盖");
-    expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("气流 2.2 秒");
-    expect(upgradeCost(upgrades[0], 0)).toBe(320);
+    expect(upgradeEffectDescription("shake-amplifier", 2)).toBe("气流 2.1 秒");
+    expect(upgradeCost(upgrades[0], 0)).toBe(120);
     expect(skillDefinitions.map((skill) => skill.id)).toEqual(["magnet", "updraft", "reroll"]);
   });
 

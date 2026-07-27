@@ -12,11 +12,16 @@ import type { RuntimeContent } from "./content/runtimeContent";
 import { nextSelectionSeed, recordRecentRoute, selectRuntimeRoute } from "./content/routeSelection";
 import {
   magnetCooldownTicks,
+  isSkillUnlocked,
+  isUpgradeUnlocked,
   rerollCost,
   sceneUnlockProgress,
   updraftCooldownTicks,
   upgradeCost,
   upgradeEffectDescription,
+  upgradeUnlockDescription,
+  unlockSceneName,
+  skillsUnlockedByScene,
   upgrades,
 } from "./content/progression";
 import type { MergeRoute, PalTier, SceneDefinition } from "./content/schemas";
@@ -284,6 +289,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const sessionRef = useRef<GameSession | null>(null);
   const doubleOrderOverrideRef = useRef(false);
   const unlockedScenesAtStart = useRef<Set<string>>(new Set());
+  const completedScenesAtStart = useRef<Set<string>>(new Set());
   const [selection, setSelection] = useState(() => initialSelection(useGameStore.getState().profile, runtimeContent));
   const [sessionEpoch, setSessionEpoch] = useState(0);
   const [screen, setScreen] = useState<AppScreen>("home");
@@ -404,6 +410,11 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const newlyUnlockedScenes = phase === "completed"
     ? mainlineScenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked && !unlockedScenesAtStart.current.has(scene.id))
     : [];
+  const newlyUnlockedSkills = phase === "completed" && !completedScenesAtStart.current.has(currentScene.id)
+    ? skillsUnlockedByScene(currentScene.id)
+    : [];
+  const magnetUnlocked = isSkillUnlocked("magnet", profile);
+  const updraftUnlocked = isSkillUnlocked("updraft", profile);
 
   useEffect(() => {
     if (screen !== "game") return;
@@ -492,6 +503,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     unlockedScenesAtStart.current = new Set(
       scenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).map((scene) => scene.id),
     );
+    completedScenesAtStart.current = new Set(profile.completedSceneIds);
     const nextProfile = recordRecentRoute(profile, currentRoute.id);
     if (nextProfile.recentRouteIds.join(":") !== profile.recentRouteIds.join(":")) applyProfile(nextProfile);
     startRequested.current = true;
@@ -630,7 +642,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     if (!definition) return;
     const currentLevel = profile.upgrades[upgradeId];
     const cost = upgradeCost(definition, currentLevel);
-    if (currentLevel >= definition.maxLevel || profile.coins < cost) return;
+    if (!isUpgradeUnlocked(definition, profile) || currentLevel >= definition.maxLevel || profile.coins < cost) return;
     applyProfile({
       ...profile,
       coins: profile.coins - cost,
@@ -778,6 +790,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     unlockedScenesAtStart.current = new Set(
       scenes.filter((scene) => sceneUnlocks.get(scene.id)?.unlocked).map((scene) => scene.id),
     );
+    completedScenesAtStart.current = new Set(profile.completedSceneIds);
     const nextProfile = recordRecentRoute(profile, activeRunRoute.id);
     if (nextProfile.recentRouteIds.join(":") !== profile.recentRouteIds.join(":")) applyProfile(nextProfile);
     startRequested.current = true;
@@ -958,12 +971,13 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             {upgrades.map((upgrade) => {
               const localizedUpgrade = localizeUpgrade(upgrade, language);
               const level = profile.upgrades[upgrade.id];
+              const unlocked = isUpgradeUnlocked(upgrade, profile);
               const maxed = level >= upgrade.maxLevel;
               const cost = upgradeCost(upgrade, level);
               const currentEffect = upgradeEffectDescription(upgrade.id, level, language);
               const nextEffect = maxed ? null : upgradeEffectDescription(upgrade.id, level + 1, language);
               return (
-                <article className="upgrade-row" key={upgrade.id}>
+                <article className={`upgrade-row${unlocked ? "" : " is-locked"}`} key={upgrade.id}>
                   <div className="upgrade-icon"><UiIcon name={{
                     "field-capacitor": "skill-shockwave",
                     "trade-ledger": "order-complete",
@@ -974,12 +988,15 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   }[upgrade.id]} /></div>
                   <div>
                     <span>{localizedUpgrade.eyebrow}</span><h3>{localizedUpgrade.name}</h3><p>{localizedUpgrade.description}</p>
-                    <div className="upgrade-effects"><small>{t("当前：{effect}", { effect: currentEffect })}</small><small>{nextEffect ? t("下一级：{effect}", { effect: nextEffect }) : t("已达最高效果")}</small></div>
+                    <div className="upgrade-effects">{unlocked
+                      ? <><small>{t("当前：{effect}", { effect: currentEffect })}</small><small>{nextEffect ? t("下一级：{effect}", { effect: nextEffect }) : t("已达最高效果")}</small></>
+                      : <small className="upgrade-lock-requirement">{upgradeUnlockDescription(upgrade, language)}</small>}
+                    </div>
                     <div className="level-pips" aria-label={t("{level} / {max} 级", { level, max: upgrade.maxLevel })}>
                       {Array.from({ length: upgrade.maxLevel }, (_, pip) => <i className={pip < level ? "is-filled" : ""} key={pip} />)}
                     </div>
                   </div>
-                  <button onClick={() => buyUpgrade(upgrade.id)} disabled={maxed || profile.coins < cost}><UiIcon name="skill-upgrade" />{maxed ? t("已满级") : `${cost}`}</button>
+                  <button onClick={() => buyUpgrade(upgrade.id)} disabled={!unlocked || maxed || profile.coins < cost}><UiIcon name="skill-upgrade" />{!unlocked ? t("未解锁") : maxed ? t("已满级") : `${cost}`}</button>
                 </article>
               );
             })}
@@ -1192,7 +1209,10 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <button onClick={() => applyDevProfile({ discoveredPalIds: palCatalog.map((pal) => pal.id) })}>一键解锁全图鉴</button>
             <button onClick={() => applyDevProfile({ completedSceneIds: scenes.map((scene) => scene.id) })}>一键解锁全地图</button>
             <button onClick={() => applyDevProfile({ coins: 99_999_999 })}>金币设为 99999999</button>
-            <button onClick={() => applyDevProfile({ upgrades: Object.fromEntries(upgrades.map((upgrade) => [upgrade.id, upgrade.maxLevel])) as typeof profile.upgrades })}>一键解锁全技能</button>
+            <button onClick={() => applyDevProfile({
+              completedSceneIds: [...new Set([...profile.completedSceneIds, "wind-island", "bamboo-valley"])],
+              upgrades: Object.fromEntries(upgrades.map((upgrade) => [upgrade.id, upgrade.maxLevel])) as typeof profile.upgrades,
+            })}>一键解锁全技能</button>
             <button
               aria-pressed={profile.settings.showSpawnPool}
               onClick={() => updateSetting("showSpawnPool", !profile.settings.showSpawnPool)}
@@ -1365,10 +1385,11 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <button
                 className="skill-button"
                 onClick={() => sessionRef.current?.useMagnet()}
-                disabled={phase !== "playing" || magnetCooldown > 0}
-                aria-label={magnetCooldown > 0 ? t("同类磁吸冷却剩余 {seconds} 秒", { seconds: magnetCooldown }) : t("使用同类磁吸")}
+                disabled={!magnetUnlocked || phase !== "playing" || magnetCooldown > 0}
+                aria-label={!magnetUnlocked ? t("通关 {scene} 后解锁", { scene: unlockSceneName("bamboo-valley", language) }) : magnetCooldown > 0 ? t("同类磁吸冷却剩余 {seconds} 秒", { seconds: magnetCooldown }) : t("使用同类磁吸")}
               >
                 <span className="skill-icon"><UiIcon name="skill-magnet" /></span>
+                {!magnetUnlocked && <em className="skill-lock-mark">{t("未解锁")}</em>}
                 <i className="cooldown-shade" style={{ transform: `scaleY(${magnetCooldown / magnetCooldownTotal})` }} />
               </button>
 
@@ -1387,11 +1408,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <button
                 className="skill-button skill-button--updraft"
                 onClick={() => sessionRef.current?.useUpdraft()}
-                disabled={phase !== "playing" || updraftCooldown > 0}
-                aria-label={updraftCooldown > 0 ? t("升空气流冷却剩余 {seconds} 秒", { seconds: updraftCooldown }) : t("使用升空气流")}
+                disabled={!updraftUnlocked || phase !== "playing" || updraftCooldown > 0}
+                aria-label={!updraftUnlocked ? t("通关 {scene} 后解锁", { scene: unlockSceneName("wind-island", language) }) : updraftCooldown > 0 ? t("升空气流冷却剩余 {seconds} 秒", { seconds: updraftCooldown }) : t("使用升空气流")}
               >
                 <span className="skill-icon"><UiIcon name="skill-shockwave" /></span>
                 <strong className="updraft-glyph" aria-hidden="true">↑</strong>
+                {!updraftUnlocked && <em className="skill-lock-mark">{t("未解锁")}</em>}
                 <i className="cooldown-shade" style={{ transform: `scaleY(${updraftCooldown / updraftCooldownTotal})` }} />
               </button>
             </div>
@@ -1446,6 +1468,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   <p>{currentScene.campaign.victoryStory}</p>
                 </div>
                 {newlyUnlockedScenes.length > 0 && <div className="field-access-unlocked"><span>{t("新地图开放")}</span><strong>{newlyUnlockedScenes.map((scene) => scene.displayName).join(" · ")}</strong></div>}
+                {newlyUnlockedSkills.length > 0 && <div className="field-access-unlocked"><span>{t("新技能解锁")}</span><strong>{newlyUnlockedSkills.map((skill) => t(skill.displayName)).join(" · ")}</strong></div>}
                 <section className="run-summary" aria-label={t("本局总结")}>
                   <div className="run-summary-stat"><UiIcon name="order-complete" /><span>{t("完成订单")}<strong>{completionSummary.ordersCompleted}</strong></span></div><div className="run-summary-stat"><UiIcon name="coin" /><span>{t("获得金币")}<strong>{completionSummary.coinsEarned}</strong></span></div>
                   <ul>{currentRoute.tiers.map((tier) => {
