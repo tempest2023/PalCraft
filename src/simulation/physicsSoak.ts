@@ -48,9 +48,9 @@ export interface PhysicsSoakOptions {
 }
 
 const defaultOptions: PhysicsSoakOptions = {
-  ticks: 108_000,
-  spawnEveryTicks: 90,
-  maximumDynamicBodies: 60,
+  ticks: 36_000,
+  spawnEveryTicks: 300,
+  maximumDynamicBodies: 20,
 };
 
 function matterBody(geometry: ZoneGeometry, options: Parameters<typeof Bodies.rectangle>[4]) {
