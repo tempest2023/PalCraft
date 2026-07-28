@@ -3,6 +3,7 @@ import type { RuntimeContent } from "../content/runtimeContent";
 import { selectTextureAtlasVariant } from "../content/textureAtlas";
 import { preloadFeedbackAudio } from "../platform/feedback";
 import { collectGameImageAssets } from "./resourceInventory";
+import { preloadSceneDecorationModels } from "../game/sceneDecorationAssets";
 
 export type ResourceLoadingStage = "images" | "audio" | "finishing";
 
@@ -85,6 +86,8 @@ export async function preloadGameResources(
   onUpdate({ progress: 0.86, stage: "audio" });
   const audio = await preloadFeedbackAudio();
   if (audio.some((buffer) => buffer === null)) throw new Error("Audio preload failed");
+  onUpdate({ progress: 0.92, stage: "finishing" });
+  await preloadSceneDecorationModels();
   onUpdate({ progress: 0.96, stage: "finishing" });
 
   if (document.fonts?.ready) {

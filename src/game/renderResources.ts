@@ -7,6 +7,7 @@ export function disposeTextureResources(textures: Iterable<THREE.Texture | null 
 }
 
 export function disposeSceneGraphResources(root: THREE.Object3D) {
+  root.userData.resourcesDisposed = true;
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
   root.traverse((object) => {
