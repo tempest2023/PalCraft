@@ -4,6 +4,7 @@ import {
   aimGuideLengthForArena,
   launchPowerScaleForLauncher,
   launcherVisualDiameterForDock,
+  launcherWorldX,
   launcherWorldY,
   responsiveArenaMetrics,
 } from "./arenaLayout";
@@ -31,6 +32,20 @@ describe("responsive arena layout", () => {
     const launcherY = launcherWorldY(metrics, 668);
 
     expect(launcherY * metrics.scale).toBeCloseTo(668);
+  });
+
+  it("maps the DOM launcher center onto the exact world-space horizontal origin", () => {
+    const portrait = responsiveArenaMetrics(390, 714);
+    expect(launcherWorldX(portrait, 390, 195)).toBeCloseTo(360);
+
+    const landscape = responsiveArenaMetrics(760, 430);
+    expect(launcherWorldX(landscape, 760, 380)).toBeCloseTo(360);
+  });
+
+  it("uses the authored launcher position only until a DOM measurement is available", () => {
+    const metrics = responsiveArenaMetrics(390, 714);
+    expect(launcherWorldX(metrics, 390, undefined, 332)).toBe(332);
+    expect(launcherWorldX(metrics, 390, 195, 332)).toBeCloseTo(360);
   });
 
   it("increases launch power as the responsive launcher moves farther from the danger zone", () => {

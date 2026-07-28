@@ -41,6 +41,7 @@ import {
   aimGuideLengthForArena,
   launchPowerScaleForLauncher,
   launcherVisualDiameterForDock,
+  launcherWorldX,
   launcherWorldY,
   responsiveArenaMetrics,
   type ResponsiveArenaMetrics,
@@ -346,7 +347,7 @@ export class GameSession {
     const initialLauncherAnchor = this.measureLauncherDockAnchor();
     this.arenaHeight = initialArena.worldHeight;
     this.launcherPoint.set(
-      this.layout.launcher.x,
+      launcherWorldX(initialArena, this.host.clientWidth, initialLauncherAnchor?.centerX, this.layout.launcher.x),
       launcherWorldY(initialArena, initialLauncherAnchor?.centerY),
     );
     this.aimPoint.set(
@@ -2154,6 +2155,11 @@ export class GameSession {
     const launcherRect = launcherCore.getBoundingClientRect();
     if (hostRect.width <= 0 || hostRect.height <= 0 || launcherRect.height <= 0) return undefined;
     return {
+      centerX: (
+        launcherRect.left
+        + launcherRect.width / 2
+        - hostRect.left
+      ) * (this.host.clientWidth / hostRect.width),
       centerY: (
         launcherRect.top
         + launcherRect.height / 2
@@ -2179,12 +2185,20 @@ export class GameSession {
     // is used only to align the DOM launcher through the desktop shell's zoom.
     const metrics = this.measureArena();
     const launcherAnchor = this.measureLauncherDockAnchor();
+    const nextLauncherX = launcherWorldX(
+      metrics,
+      this.host.clientWidth,
+      launcherAnchor?.centerX,
+      this.layout.launcher.x,
+    );
     const nextLauncherY = launcherWorldY(metrics, launcherAnchor?.centerY);
     const heightChanged = Math.abs(metrics.worldHeight - this.arenaHeight) > 0.5;
+    const launcherDeltaX = nextLauncherX - this.launcherPoint.x;
     const launcherDeltaY = nextLauncherY - this.launcherPoint.y;
 
     this.arenaHeight = metrics.worldHeight;
-    this.launcherPoint.set(this.layout.launcher.x, nextLauncherY);
+    this.launcherPoint.set(nextLauncherX, nextLauncherY);
+    this.aimPoint.x += launcherDeltaX;
     this.aimPoint.y += launcherDeltaY;
     this.camera.bottom = WORLD_HEIGHT / 2 - this.arenaHeight;
     this.camera.updateProjectionMatrix();
