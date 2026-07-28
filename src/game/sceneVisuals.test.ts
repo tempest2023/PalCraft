@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { grasslandScene, mainlineScenes, oceanScene, scenes } from "../content/gameContent";
+import { WORLD_HEIGHT, WORLD_WIDTH } from "./constants";
 import { buildSceneVisuals, updateSceneVisuals } from "./sceneVisuals";
 
 describe("scene visuals", () => {
@@ -48,18 +49,60 @@ describe("scene visuals", () => {
   it("gives every mainline biome its own 3D ecological identity", () => {
     const toScene = (x: number, y: number) => new THREE.Vector3(x, y, 0);
     const themes = mainlineScenes.map((scene) => buildSceneVisuals(scene, toScene).userData.theme as string);
+    const modelSignatures = new Set<string>();
     expect(new Set(themes).size).toBe(mainlineScenes.length);
 
     for (const scene of mainlineScenes) {
       const group = buildSceneVisuals(scene, toScene);
+      const concreteModels: THREE.Group[] = [];
       const volumetricMeshes: THREE.Mesh[] = [];
       group.traverse((object) => {
+        if (object instanceof THREE.Group && object.name.startsWith("decor:model:")) concreteModels.push(object);
         if (!(object instanceof THREE.Mesh) || object instanceof THREE.InstancedMesh) return;
         if (["PlaneGeometry", "CircleGeometry", "RingGeometry"].includes(object.geometry.type)) return;
         volumetricMeshes.push(object);
       });
+      expect(concreteModels.length, scene.id).toBeGreaterThanOrEqual(6);
       expect(volumetricMeshes.length, scene.id).toBeGreaterThan(0);
+
+      const modelTypes = new Set(concreteModels.map((model) => model.userData.modelType as string));
+      expect(modelTypes.size, scene.id).toBeGreaterThan(0);
+      modelSignatures.add([...modelTypes].sort().join("|"));
+      for (const model of concreteModels) {
+        expect(model.position.x <= 100 || model.position.x >= WORLD_WIDTH - 100, `${scene.id}:${model.name}`).toBe(true);
+        const coloredVolumes: THREE.Mesh[] = [];
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          if (object.material instanceof THREE.MeshStandardMaterial && !["PlaneGeometry", "CircleGeometry", "RingGeometry"].includes(object.geometry.type)) {
+            coloredVolumes.push(object);
+          }
+        });
+        expect(coloredVolumes.length, `${scene.id}:${model.name}`).toBeGreaterThan(0);
+      }
     }
+    expect(modelSignatures.size).toBe(mainlineScenes.length);
+  });
+
+  it("places colored grass and wildflowers on both sides and in the lower corners of the first map", () => {
+    const toScene = (x: number, y: number) => new THREE.Vector3(x, y, 0);
+    const group = buildSceneVisuals(grasslandScene, toScene);
+    const grass = group.children.filter((child) => child.name === "decor:model:grass-clump") as THREE.Group[];
+    const flowers = group.children.filter((child) => child.name === "decor:model:wildflower-cluster") as THREE.Group[];
+    const models = [...grass, ...flowers];
+
+    expect(grass).toHaveLength(6);
+    expect(flowers).toHaveLength(4);
+    expect(models.some((model) => model.position.x < 100)).toBe(true);
+    expect(models.some((model) => model.position.x > WORLD_WIDTH - 100)).toBe(true);
+    expect(models.filter((model) => model.position.y > WORLD_HEIGHT - 160).length).toBeGreaterThanOrEqual(2);
+
+    const colors = new Set<number>();
+    models.forEach((model) => model.traverse((object) => {
+      if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
+        colors.add(object.material.color.getHex());
+      }
+    }));
+    expect(colors.size).toBeGreaterThanOrEqual(6);
   });
 
   it("animates water ripples and pal shadows while respecting reduced motion", () => {
