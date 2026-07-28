@@ -8,13 +8,13 @@ describe("BalanceConfigSchema", () => {
     expect(balanceConfig.routeCurves.renderDiameters.slice(3)).toEqual([216, 260, 312, 376]);
     expect(Object.values(balanceConfig.routeGenerationWeights).reduce((sum, value) => sum + value, 0)).toBeCloseTo(1);
     expect(balanceConfig.economy).toMatchObject({
-      mergeCoinsPerTier: 0.25,
-      firstRouteCompletionCoins: 45,
-      repeatRouteCompletionCoins: 15,
+      orderCoinsByTier: [2, 5, 10, 20, 40, 85, 220],
+      mergeCoinsByTier: [0, 0, 0, 1, 4, 12, 30],
+      rerollCostsByLevel: [10, 8, 6, 5, 4, 3],
     });
     expect(balanceConfig.contentGate).toMatchObject({
-      minimumAverageCoins: 14,
-      maximumAverageCoins: 45,
+      minimumAverageCoins: 80,
+      maximumAverageCoins: 120,
     });
   });
 
@@ -22,7 +22,6 @@ describe("BalanceConfigSchema", () => {
     expect(BalanceConfigSchema.safeParse({
       routeCurves: {
         renderDiameters: [64, 96, 128],
-        deliveryValues: [8, 18, 38, 78],
         spawnWeights: [70, 30, 0],
       },
       routeGenerationWeights: {

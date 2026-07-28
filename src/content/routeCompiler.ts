@@ -82,7 +82,6 @@ export function compileRouteAuthoring(
         frictionAir: Math.max(0.018, 0.034 - index * 0.002),
         restitution: Math.max(0.16, 0.47 - index * 0.045 + authoring.bounceOffset),
         spawnWeight: spawnWeight(index, authoring.tierCount),
-        deliveryValue: Math.round(curveValue(routeCurves.deliveryValues, index, authoring.tierCount)),
         rarity: pal.gameplay.rarity,
       };
     }),

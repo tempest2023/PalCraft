@@ -12,13 +12,20 @@ const RouteGenerationWeightsSchema = z.object({
   }
 });
 
+const nondecreasing = (values: readonly number[]) => values.every((value, index) => index === 0 || value >= values[index - 1]);
+const nonincreasing = (values: readonly number[]) => values.every((value, index) => index === 0 || value <= values[index - 1]);
+
+const LevelCurveSchema = z.array(z.number().nonnegative()).length(6);
+const UpgradeCostCurveSchema = z.array(z.number().int().nonnegative()).length(5).refine(nondecreasing, {
+  message: "Upgrade costs must be nondecreasing",
+});
+
 export const BalanceConfigSchema = z.object({
   routeCurves: z.object({
     renderDiameters: z.array(z.number().positive()).min(3),
-    deliveryValues: z.array(z.number().int().nonnegative()).min(3),
     spawnWeights: z.array(z.number().nonnegative()).min(3),
   }).superRefine((curves, context) => {
-    const lengths = [curves.renderDiameters.length, curves.deliveryValues.length, curves.spawnWeights.length];
+    const lengths = [curves.renderDiameters.length, curves.spawnWeights.length];
     if (new Set(lengths).size !== 1) {
       context.addIssue({ code: "custom", message: "Route balance curves must have equal lengths" });
     }
@@ -39,18 +46,33 @@ export const BalanceConfigSchema = z.object({
     maximumPeakEntities: z.number().int().positive(),
   }),
   economy: z.object({
-    mergeCoinsPerTier: z.number().nonnegative(),
-    firstRouteCompletionCoins: z.number().int().nonnegative(),
-    repeatRouteCompletionCoins: z.number().int().nonnegative(),
-    orderRewardPerLedgerLevel: z.number().min(0).max(1),
-    upgradeCostGrowthPerLevel: z.number().nonnegative(),
+    orderCoinsByTier: z.array(z.number().int().nonnegative()).length(7).refine(nondecreasing),
+    orderMultipliersByLedgerLevel: LevelCurveSchema.refine(nondecreasing),
+    doubleOrderChanceByLedgerLevel: LevelCurveSchema.refine(nondecreasing),
+    mergeCoinsByTier: z.array(z.number().int().nonnegative()).length(7).refine(nondecreasing),
+    mergeComboMultipliers: z.array(z.number().positive()).length(5).refine(nondecreasing),
+    rerollCostsByLevel: z.array(z.number().int().nonnegative()).length(6).refine(nonincreasing),
+    firstCompletionCoinsByCampaignOrder: z.array(z.number().int().nonnegative()).length(10).refine(nondecreasing),
+    repeatCompletionCoinsByCampaignOrder: z.array(z.number().int().nonnegative()).length(10).refine(nondecreasing),
+    upgradeCosts: z.object({
+      "field-capacitor": UpgradeCostCurveSchema,
+      "trade-ledger": UpgradeCostCurveSchema,
+      "signal-lens": UpgradeCostCurveSchema,
+      "magnet-coil": UpgradeCostCurveSchema,
+      "shake-amplifier": UpgradeCostCurveSchema,
+      "launcher-cooler": UpgradeCostCurveSchema,
+    }),
+  }).superRefine((economy, context) => {
+    const expectedRepeats = economy.firstCompletionCoinsByCampaignOrder.map((value) => Math.round(value * 0.3));
+    if (expectedRepeats.some((value, index) => value !== economy.repeatCompletionCoinsByCampaignOrder[index])) {
+      context.addIssue({ code: "custom", path: ["repeatCompletionCoinsByCampaignOrder"], message: "Repeat completion rewards must equal 30% of first completion rewards" });
+    }
   }),
 });
 
 export const balanceConfig = BalanceConfigSchema.parse({
   routeCurves: {
     renderDiameters: [64, 76, 90, 216, 260, 312, 376],
-    deliveryValues: [8, 18, 38, 78, 160, 340, 888],
     spawnWeights: [62, 28, 10, 0, 0, 0, 0],
   },
   routeGenerationWeights: {
@@ -60,25 +82,36 @@ export const balanceConfig = BalanceConfigSchema.parse({
     rarityCurve: 0.12,
   },
   routeDifficulty: {
-    easy: { score: 0.85, rewardMultiplier: 0.92 },
+    easy: { score: 0.85, rewardMultiplier: 0.9 },
     normal: { score: 1, rewardMultiplier: 1 },
-    hard: { score: 1.2, rewardMultiplier: 1.18 },
+    hard: { score: 1.2, rewardMultiplier: 1.15 },
   },
   contentGate: {
     runsPerCombination: 20,
     minimumCompletionRate: 0.9,
     maximumAverageSeconds: 120,
-    minimumAverageCoins: 14,
-    maximumAverageCoins: 45,
+    minimumAverageCoins: 80,
+    maximumAverageCoins: 120,
     maximumOverloadRunRate: 0.5,
     maximumPeakEntities: 20,
   },
   economy: {
-    mergeCoinsPerTier: 0.25,
-    firstRouteCompletionCoins: 45,
-    repeatRouteCompletionCoins: 15,
-    orderRewardPerLedgerLevel: 0.1,
-    upgradeCostGrowthPerLevel: 0.85,
+    orderCoinsByTier: [2, 5, 10, 20, 40, 85, 220],
+    orderMultipliersByLedgerLevel: [1, 1.05, 1.1, 1.15, 1.2, 1.25],
+    doubleOrderChanceByLedgerLevel: [0.08, 0.1, 0.12, 0.14, 0.16, 0.18],
+    mergeCoinsByTier: [0, 0, 0, 1, 4, 12, 30],
+    mergeComboMultipliers: [1, 1.15, 1.3, 1.45, 1.6],
+    rerollCostsByLevel: [10, 8, 6, 5, 4, 3],
+    firstCompletionCoinsByCampaignOrder: [100, 120, 150, 180, 220, 260, 320, 380, 460, 600],
+    repeatCompletionCoinsByCampaignOrder: [30, 36, 45, 54, 66, 78, 96, 114, 138, 180],
+    upgradeCosts: {
+      "field-capacitor": [120, 200, 320, 480, 680],
+      "trade-ledger": [140, 230, 360, 540, 750],
+      "signal-lens": [80, 130, 200, 300, 430],
+      "magnet-coil": [100, 170, 270, 410, 580],
+      "shake-amplifier": [100, 170, 270, 410, 580],
+      "launcher-cooler": [130, 210, 340, 510, 710],
+    },
   },
 });
 

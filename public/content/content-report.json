@@ -1,14 +1,51 @@
 {
-  "schemaVersion": 1,
-  "contentVersion": "content-0.7.0",
-  "generatedAt": "2026-07-24T03:40:55.095Z",
+  "schemaVersion": 2,
+  "contentVersion": "content-0.8.0",
+  "generatedAt": "2026-07-27T08:04:35.896Z",
+  "economy": {
+    "orderCoinsByTier": [
+      2,
+      5,
+      10,
+      20,
+      40,
+      85,
+      220
+    ],
+    "mergeCoinsByTier": [
+      0,
+      0,
+      0,
+      1,
+      4,
+      12,
+      30
+    ],
+    "doubleOrderChanceByLedgerLevel": [
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18
+    ],
+    "rerollCostsByLevel": [
+      10,
+      8,
+      6,
+      5,
+      4,
+      3
+    ],
+    "totalUpgradeCost": 9920
+  },
   "routes": [
     {
       "id": "wind-island-route",
       "displayName": "风岛森语",
       "difficulty": "easy",
       "difficultyScore": 0.85,
-      "rewardMultiplier": 0.92,
+      "rewardMultiplier": 0.9,
       "sceneTags": [
         "nature",
         "starter",
@@ -43,15 +80,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -72,7 +100,7 @@
       "displayName": "翠竹灵踪",
       "difficulty": "easy",
       "difficultyScore": 0.85,
-      "rewardMultiplier": 0.92,
+      "rewardMultiplier": 0.9,
       "sceneTags": [
         "nature",
         "flying"
@@ -105,15 +133,6 @@
         112,
         134,
         162
-      ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
       ],
       "spawnWeights": [
         62,
@@ -170,15 +189,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -233,15 +243,6 @@
         112,
         134,
         162
-      ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
       ],
       "spawnWeights": [
         62,
@@ -298,15 +299,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -327,7 +319,7 @@
       "displayName": "极霜天路",
       "difficulty": "hard",
       "difficultyScore": 1.2,
-      "rewardMultiplier": 1.18,
+      "rewardMultiplier": 1.15,
       "sceneTags": [
         "ice",
         "flying"
@@ -361,15 +353,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -390,7 +373,7 @@
       "displayName": "月樱巡礼",
       "difficulty": "hard",
       "difficultyScore": 1.2,
-      "rewardMultiplier": 1.18,
+      "rewardMultiplier": 1.15,
       "sceneTags": [
         "nature",
         "summer",
@@ -425,15 +408,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -454,7 +428,7 @@
       "displayName": "天坠回响",
       "difficulty": "hard",
       "difficultyScore": 1.2,
-      "rewardMultiplier": 1.18,
+      "rewardMultiplier": 1.15,
       "sceneTags": [
         "dark",
         "electric",
@@ -489,15 +463,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -518,7 +483,7 @@
       "displayName": "天阳飞升",
       "difficulty": "hard",
       "difficultyScore": 1.2,
-      "rewardMultiplier": 1.18,
+      "rewardMultiplier": 1.15,
       "sceneTags": [
         "flying",
         "legendary",
@@ -553,15 +518,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -582,7 +538,7 @@
       "displayName": "终星树冠",
       "difficulty": "hard",
       "difficultyScore": 1.2,
-      "rewardMultiplier": 1.18,
+      "rewardMultiplier": 1.15,
       "sceneTags": [
         "dark",
         "dragon",
@@ -618,15 +574,6 @@
         134,
         162
       ],
-      "deliveryValues": [
-        8,
-        18,
-        38,
-        78,
-        160,
-        340,
-        888
-      ],
       "spawnWeights": [
         62,
         28,
@@ -651,7 +598,9 @@
       "approvedRouteIds": [
         "wind-island-route"
       ],
-      "modifierType": "surface-friction"
+      "modifierType": "surface-friction",
+      "firstCompletionCoins": 100,
+      "repeatCompletionCoins": 30
     },
     {
       "id": "bamboo-valley",
@@ -660,7 +609,9 @@
       "approvedRouteIds": [
         "bamboo-valley-route"
       ],
-      "modifierType": "flow-zone"
+      "modifierType": "flow-zone",
+      "firstCompletionCoins": 120,
+      "repeatCompletionCoins": 36
     },
     {
       "id": "tide-islands",
@@ -669,7 +620,9 @@
       "approvedRouteIds": [
         "tide-islands-route"
       ],
-      "modifierType": "flow-zone"
+      "modifierType": "flow-zone",
+      "firstCompletionCoins": 150,
+      "repeatCompletionCoins": 45
     },
     {
       "id": "obsidian-wastes",
@@ -678,7 +631,9 @@
       "approvedRouteIds": [
         "obsidian-route"
       ],
-      "modifierType": "impulse-zone"
+      "modifierType": "impulse-zone",
+      "firstCompletionCoins": 180,
+      "repeatCompletionCoins": 54
     },
     {
       "id": "sandstone-plateau",
@@ -687,7 +642,9 @@
       "approvedRouteIds": [
         "sandstone-route"
       ],
-      "modifierType": "surface-friction"
+      "modifierType": "surface-friction",
+      "firstCompletionCoins": 220,
+      "repeatCompletionCoins": 66
     },
     {
       "id": "silver-snow",
@@ -696,7 +653,9 @@
       "approvedRouteIds": [
         "silver-snow-route"
       ],
-      "modifierType": "surface-friction"
+      "modifierType": "surface-friction",
+      "firstCompletionCoins": 260,
+      "repeatCompletionCoins": 78
     },
     {
       "id": "sakura-island",
@@ -705,7 +664,9 @@
       "approvedRouteIds": [
         "sakura-island-route"
       ],
-      "modifierType": "reward-zone"
+      "modifierType": "reward-zone",
+      "firstCompletionCoins": 320,
+      "repeatCompletionCoins": 96
     },
     {
       "id": "fallen-realm",
@@ -714,7 +675,9 @@
       "approvedRouteIds": [
         "fallen-realm-route"
       ],
-      "modifierType": "impulse-zone"
+      "modifierType": "impulse-zone",
+      "firstCompletionCoins": 380,
+      "repeatCompletionCoins": 114
     },
     {
       "id": "sunshine-realm",
@@ -723,7 +686,9 @@
       "approvedRouteIds": [
         "sunshine-route"
       ],
-      "modifierType": "reward-zone"
+      "modifierType": "reward-zone",
+      "firstCompletionCoins": 460,
+      "repeatCompletionCoins": 138
     },
     {
       "id": "world-tree",
@@ -732,7 +697,9 @@
       "approvedRouteIds": [
         "world-tree-route"
       ],
-      "modifierType": "reward-zone"
+      "modifierType": "reward-zone",
+      "firstCompletionCoins": 600,
+      "repeatCompletionCoins": 180
     },
     {
       "id": "wildlife-sanctuary-1",
@@ -741,7 +708,9 @@
       "approvedRouteIds": [
         "world-tree-route"
       ],
-      "modifierType": "reward-zone"
+      "modifierType": "reward-zone",
+      "firstCompletionCoins": 600,
+      "repeatCompletionCoins": 180
     },
     {
       "id": "wildlife-sanctuary-2",
@@ -750,7 +719,9 @@
       "approvedRouteIds": [
         "world-tree-route"
       ],
-      "modifierType": "reward-zone"
+      "modifierType": "reward-zone",
+      "firstCompletionCoins": 600,
+      "repeatCompletionCoins": 180
     },
     {
       "id": "wildlife-sanctuary-3",
@@ -759,7 +730,9 @@
       "approvedRouteIds": [
         "world-tree-route"
       ],
-      "modifierType": "reward-zone"
+      "modifierType": "reward-zone",
+      "firstCompletionCoins": 600,
+      "repeatCompletionCoins": 180
     },
     {
       "id": "oil-rig",
@@ -768,7 +741,9 @@
       "approvedRouteIds": [
         "world-tree-route"
       ],
-      "modifierType": "reward-zone"
+      "modifierType": "reward-zone",
+      "firstCompletionCoins": 600,
+      "repeatCompletionCoins": 180
     }
   ]
 }

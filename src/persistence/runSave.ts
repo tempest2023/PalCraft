@@ -16,12 +16,13 @@ const SavedPalSchema = z.object({
 const SavedOrderSchema = z.object({
   tier: z.number().int().positive(),
   reward: z.number().int().nonnegative(),
+  rewardMultiplier: z.number().positive(),
   doubleReward: z.boolean().default(false),
   ageTicks: z.number().int().nonnegative().default(0),
 });
 
 export const RunSaveSchema = z.object({
-  schemaVersion: z.literal(5),
+  schemaVersion: z.literal(6),
   contentVersion: z.string(),
   sceneId: z.string(),
   layoutVariantId: z.string().min(1),
@@ -41,57 +42,6 @@ export const RunSaveSchema = z.object({
   updatedAt: z.number().int().positive(),
 });
 
-const LegacyRunSaveV4Schema = RunSaveSchema.omit({ schemaVersion: true }).extend({
-  schemaVersion: z.literal(4),
-});
-
-const LegacyRunSaveV3Schema = z.object({
-  schemaVersion: z.literal(3),
-  contentVersion: z.string(),
-  sceneId: z.string(),
-  layoutVariantId: z.string().min(1),
-  routeId: z.string(),
-  rngState: z.number().int().nonnegative(),
-  tick: z.number().int().nonnegative(),
-  nextTier: z.number().int().positive(),
-  orderTiers: z.array(z.number().int().positive()).min(1).max(2),
-  highestTier: z.number().int().positive(),
-  magnetCooldownTicks: z.number().int().nonnegative(),
-  shakeCooldownTicks: z.number().int().nonnegative(),
-  entities: z.array(SavedPalSchema).max(100),
-  updatedAt: z.number().int().positive(),
-});
-
-const LegacyRunSaveV2Schema = z.object({
-  schemaVersion: z.literal(2),
-  contentVersion: z.string(),
-  sceneId: z.string(),
-  routeId: z.string(),
-  rngState: z.number().int().nonnegative(),
-  tick: z.number().int().nonnegative(),
-  nextTier: z.number().int().positive(),
-  orderTiers: z.array(z.number().int().positive()).min(1).max(2),
-  highestTier: z.number().int().positive(),
-  magnetCooldownTicks: z.number().int().nonnegative(),
-  shakeCooldownTicks: z.number().int().nonnegative(),
-  entities: z.array(SavedPalSchema).max(100),
-  updatedAt: z.number().int().positive(),
-});
-
-const LegacyRunSaveSchema = z.object({
-  schemaVersion: z.literal(1),
-  contentVersion: z.string(),
-  sceneId: z.string(),
-  routeId: z.string(),
-  rngState: z.number().int().nonnegative(),
-  tick: z.number().int().nonnegative(),
-  nextTier: z.number().int().positive(),
-  orderTier: z.number().int().positive(),
-  highestTier: z.number().int().positive(),
-  entities: z.array(SavedPalSchema).max(100),
-  updatedAt: z.number().int().positive(),
-});
-
 export type RunSave = z.infer<typeof RunSaveSchema>;
 
 export function hasPersistableOrders(orders: readonly unknown[]) {
@@ -100,58 +50,7 @@ export function hasPersistableOrders(orders: readonly unknown[]) {
 
 export function migrateRunSave(input: unknown): RunSave | null {
   const current = RunSaveSchema.safeParse(input);
-  if (current.success) return current.data;
-  const legacyV4 = LegacyRunSaveV4Schema.safeParse(input);
-  if (legacyV4.success) return { ...legacyV4.data, schemaVersion: 5 };
-  const legacyV3 = LegacyRunSaveV3Schema.safeParse(input);
-  if (legacyV3.success) {
-    const { orderTiers, ...rest } = legacyV3.data;
-    return {
-      ...rest,
-      schemaVersion: 5,
-      orders: orderTiers.map((tier) => ({ tier, reward: 0, doubleReward: false, ageTicks: 0 })),
-      ordersCompletedThisRun: 0,
-      coinsEarnedThisRun: 0,
-      mergeCounts: {},
-      throwCooldownTicks: 0,
-    };
-  }
-  const legacyV2 = LegacyRunSaveV2Schema.safeParse(input);
-  if (legacyV2.success) {
-    const { orderTiers, ...rest } = legacyV2.data;
-    return {
-      ...rest,
-      schemaVersion: 5,
-      layoutVariantId: "legacy-default",
-      orders: orderTiers.map((tier) => ({ tier, reward: 0, doubleReward: false, ageTicks: 0 })),
-      ordersCompletedThisRun: 0,
-      coinsEarnedThisRun: 0,
-      mergeCounts: {},
-      throwCooldownTicks: 0,
-    };
-  }
-  const legacy = LegacyRunSaveSchema.safeParse(input);
-  if (!legacy.success) return null;
-  return {
-    schemaVersion: 5,
-    contentVersion: legacy.data.contentVersion,
-    sceneId: legacy.data.sceneId,
-    layoutVariantId: "legacy-default",
-    routeId: legacy.data.routeId,
-    rngState: legacy.data.rngState,
-    tick: legacy.data.tick,
-    nextTier: legacy.data.nextTier,
-    orders: [{ tier: legacy.data.orderTier, reward: 0, doubleReward: false, ageTicks: 0 }],
-    highestTier: legacy.data.highestTier,
-    ordersCompletedThisRun: 0,
-    coinsEarnedThisRun: 0,
-    mergeCounts: {},
-    throwCooldownTicks: 0,
-    magnetCooldownTicks: 0,
-    shakeCooldownTicks: 0,
-    entities: legacy.data.entities,
-    updatedAt: legacy.data.updatedAt,
-  };
+  return current.success ? current.data : null;
 }
 
 export function loadRunSave(): RunSave | null {
@@ -159,7 +58,10 @@ export function loadRunSave(): RunSave | null {
     const raw = readPersistenceRecord("run");
     if (!raw) return null;
     const migrated = migrateRunSave(JSON.parse(raw));
-    if (!migrated) return null;
+    if (!migrated) {
+      clearRunSave();
+      return null;
+    }
     saveRun(migrated);
     return migrated;
   } catch {

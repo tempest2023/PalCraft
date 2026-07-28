@@ -16,13 +16,13 @@
 - Zod 校验的投掷/技能命令队列与 64 条有界领域事件日志，所有命令在固定物理 Tick 开头执行。
 - 成功音效与触觉由注入的 Event Sink 根据领域事件统一映射；规则分支不直接调用平台反馈。
 - 单一 `RunPhase` 状态机约束 loading/ready/aiming/resolving/paused/overload/completed，避免多个布尔状态产生非法组合。
-- 单订单起步，并可通过永久研究升级为双订单；订单收益和路线首通奖励进入长期经济循环。
-- 四项永久升级：双轨档案台、场域电容、协会账簿和讯号棱镜。
-- 同类磁吸、场地震荡和付费重抽，冷却或费用会受到研究等级影响。
-- 主动技能的费用、冷却、最低值、每级缩减和等级上限由 Skill Definition Schema 描述，效果逻辑只实现行为。
+- 单订单逐单生成；订单收益、合成奖励和场景首通奖励共同进入长期经济循环。
+- 六项永久升级：场域电容、协会账簿、讯号棱镜、磁吸线圈、风场增压器和发射台冷却器。
+- 重抽开局可用；通关风起之岛解锁升空气流，通关翠竹溪谷解锁同类磁吸，对应研究随后开放。
+- 主动技能的逐级冷却、解锁关卡和等级上限由 Skill Definition Schema 描述，效果逻辑只实现行为。
 - 事件驱动的新手调查指南，覆盖投掷、合成、订单交付和技能使用。
 - 合成音效、触觉反馈、减少动态和高对比设置。
-- 本地图鉴、最近路线防重复选择、路线完成记录、Profile v1→v2→v3 与 Run Save v1→v2→v3→v4→v5 迁移、布局、固化订单奖励、实体祝福状态和断点棋盘恢复。
+- 本地图鉴、最近路线防重复选择、路线完成记录、Profile/Run Save v6 校验、布局、固化订单奖励、实体祝福状态和断点棋盘恢复；旧版本存档直接废弃并重建。
 - 内容版本变化时先协调仍存在的场地/路线/Tier；移除的布局回退到场地默认布局，只有无法解析引用的单局才安全放弃。
 - Web 原子缓存与 Tauri 应用数据目录双层持久化，带时间戳冲突选择、上一版备份和删除墓碑。
 - `GameSession` 只依赖注入的 RunRepository 与 FeedbackPort；React 组合具体 Web/Tauri 存储及音效/触觉适配器。
@@ -32,14 +32,14 @@
 - 可开关的开发诊断 HUD，显示 FPS、Tick、物理耗时、刚体、Draw Calls、RNG、贴图来源和最近领域事件。
 - 固定 Seed 无渲染平衡模拟，批量比较全部 54 个批准场地/布局/路线组合的完成时间、收益和过载率。
 - 内容校验自动对 54 个组合执行配置化的小样本确定性门禁，限制完成率、平均时长、收益、过载率和实体峰值。
-- 真实 Matter.js 30 分钟耐久模拟，覆盖障碍、传感器、场地脉冲、速度门限和越界回收。
+- 真实 Matter.js 10 分钟单局耐久模拟，覆盖障碍、传感器、场地脉冲、速度门限和越界回收。
 - Pal Authoring 目录、固定路线编译器和带剪枝评分的候选路线生成器；候选不会在玩家开局时临时搜索。
 - 路线成长曲线与候选评分权重集中在经 Schema 校验的平衡配置；运行时为 Pal/Tier/下一 Tier 建立 O(1) 只读索引。
-- 合成、首通/重复通关、订单成长和研究成本曲线等经济参数统一由 BalanceConfig 提供。
+- 合成、双倍订单概率、首通/重复通关、订单成长、重抽费用和研究成本曲线等经济参数统一由 BalanceConfig 提供。
 - 每条运行路线携带编译后的难度分与奖励倍率，正式订单和无渲染模拟消费同一数值。
 - 构建阶段生成带 SHA-256 的 RuntimeContent；Web/Tauri 启动时校验 Schema、版本和内容完整性。
 - 发布运行时把已验签 RuntimeContent 直接注入 App/GameSession，图鉴也从运行路线派生，不再回读 Authoring 源模块。
-- 构建同步生成 `content-report.json`，固化每条路线的成长曲线、难度、素材覆盖、警告及场地兼容关系。
+- 构建同步生成 `content-report.json`，固化经济曲线、每条路线的成长曲线、难度、素材覆盖、警告及场地兼容关系。
 - 外部 Pal DB/Wiki/官方元数据先进入容错的 SourcePal 快照 Schema，保留原始 ID、来源版本和原始字段，再映射到内部 `speciesId`。
 - 24 个来自 Palworld Wiki 的 512×512 透明游戏图标，Asset Manifest 记录来源页、上游版本、本地哈希和尺寸。
 - 128/256 两档 WebP 运行时纹理图集，按设备像素比选择；源哈希、UV、尺寸和文件哈希进入构建门禁。
@@ -74,6 +74,8 @@ Web 生产构建与本地预览：
 bun run build
 bun run preview
 ```
+
+新版经济、玩家通关节奏与推荐升级路线可直接查看 [远征经济手册](public/economy-rebalance.html)；运行开发服务器后访问 `/economy-rebalance.html`。
 
 部署 Web 正式站点时建议设置规范域名，构建会据此生成 canonical、Open Graph URL、游戏结构化数据、`robots.txt` 与 `sitemap.xml`：
 
@@ -328,7 +330,7 @@ bun run assets:import -- \
 ```text
 src/content/       Zod Schema、Pal 目录、路线编译/生成、场地和永久成长
 src/game/          固定步长、Matter.js、Three.js、布局传感器和规则
-src/persistence/   Profile/Run Save、迁移与校验
+src/persistence/   Profile/Run Save、版本与校验
 src/platform/      音效、设备触觉反馈和跨平台持久化适配
 src/simulation/    固定 Seed 无渲染平衡模拟
 src/state/         Zustand HUD 状态

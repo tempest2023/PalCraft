@@ -13,7 +13,6 @@ export const PalTierSchema = z.object({
   frictionAir: z.number().min(0).max(1),
   restitution: z.number().min(0).max(1),
   spawnWeight: z.number().min(0),
-  deliveryValue: z.number().int().min(0),
   rarity: z.number().int().min(1).max(5),
 });
 
@@ -123,6 +122,8 @@ export const SceneSchema = z.object({
     order: z.number().int().positive(),
     sphereAsset: z.string().regex(/^[a-z0-9-]+$/),
     targetOrders: z.number().int().positive(),
+    firstCompletionCoins: z.number().int().nonnegative(),
+    repeatCompletionCoins: z.number().int().nonnegative(),
     story: z.string().min(1),
     victoryStory: z.string().min(1),
     available: z.boolean().default(true),

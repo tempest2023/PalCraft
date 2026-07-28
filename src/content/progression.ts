@@ -12,7 +12,8 @@ export interface UpgradeDefinition {
   eyebrow: string;
   description: string;
   maxLevel: number;
-  baseCost: number;
+  costs: readonly number[];
+  unlockAfterSceneId?: "wind-island" | "bamboo-valley";
 }
 
 export const upgrades: readonly UpgradeDefinition[] = [
@@ -22,15 +23,16 @@ export const upgrades: readonly UpgradeDefinition[] = [
     eyebrow: "EQUIPMENT RECOVERY",
     description: "每级缩短磁吸与升空气流的冷却时间。",
     maxLevel: 5,
-    baseCost: 320,
+    costs: balanceConfig.economy.upgradeCosts["field-capacitor"],
+    unlockAfterSceneId: "wind-island",
   },
   {
     id: "trade-ledger",
     name: "协会账簿",
     eyebrow: "ORDER REWARD",
-    description: "每级提高 10% 的订单调查金币收益。",
+    description: "每级提高订单金币收益与双倍订单出现概率。",
     maxLevel: 5,
-    baseCost: 360,
+    costs: balanceConfig.economy.upgradeCosts["trade-ledger"],
   },
   {
     id: "signal-lens",
@@ -38,7 +40,7 @@ export const upgrades: readonly UpgradeDefinition[] = [
     eyebrow: "REROLL COST",
     description: "每级降低下一只帕鲁的重抽费用。",
     maxLevel: 5,
-    baseCost: 260,
+    costs: balanceConfig.economy.upgradeCosts["signal-lens"],
   },
   {
     id: "magnet-coil",
@@ -46,7 +48,8 @@ export const upgrades: readonly UpgradeDefinition[] = [
     eyebrow: "MAGNET RANGE",
     description: "每级扩大同类磁吸的检测范围，满级覆盖整个合成场。",
     maxLevel: 5,
-    baseCost: 300,
+    costs: balanceConfig.economy.upgradeCosts["magnet-coil"],
+    unlockAfterSceneId: "bamboo-valley",
   },
   {
     id: "shake-amplifier",
@@ -54,15 +57,16 @@ export const upgrades: readonly UpgradeDefinition[] = [
     eyebrow: "UPDRAFT POWER",
     description: "每级延长升空气流持续时间并提高向上推力。",
     maxLevel: 5,
-    baseCost: 300,
+    costs: balanceConfig.economy.upgradeCosts["shake-amplifier"],
+    unlockAfterSceneId: "wind-island",
   },
   {
     id: "launcher-cooler",
     name: "发射台冷却器",
     eyebrow: "LAUNCH RECOVERY",
-    description: "每级缩短投射冷却，满级只需 0.1 秒。",
+    description: "每级缩短投射冷却，满级只需 0.25 秒。",
     maxLevel: 5,
-    baseCost: 340,
+    costs: balanceConfig.economy.upgradeCosts["launcher-cooler"],
   },
 ] as const;
 
@@ -71,17 +75,9 @@ const SkillDefinitionSchema = z.object({
   displayName: z.string().min(1),
   upgradeId: z.enum(["field-capacitor", "signal-lens"]),
   maxUpgradeLevel: z.number().int().nonnegative(),
-  cooldown: z.object({
-    baseTicks: z.number().int().positive(),
-    minimumTicks: z.number().int().nonnegative(),
-    reductionPerLevel: z.number().int().nonnegative(),
-  }).optional(),
-  cost: z.object({
-    baseCoins: z.number().int().nonnegative(),
-    minimumCoins: z.number().int().nonnegative(),
-    reductionPerLevel: z.number().int().nonnegative(),
-  }).optional(),
-}).refine((skill) => skill.cooldown || skill.cost, { message: "A skill needs a cooldown, a cost, or both" });
+  unlockAfterSceneId: z.enum(["wind-island", "bamboo-valley"]).optional(),
+  cooldownTicks: z.array(z.number().int().positive()).length(6).optional(),
+});
 
 const SkillCatalogSchema = z.array(SkillDefinitionSchema).length(3).superRefine((skills, context) => {
   if (new Set(skills.map((skill) => skill.id)).size !== skills.length) {
@@ -95,21 +91,22 @@ export const skillDefinitions = SkillCatalogSchema.parse([
     displayName: "同类磁吸",
     upgradeId: "field-capacitor",
     maxUpgradeLevel: 5,
-    cooldown: { baseTicks: 720, minimumTicks: 300, reductionPerLevel: 84 },
+    unlockAfterSceneId: "bamboo-valley",
+    cooldownTicks: [900, 810, 720, 630, 540, 450],
   },
   {
     id: "updraft",
     displayName: "升空气流",
     upgradeId: "field-capacitor",
     maxUpgradeLevel: 5,
-    cooldown: { baseTicks: 900, minimumTicks: 360, reductionPerLevel: 108 },
+    unlockAfterSceneId: "wind-island",
+    cooldownTicks: [1200, 1080, 960, 840, 720, 600],
   },
   {
     id: "reroll",
     displayName: "讯号重抽",
     upgradeId: "signal-lens",
     maxUpgradeLevel: 5,
-    cost: { baseCoins: 24, minimumCoins: 4, reductionPerLevel: 4 },
   },
 ]);
 
@@ -120,45 +117,73 @@ function skillDefinition(id: (typeof skillDefinitions)[number]["id"]) {
 }
 
 export function upgradeCost(definition: UpgradeDefinition, currentLevel: number) {
-  return Math.round(definition.baseCost * (1 + currentLevel * balanceConfig.economy.upgradeCostGrowthPerLevel));
+  if (currentLevel >= definition.maxLevel) return 0;
+  return definition.costs[currentLevel] ?? 0;
 }
 
 export function orderRewardMultiplier(profile: Profile) {
-  return 1 + profile.upgrades["trade-ledger"] * balanceConfig.economy.orderRewardPerLedgerLevel;
+  return balanceConfig.economy.orderMultipliersByLedgerLevel[profile.upgrades["trade-ledger"]] ?? 1;
+}
+
+export function doubleOrderChance(profile: Profile) {
+  return balanceConfig.economy.doubleOrderChanceByLedgerLevel[profile.upgrades["trade-ledger"]]
+    ?? balanceConfig.economy.doubleOrderChanceByLedgerLevel[0];
 }
 
 export function rerollCost(profile: Profile) {
-  const definition = skillDefinition("reroll");
-  const cost = definition.cost!;
-  return Math.max(cost.minimumCoins, cost.baseCoins - profile.upgrades[definition.upgradeId] * cost.reductionPerLevel);
+  return balanceConfig.economy.rerollCostsByLevel[profile.upgrades["signal-lens"]]
+    ?? balanceConfig.economy.rerollCostsByLevel[0];
 }
 
 export function magnetCooldownTicks(profile: Profile) {
   const definition = skillDefinition("magnet");
-  const cooldown = definition.cooldown!;
-  return Math.max(cooldown.minimumTicks, cooldown.baseTicks - profile.upgrades[definition.upgradeId] * cooldown.reductionPerLevel);
+  return definition.cooldownTicks?.[profile.upgrades[definition.upgradeId]] ?? 900;
 }
 
 export function updraftCooldownTicks(profile: Profile) {
   const definition = skillDefinition("updraft");
-  const cooldown = definition.cooldown!;
-  return Math.max(cooldown.minimumTicks, cooldown.baseTicks - profile.upgrades[definition.upgradeId] * cooldown.reductionPerLevel);
+  return definition.cooldownTicks?.[profile.upgrades[definition.upgradeId]] ?? 1200;
 }
 
 export function magnetDetectionRange(profile: Profile) {
-  return [384, 640, 880, 1080, 1240, 1400][profile.upgrades["magnet-coil"]] ?? 384;
+  return [360, 520, 700, 900, 1150, 1400][profile.upgrades["magnet-coil"]] ?? 360;
 }
 
 export function updraftDurationTicks(profile: Profile) {
-  return [108, 120, 132, 144, 162, 180][profile.upgrades["shake-amplifier"]] ?? 108;
+  return [96, 111, 126, 141, 162, 180][profile.upgrades["shake-amplifier"]] ?? 96;
 }
 
 export function updraftForceMultiplier(profile: Profile) {
-  return [1, 1.1, 1.2, 1.32, 1.46, 1.6][profile.upgrades["shake-amplifier"]] ?? 1;
+  return [1, 1.1, 1.2, 1.3, 1.42, 1.55][profile.upgrades["shake-amplifier"]] ?? 1;
 }
 
 export function launcherCooldownTicks(profile: Profile) {
-  return [60, 49, 38, 28, 17, 6][profile.upgrades["launcher-cooler"]] ?? 60;
+  return [60, 51, 42, 33, 24, 15][profile.upgrades["launcher-cooler"]] ?? 60;
+}
+
+export type SkillId = (typeof skillDefinitions)[number]["id"];
+
+export function isSkillUnlocked(skillId: SkillId, profile: Pick<Profile, "completedSceneIds">) {
+  const sceneId = skillDefinition(skillId).unlockAfterSceneId;
+  return !sceneId || profile.completedSceneIds.includes(sceneId);
+}
+
+export function isUpgradeUnlocked(definition: UpgradeDefinition, profile: Pick<Profile, "completedSceneIds">) {
+  return !definition.unlockAfterSceneId || profile.completedSceneIds.includes(definition.unlockAfterSceneId);
+}
+
+export function unlockSceneName(sceneId: NonNullable<UpgradeDefinition["unlockAfterSceneId"]>, language: Language = "zh-CN") {
+  return translate(language, sceneId === "wind-island" ? "风起之岛" : "翠竹溪谷");
+}
+
+export function upgradeUnlockDescription(definition: UpgradeDefinition, language: Language = "zh-CN") {
+  return definition.unlockAfterSceneId
+    ? translate(language, "通关 {scene} 后解锁", { scene: unlockSceneName(definition.unlockAfterSceneId, language) })
+    : "";
+}
+
+export function skillsUnlockedByScene(sceneId: string) {
+  return skillDefinitions.filter((definition) => definition.unlockAfterSceneId === sceneId);
 }
 
 function profileAtLevel(upgradeId: UpgradeId, level: number): Profile {
@@ -174,17 +199,20 @@ export function upgradeEffectDescription(upgradeId: UpgradeId, level: number, la
     case "field-capacitor":
       return translate(language, "磁吸 {magnet} 秒 · 气流 {updraft} 秒", { magnet: magnetCooldownTicks(profile) / 60, updraft: updraftCooldownTicks(profile) / 60 });
     case "trade-ledger":
-      return translate(language, "订单金币 +{percent}%", { percent: Math.round((orderRewardMultiplier(profile) - 1) * 100) });
+      return translate(language, "订单金币 +{percent}% · 双倍 {chance}%", {
+        percent: Math.round((orderRewardMultiplier(profile) - 1) * 100),
+        chance: Math.round(doubleOrderChance(profile) * 100),
+      });
     case "signal-lens":
       return translate(language, "重抽消耗 {cost} 金币", { cost: rerollCost(profile) });
     case "magnet-coil":
       return level === 0
-        ? translate(language, "基础范围 384")
+        ? translate(language, "基础范围 360")
         : level >= 5
           ? translate(language, "全场覆盖")
-          : translate(language, "范围 {range}", { range: [384, 640, 880, 1080, 1240][level] ?? 384 });
+          : translate(language, "范围 {range}", { range: [360, 520, 700, 900, 1150][level] ?? 360 });
     case "shake-amplifier":
-      return translate(language, "气流 {seconds} 秒", { seconds: [1.8, 2.0, 2.2, 2.4, 2.7, 3.0][level] ?? 1.8 });
+      return translate(language, "气流 {seconds} 秒", { seconds: [1.6, 1.85, 2.1, 2.35, 2.7, 3.0][level] ?? 1.6 });
     case "launcher-cooler":
       return translate(language, "发射冷却 {seconds} 秒", { seconds: (launcherCooldownTicks(profile) / 60).toFixed(1) });
   }

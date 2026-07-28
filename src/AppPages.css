@@ -222,6 +222,8 @@
   border-radius: 21px;
   box-shadow: 0 3px 0 rgb(23 54 40 / 9%);
 }
+.upgrade-row.is-locked { filter: saturate(.55); }
+.upgrade-row.is-locked .upgrade-icon { background: linear-gradient(145deg, #87958d, #5f7167); }
 .upgrade-icon {
   width: 50px;
   height: 50px;
@@ -255,6 +257,7 @@
 .upgrade-effects { margin-top: 7px; display: grid; gap: 2px; }
 .upgrade-effects small { color: rgb(23 54 40 / 74%); font-size: 8px; font-weight: 800; letter-spacing: 0; }
 .upgrade-effects small + small { color: #a44d34; }
+.upgrade-effects .upgrade-lock-requirement { color: #8b4937; }
 .level-pips i { width: 22px; height: 5px; background: rgb(23 54 40 / 12%); border-radius: 99px; }
 .level-pips i.is-filled { background: var(--sun); }
 

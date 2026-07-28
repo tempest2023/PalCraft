@@ -11,9 +11,10 @@ import {
 } from "matter-js";
 import { loadAssetManifest, loadTextureAtlasManifest, versionedAssetUrl } from "../content/assetCatalog";
 import type { TextureAtlasEntry } from "../content/assetSchemas";
-import { balanceConfig } from "../content/balanceConfig";
 import {
   MAGNET_DURATION_TICKS,
+  doubleOrderChance,
+  isSkillUnlocked,
   magnetDetectionRange,
   magnetCooldownTicks,
   launcherCooldownTicks,
@@ -122,6 +123,7 @@ interface ActiveOrder {
   pal: PalTier;
   createdAtTick: number;
   baseReward: number;
+  rewardMultiplier: number;
   rolledDoubleReward: boolean;
   reward: number;
   doubleReward: boolean;
@@ -349,13 +351,16 @@ export class GameSession {
       this.launcherPoint.y - aimGuideLengthForArena(this.arenaHeight),
     );
     this.nextPal = route.tiers[0];
+    const initialOrderMultiplier = route.rewardMultiplier * orderRewardMultiplier(this.options.getProfile());
+    const initialOrderReward = orderReward(route.tiers[0], initialOrderMultiplier);
     this.orders = [{
       id: "order-0",
       pal: route.tiers[0],
       createdAtTick: 0,
-      baseReward: route.tiers[0].deliveryValue,
+      baseReward: initialOrderReward,
+      rewardMultiplier: initialOrderMultiplier,
       rolledDoubleReward: false,
-      reward: route.tiers[0].deliveryValue,
+      reward: initialOrderReward,
       doubleReward: false,
     }];
     this.engine.gravity.x = 0;
@@ -489,9 +494,9 @@ export class GameSession {
   }
 
   private executeMagnet() {
-    if (this.magnetCooldownTicks > 0) return;
-    this.magnetTicks = MAGNET_DURATION_TICKS;
     const profile = this.options.getProfile();
+    if (!isSkillUnlocked("magnet", profile) || this.magnetCooldownTicks > 0) return;
+    this.magnetTicks = MAGNET_DURATION_TICKS;
     this.magnetCooldownTicks = magnetCooldownTicks(profile);
     const tutorialProfile = recordTutorialEvent(profile, "usedSkill");
     if (tutorialProfile !== profile) this.options.onProfile(tutorialProfile);
@@ -501,8 +506,8 @@ export class GameSession {
   }
 
   private executeUpdraft() {
-    if (this.updraftCooldownTicks > 0) return;
     const profile = this.options.getProfile();
+    if (!isSkillUnlocked("updraft", profile) || this.updraftCooldownTicks > 0) return;
     this.updraftTicks = updraftDurationTicks(profile);
     this.updraftStrength = updraftForceMultiplier(profile);
     this.createUpdraftPulse();
@@ -1274,7 +1279,7 @@ export class GameSession {
     this.highestTier = Math.max(this.highestTier, next.tier);
     const profile = this.options.getProfile();
     const terminal = next.tier === this.route.tiers.length;
-    const mergeReward = mergeCoinReward(next.tier, this.combo, balanceConfig.economy.mergeCoinsPerTier);
+    const mergeReward = mergeCoinReward(next.tier, this.combo);
     this.mergeCounts[next.palId] = (this.mergeCounts[next.palId] ?? 0) + 1;
     this.options.onProfile(recordTutorialEvent({
       ...profile,
@@ -1363,7 +1368,10 @@ export class GameSession {
     if (!fulfilled || entity.state !== "active") return;
     const { x, y } = entity.body.position;
     const profile = this.options.getProfile();
-    const deliveredReward = Math.round(fulfilled.reward * entity.rewardMultiplier);
+    const deliveredReward = orderReward(
+      fulfilled.pal,
+      fulfilled.rewardMultiplier * entity.rewardMultiplier,
+    ) * (fulfilled.doubleReward ? 2 : 1);
     this.ordersCompletedThisRun += 1;
     const updatedProfile = recordTutorialEvent({
       ...profile,
@@ -1660,14 +1668,17 @@ export class GameSession {
   private generateOrder(): ActiveOrder {
     const targetTier = Math.min(this.route.tiers.length, this.orderTierPlan[this.ordersCompletedThisRun] ?? this.route.tiers.length);
     const pal = this.routeIndex.tierByNumber.get(targetTier) ?? this.route.tiers[this.route.tiers.length - 1];
-    const rolledDoubleReward = isDoubleOrderRoll(this.rng.next());
+    const profile = this.options.getProfile();
+    const rolledDoubleReward = isDoubleOrderRoll(this.rng.next(), doubleOrderChance(profile));
     const doubleReward = this.forceDoubleOrders || rolledDoubleReward;
-    const baseReward = this.rewardForOrder(pal);
+    const rewardMultiplier = this.route.rewardMultiplier * orderRewardMultiplier(profile);
+    const baseReward = orderReward(pal, rewardMultiplier);
     return {
       id: `order-${this.tick}-${++this.idCounter}`,
       pal,
       createdAtTick: this.tick,
       baseReward,
+      rewardMultiplier,
       rolledDoubleReward,
       reward: baseReward * (doubleReward ? 2 : 1),
       doubleReward,
@@ -1679,8 +1690,8 @@ export class GameSession {
     const profile = this.options.getProfile();
     const firstCompletion = !profile.completedSceneIds.includes(this.sceneDefinition.id);
     const completionReward = firstCompletion
-      ? balanceConfig.economy.firstRouteCompletionCoins
-      : balanceConfig.economy.repeatRouteCompletionCoins;
+      ? this.sceneDefinition.campaign.firstCompletionCoins
+      : this.sceneDefinition.campaign.repeatCompletionCoins;
     this.coinsEarnedThisRun += completionReward;
     this.options.onProfile({
       ...recordEarnedCoins(profile, completionReward),
@@ -1708,7 +1719,7 @@ export class GameSession {
     // a valid resumable save; persist as soon as the replacement order exists.
     if (this.disposed || this.runPhase.phase === "completed" || !hasPersistableOrders(this.orders)) return;
     this.options.runRepository.save({
-      schemaVersion: 5,
+      schemaVersion: 6,
       contentVersion: this.options.contentVersion,
       sceneId: this.sceneDefinition.id,
       layoutVariantId: this.layout.id,
@@ -1721,6 +1732,7 @@ export class GameSession {
       orders: this.orders.map((order) => ({
         tier: order.pal.tier,
         reward: order.baseReward * (order.rolledDoubleReward ? 2 : 1),
+        rewardMultiplier: order.rewardMultiplier,
         doubleReward: order.rolledDoubleReward,
         ageTicks: Math.max(0, this.tick - order.createdAtTick),
       })),
@@ -1730,7 +1742,6 @@ export class GameSession {
       mergeCounts: this.mergeCounts,
       throwCooldownTicks: this.throwCooldownTicks,
       magnetCooldownTicks: this.magnetCooldownTicks,
-      // Keep the legacy save key so existing v5 runs migrate without data loss.
       shakeCooldownTicks: this.updraftCooldownTicks,
       entities: [...this.entities.values()].filter((entity) => entity.state === "active").map((entity) => ({
         tier: entity.tier.tier,
@@ -1777,12 +1788,16 @@ export class GameSession {
         ? this.rewardForOrder(pal) * (saved.doubleReward ? 2 : 1)
         : saved.reward > 0 ? saved.reward : this.rewardForOrder(pal);
       const baseReward = saved.doubleReward ? savedReward / 2 : savedReward;
+      const rewardMultiplier = restoreTutorialFirstOrder
+        ? this.route.rewardMultiplier * orderRewardMultiplier(this.options.getProfile())
+        : saved.rewardMultiplier;
       const doubleReward = this.forceDoubleOrders || saved.doubleReward;
       return {
         id: `order-restored-${index}`,
         pal,
         createdAtTick: Math.max(0, this.tick - Math.min(this.tick, saved.ageTicks)),
         baseReward,
+        rewardMultiplier,
         rolledDoubleReward: saved.doubleReward,
         reward: baseReward * (doubleReward ? 2 : 1),
         doubleReward,

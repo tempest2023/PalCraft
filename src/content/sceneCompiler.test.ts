@@ -46,7 +46,7 @@ describe("scene compiler", () => {
       visualLayers: [{ kind: "disc", count: 1, size: [1, 2], region: { x: [0, 1], y: [0, 1] }, colorRole: "accent", opacity: 0.2, rotation: 0 }],
       layoutVariants: sceneLayouts["verdant-basin"],
       defaultLayoutVariantId: "meadow-open",
-      campaign: { kind: "mainline", order: 1, sphereAsset: "basic", targetOrders: 15, story: "测试故事", victoryStory: "测试胜利故事", available: true },
+      campaign: { kind: "mainline", order: 1, sphereAsset: "basic", targetOrders: 15, firstCompletionCoins: 100, repeatCompletionCoins: 30, story: "测试故事", victoryStory: "测试胜利故事", available: true },
       routePolicy: { mode: "explicit", routeIds: ["missing-route"], requiredRouteTags: [], excludedRouteIds: [], recommendedRouteId: dragonRoute.id },
       modifier: { type: "surface-friction", zoneId: "meadow-main", label: "测试", strength: 1, alternateDirection: false },
     }, routes)).toThrow(/missing route/);

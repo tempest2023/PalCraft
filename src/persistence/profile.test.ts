@@ -12,7 +12,7 @@ describe("profile migration", () => {
     expect(createDefaultProfile("en-US").settings.language).toBe("en-US");
   });
 
-  it("preserves old 玉藻狐 discoveries when gumoss becomes the 叶泥泥 ID", () => {
+  it("discards discoveries from an old profile schema", () => {
     const legacyProfile = {
       ...structuredClone(defaultProfile),
       schemaVersion: 3,
@@ -21,12 +21,11 @@ describe("profile migration", () => {
 
     const migrated = migrateProfile(legacyProfile);
 
-    expect(migrated.schemaVersion).toBe(5);
-    expect(migrated.discoveredPalIds).toEqual(["lifmunk", "vixy"]);
-    expect(migrated.discoveredPalIds).not.toContain("gumoss");
+    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.discoveredPalIds).toEqual([]);
   });
 
-  it("adds the default music volume to profiles saved before volume controls existed", () => {
+  it("resets malformed current profiles instead of preserving partial data", () => {
     const profile = structuredClone(defaultProfile);
     const { musicVolume: _musicVolume, ...legacySettings } = profile.settings;
     const savedProfile = { ...profile, settings: legacySettings };
@@ -34,7 +33,7 @@ describe("profile migration", () => {
     expect(migrateProfile(savedProfile).settings.musicVolume).toBe(1);
   });
 
-  it("adds Chinese as the default language to older profiles", () => {
+  it("uses a fresh language setting when the stored profile is incomplete", () => {
     const profile = structuredClone(defaultProfile);
     const { language: _language, ...legacySettings } = profile.settings;
     const savedProfile = { ...profile, settings: legacySettings };
@@ -42,7 +41,7 @@ describe("profile migration", () => {
     expect(migrateProfile(savedProfile).settings.language).toBe("zh-CN");
   });
 
-  it("migrates v4 progress into the achievement-aware profile", () => {
+  it("discards v4 economy and achievement progress", () => {
     const legacy = structuredClone(defaultProfile) as Record<string, unknown>;
     legacy.schemaVersion = 4;
     legacy.coins = 840;
@@ -52,13 +51,13 @@ describe("profile migration", () => {
 
     const migrated = migrateProfile(legacy);
 
-    expect(migrated.schemaVersion).toBe(5);
-    expect(migrated.totalCoinsEarned).toBe(840);
+    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.totalCoinsEarned).toBe(0);
     expect(migrated.unlockedAchievementIds).toEqual([]);
     expect(migrated.viewedAchievementIds).toEqual([]);
   });
 
-  it("adds empty viewed-achievement state to existing v5 profiles", () => {
+  it("discards incomplete profiles instead of patching them", () => {
     const saved = structuredClone(defaultProfile) as Record<string, unknown>;
     delete saved.viewedAchievementIds;
 

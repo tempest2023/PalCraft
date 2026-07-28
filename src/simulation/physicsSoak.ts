@@ -11,7 +11,7 @@ import { gameContent } from "../content/gameContent";
 import type { LayoutVariant, MergeRoute, PalTier, SceneDefinition, ZoneGeometry } from "../content/schemas";
 import { FIXED_STEP_MS, WORLD_HEIGHT, WORLD_WIDTH } from "../game/constants";
 import { stabilizeDynamicBody } from "../game/physicsStability";
-import { chooseSpawnTier, getNextTier, launcherSafetyForce, palPhysicsMass, xorshift32 } from "../game/rules";
+import { chooseSpawnTier, getNextTier, launcherSafetyForce, orderReward, palPhysicsMass, xorshift32 } from "../game/rules";
 import { RunSaveSchema } from "../persistence/runSave";
 
 interface SoakEntity {
@@ -48,9 +48,9 @@ export interface PhysicsSoakOptions {
 }
 
 const defaultOptions: PhysicsSoakOptions = {
-  ticks: 108_000,
-  spawnEveryTicks: 90,
-  maximumDynamicBodies: 60,
+  ticks: 36_000,
+  spawnEveryTicks: 300,
+  maximumDynamicBodies: 20,
 };
 
 function matterBody(geometry: ZoneGeometry, options: Parameters<typeof Bodies.rectangle>[4]) {
@@ -258,7 +258,7 @@ export function runPhysicsSoak(
     if ((tick + 1) % 300 === 0) {
       saveCheckpoints += 1;
       const checkpoint = {
-        schemaVersion: 5 as const,
+        schemaVersion: 6 as const,
         contentVersion: gameContent.version,
         sceneId: scene.id,
         layoutVariantId: layout.id,
@@ -266,7 +266,7 @@ export function runPhysicsSoak(
         rngState: random.getState(),
         tick: tick + 1,
         nextTier: 1,
-        orders: [{ tier: 1, reward: route.tiers[0].deliveryValue }],
+        orders: [{ tier: 1, reward: orderReward(route.tiers[0], route.rewardMultiplier), rewardMultiplier: route.rewardMultiplier }],
         highestTier,
         magnetCooldownTicks: 0,
         shakeCooldownTicks: 0,

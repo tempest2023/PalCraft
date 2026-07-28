@@ -1,5 +1,6 @@
 import type { PalTier } from "../content/schemas";
 import { translate, type Language } from "../i18n";
+import { mergeCoinsForTier, orderCoinsForTier, orderTierForIndex as configuredOrderTierForIndex } from "../content/economy";
 
 const PAL_PHYSICS_MASS_BY_TIER = [4.5, 7, 10, 15, 21, 29, 38] as const;
 const LAUNCHER_SAFETY_RADIUS = 88;
@@ -49,15 +50,11 @@ export function getNextTier(tiers: readonly PalTier[], currentTier: number) {
 }
 
 export function orderReward(tier: PalTier, routeMultiplier = 1) {
-  return Math.round(tier.deliveryValue * routeMultiplier * 0.25);
+  return orderCoinsForTier(tier.tier, routeMultiplier);
 }
 
 export function orderTierForIndex(orderIndex: number) {
-  if (orderIndex < 5) return 3;
-  if (orderIndex < 9) return 4;
-  if (orderIndex < 12) return 5;
-  if (orderIndex < 14) return 6;
-  return 7;
+  return configuredOrderTierForIndex(orderIndex);
 }
 
 export function buildOrderTierPlan(targetOrders: number, random: () => number, firstTier?: number) {
@@ -98,13 +95,12 @@ export function buildOrderTierPlan(targetOrders: number, random: () => number, f
   return plan;
 }
 
-export function isDoubleOrderRoll(roll: number) {
-  return Math.max(0, Math.min(0.999999, roll)) < 0.1;
+export function isDoubleOrderRoll(roll: number, chance: number) {
+  return Math.max(0, Math.min(0.999999, roll)) < Math.max(0, Math.min(1, chance));
 }
 
-export function mergeCoinReward(tier: number, combo: number, coinsPerTier: number) {
-  if (tier < 6) return 0;
-  return Math.round(tier * Math.max(1, combo) * coinsPerTier);
+export function mergeCoinReward(tier: number, combo: number) {
+  return mergeCoinsForTier(tier, combo);
 }
 
 export function tierRarityLabel(tier: number, languageOrIndex: Language | number = "zh-CN") {

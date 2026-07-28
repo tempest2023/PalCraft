@@ -1,5 +1,4 @@
 import { getLayoutVariant } from "../content/sceneCompiler";
-import { balanceConfig } from "../content/balanceConfig";
 import type { LayoutVariant, MergeRoute, SceneDefinition } from "../content/schemas";
 import { chooseSpawnTier, mergeCoinReward, orderReward, xorshift32 } from "../game/rules";
 
@@ -125,7 +124,7 @@ function resolveMergePass(
       inventory[tierIndex] -= 2;
       inventory[tierIndex + 1] += 1;
       merges += 1;
-      coins += mergeCoinReward(route.tiers[tierIndex + 1].tier, 1, balanceConfig.economy.mergeCoinsPerTier);
+      coins += mergeCoinReward(route.tiers[tierIndex + 1].tier, 1);
     }
   }
   return { merges, coins };
