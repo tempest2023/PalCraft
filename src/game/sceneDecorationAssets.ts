@@ -3,38 +3,54 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { WORLD_WIDTH } from "./constants";
 
 export const sceneDecorationAssetUrls = {
-  grassLarge: "/assets/scenes/kenney-nature/models/grass-large.glb",
+  meadowGrass: "/assets/scenes/kenney-nature/models/meadow-grass.glb",
   flowerRed: "/assets/scenes/kenney-nature/models/flower-red.glb",
   flowerYellow: "/assets/scenes/kenney-nature/models/flower-yellow.glb",
   flowerPurple: "/assets/scenes/kenney-nature/models/flower-purple.glb",
+  roundStone: "/assets/scenes/kenney-nature/models/round-stone.glb",
   bambooMature: "/assets/scenes/kenney-nature/models/bamboo-mature.glb",
-  bushDetailed: "/assets/scenes/kenney-nature/models/bush-detailed.glb",
-  coralBranch: "/assets/scenes/kenney-nature/models/coral-branch.glb",
+  bambooShoot: "/assets/scenes/kenney-nature/models/bamboo-shoot.glb",
+  broadleafBush: "/assets/scenes/kenney-nature/models/broadleaf-bush.glb",
+  fallenLog: "/assets/scenes/kenney-nature/models/fallen-log.glb",
+  sandbar: "/assets/scenes/kenney-nature/models/sandbar.glb",
+  stylizedCoral: "/assets/scenes/quaternius-stylized-nature/models/coral-branch.glb",
+  stylizedRockAngular: "/assets/scenes/quaternius-stylized-nature/models/rock-angular.glb",
+  stylizedRockRounded: "/assets/scenes/quaternius-stylized-nature/models/rock-rounded.glb",
   lilyLarge: "/assets/scenes/kenney-nature/models/lily-large.glb",
   canoe: "/assets/scenes/kenney-nature/models/canoe.glb",
+  canoePaddle: "/assets/scenes/kenney-nature/models/canoe-paddle.glb",
+  volcanoRockLarge: "/assets/scenes/kenney-nature/models/volcano-rock-large.glb",
   obsidianRockA: "/assets/scenes/kenney-nature/models/obsidian-rock-a.glb",
   obsidianRockB: "/assets/scenes/kenney-nature/models/obsidian-rock-b.glb",
+  basaltSpireA: "/assets/scenes/kenney-nature/models/basalt-spire-a.glb",
+  basaltSpireB: "/assets/scenes/kenney-nature/models/basalt-spire-b.glb",
   charredStump: "/assets/scenes/kenney-nature/models/charred-stump.glb",
   cactusTall: "/assets/scenes/kenney-nature/models/cactus-tall.glb",
   cactusShort: "/assets/scenes/kenney-nature/models/cactus-short.glb",
   columnDamaged: "/assets/scenes/kenney-nature/models/column-damaged.glb",
+  statueHead: "/assets/scenes/kenney-nature/models/statue-head.glb",
   snowPineRound: "/assets/scenes/kenney-nature/models/snow-pine-round.glb",
   snowPineTall: "/assets/scenes/kenney-nature/models/snow-pine-tall.glb",
-  iceRock: "/assets/scenes/kenney-nature/models/ice-rock.glb",
+  snowRock: "/assets/scenes/kenney-nature/models/snow-rock.glb",
   sakuraTree: "/assets/scenes/kenney-nature/models/sakura-tree.glb",
-  ruinRing: "/assets/scenes/kenney-nature/models/ruin-ring.glb",
-  ruinObelisk: "/assets/scenes/kenney-nature/models/ruin-obelisk.glb",
+  steppingStones: "/assets/scenes/kenney-nature/models/stepping-stones.glb",
+  lanternCap: "/assets/scenes/kenney-nature/models/lantern-cap.glb",
+  ruinCrossbeam: "/assets/scenes/kenney-nature/models/ruin-crossbeam.glb",
   templeColumn: "/assets/scenes/kenney-nature/models/temple-column.glb",
   floatingPlatform: "/assets/scenes/kenney-nature/models/floating-platform.glb",
-  worldTree: "/assets/scenes/kenney-nature/models/world-tree.glb",
+  worldRootWide: "/assets/scenes/kenney-nature/models/world-root-wide.glb",
+  worldStump: "/assets/scenes/kenney-nature/models/world-stump.glb",
+  worldLog: "/assets/scenes/kenney-nature/models/world-log.glb",
   mushroomGroup: "/assets/scenes/kenney-nature/models/mushroom-group.glb",
   hangingMoss: "/assets/scenes/kenney-nature/models/hanging-moss.glb",
 } as const;
 
 export type SceneDecorationAssetId = keyof typeof sceneDecorationAssetUrls;
+export type SceneDecorationCluster = "left" | "right";
+export type SceneDecorationSlot = "back" | "main" | "accent" | "foreground";
 
 export interface SceneDecorationMotion {
-  kind: "static" | "sway" | "float";
+  kind: "static" | "sway" | "float" | "glow";
   speed?: number;
   strength?: number;
   distanceX?: number;
@@ -47,117 +63,166 @@ export interface MountedSceneDecoration {
   motion: SceneDecorationMotion;
 }
 
-interface DecorationPlacement {
+export interface DecorationPlacement {
   asset: SceneDecorationAssetId;
   type: string;
-  anchor: number;
-  height: number;
-  colors: Record<string, THREE.ColorRepresentation>;
+  label: string;
+  cluster: SceneDecorationCluster;
+  slot: SceneDecorationSlot;
+  targetHeight: number;
+  materials: Record<string, THREE.ColorRepresentation>;
   motion: SceneDecorationMotion;
-  offset?: [number, number];
+  offset?: readonly [number, number];
   yaw?: number;
   pitch?: number;
-  copies?: number;
-  spread?: number;
-  widthScale?: number;
+  roll?: number;
   glowMaterials?: readonly string[];
+  contactShadow?: boolean;
+}
+
+export interface DecorationZone {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
 }
 
 type ScenePointAdapter = (x: number, y: number) => THREE.Vector3;
 
-const grassGreen = { grass: 0x65bd4f };
-const flowerStem = { grass: 0x4e9b45 };
-const stoneViolet = { stone: 0x756782, stoneDark: 0x4b425e, _defaultMat: 0x5e5570 };
+const grass = { grass: 0x65b956 };
+const flowerStem = { grass: 0x438d43 };
+const warmStone = { stone: 0xd39a5c, stoneDark: 0x9d603d, _defaultMat: 0xc8864d };
+const violetStone = { stone: 0x756782, stoneDark: 0x4b425e, _defaultMat: 0x5e5570 };
+const snowPine = { woodBarkDark: 0x665855, leafsDark: 0x77aaa7, _defaultMat: 0x77aaa7 };
+
+const sway = (speed: number, strength: number): SceneDecorationMotion => ({ kind: "sway", speed, strength });
+const floating = (speed: number, distanceY: number, spin = 0.01): SceneDecorationMotion => ({ kind: "float", speed, distanceX: 1.5, distanceY, spin });
+const glow = (speed: number, strength = 0.22): SceneDecorationMotion => ({ kind: "glow", speed, strength });
+const still: SceneDecorationMotion = { kind: "static" };
 
 const scenePlacements: Record<string, readonly DecorationPlacement[]> = {
   "wind-island": [
-    ...Array.from({ length: 6 }, (_, anchor): DecorationPlacement => ({
-      asset: "grassLarge", type: "grass-clump", anchor, height: 60,
-      colors: anchor % 2 ? { grass: 0x79c95b } : grassGreen,
-      motion: { kind: "sway", speed: 1.25 + anchor * 0.06, strength: 0.045 },
-      copies: 2, spread: 17, widthScale: 1.55,
-    })),
-    { asset: "flowerRed", type: "wildflower-red", anchor: 0, height: 48, colors: { ...flowerStem, colorRed: 0xff6f86 }, motion: { kind: "sway", speed: 1.1, strength: 0.035 }, offset: [19, 7], copies: 3, spread: 10, widthScale: 1.25 },
-    { asset: "flowerYellow", type: "wildflower-yellow", anchor: 1, height: 50, colors: { ...flowerStem, colorYellow: 0xffd24f, colorWhite: 0xfff3d2 }, motion: { kind: "sway", speed: 1.04, strength: 0.035 }, offset: [-19, 8], copies: 3, spread: 10, widthScale: 1.25 },
-    { asset: "flowerPurple", type: "wildflower-blue", anchor: 4, height: 48, colors: { ...flowerStem, colorPurple: 0x79a9ff }, motion: { kind: "sway", speed: 1.16, strength: 0.035 }, offset: [19, 6], copies: 3, spread: 10, widthScale: 1.25 },
-    { asset: "flowerRed", type: "wildflower-pink", anchor: 5, height: 46, colors: { ...flowerStem, colorRed: 0xff8fc0 }, motion: { kind: "sway", speed: 1.08, strength: 0.035 }, offset: [-19, 6], copies: 3, spread: 10, widthScale: 1.25 },
+    { asset: "meadowGrass", type: "broad-grass", label: "宽叶草丛", cluster: "left", slot: "main", targetHeight: 82, materials: grass, motion: sway(1.2, 0.035), offset: [-18, 0], contactShadow: true },
+    { asset: "meadowGrass", type: "broad-grass", label: "宽叶草丛", cluster: "left", slot: "accent", targetHeight: 68, materials: { grass: 0x82ca5f }, motion: sway(1.38, 0.04), offset: [2, -2] },
+    { asset: "flowerYellow", type: "wildflower-yellow", label: "黄色野花", cluster: "left", slot: "foreground", targetHeight: 58, materials: { ...flowerStem, colorYellow: 0xffcf4f, colorWhite: 0xfff1ca, _defaultMat: 0xffcf4f }, motion: sway(1.04, 0.032), offset: [-24, -4] },
+    { asset: "flowerRed", type: "wildflower-red", label: "红色野花", cluster: "left", slot: "accent", targetHeight: 55, materials: { ...flowerStem, colorRed: 0xff6f7e, _defaultMat: 0xff6f7e }, motion: sway(1.12, 0.034), offset: [-18, 2] },
+    { asset: "roundStone", type: "meadow-stone", label: "浅灰圆石", cluster: "left", slot: "back", targetHeight: 42, materials: { stone: 0xb8c3ac, _defaultMat: 0xb8c3ac }, motion: still, pitch: 0.88, offset: [34, -5], contactShadow: true },
+    { asset: "meadowGrass", type: "broad-grass", label: "宽叶草丛", cluster: "right", slot: "main", targetHeight: 84, materials: { grass: 0x68b84e }, motion: sway(1.31, 0.038), offset: [18, 0], contactShadow: true },
+    { asset: "meadowGrass", type: "broad-grass", label: "宽叶草丛", cluster: "right", slot: "accent", targetHeight: 66, materials: { grass: 0x8bcf64 }, motion: sway(1.46, 0.04), offset: [-2, -3] },
+    { asset: "flowerPurple", type: "wildflower-blue", label: "蓝紫野花", cluster: "right", slot: "foreground", targetHeight: 58, materials: { ...flowerStem, colorPurple: 0x7ca8ff, _defaultMat: 0x7ca8ff }, motion: sway(1.08, 0.032), offset: [24, -4] },
+    { asset: "flowerRed", type: "wildflower-pink", label: "粉色野花", cluster: "right", slot: "accent", targetHeight: 54, materials: { ...flowerStem, colorRed: 0xff91bb, _defaultMat: 0xff91bb }, motion: sway(1.18, 0.034), offset: [18, 2] },
+    { asset: "roundStone", type: "meadow-stone", label: "浅灰圆石", cluster: "right", slot: "back", targetHeight: 44, materials: { stone: 0xc1c9b3, _defaultMat: 0xc1c9b3 }, motion: still, pitch: 0.88, offset: [-34, -5], contactShadow: true },
   ],
   "bamboo-valley": [
-    ...[0, 1, 4, 5].map((anchor): DecorationPlacement => ({ asset: "bambooMature", type: "bamboo-grove", anchor, height: 108, colors: { grass: anchor % 2 ? 0x5ba949 : 0x73bd52 }, motion: { kind: "sway", speed: 0.72, strength: 0.026 }, yaw: anchor % 2 ? 0.26 : -0.2 })),
-    { asset: "bushDetailed", type: "bamboo-broadleaf", anchor: 2, height: 50, colors: { grass: 0x2f8150 }, motion: { kind: "sway", speed: 0.92, strength: 0.032 } },
-    { asset: "bushDetailed", type: "bamboo-broadleaf", anchor: 3, height: 54, colors: { grass: 0x3d9457 }, motion: { kind: "sway", speed: 0.84, strength: 0.03 } },
+    { asset: "bambooMature", type: "mature-bamboo", label: "成熟竹丛", cluster: "left", slot: "main", targetHeight: 175, materials: { grass: 0x69b34c, _defaultMat: 0x69b34c }, motion: sway(0.68, 0.02), yaw: -0.24, contactShadow: true },
+    { asset: "bambooShoot", type: "bamboo-shoots", label: "竹笋", cluster: "left", slot: "accent", targetHeight: 78, materials: { grass: 0x8ec95b, _defaultMat: 0x8ec95b }, motion: sway(0.92, 0.024), offset: [-2, 0] },
+    { asset: "roundStone", type: "mossy-stream-stone", label: "覆苔溪石", cluster: "left", slot: "foreground", targetHeight: 48, materials: { stone: 0x748f72, _defaultMat: 0x748f72 }, motion: still, pitch: 0.92, offset: [8, -2], contactShadow: true },
+    { asset: "bambooMature", type: "mature-bamboo", label: "成熟竹丛", cluster: "right", slot: "main", targetHeight: 168, materials: { grass: 0x58a645, _defaultMat: 0x58a645 }, motion: sway(0.74, 0.022), yaw: 0.28, contactShadow: true },
+    { asset: "broadleafBush", type: "broadleaf-bush", label: "阔叶灌木", cluster: "right", slot: "accent", targetHeight: 92, materials: { grass: 0x2f8050, _defaultMat: 0x2f8050 }, motion: sway(0.88, 0.028), offset: [-6, 0], contactShadow: true },
+    { asset: "fallenLog", type: "fallen-bamboo", label: "倒伏竹节", cluster: "right", slot: "foreground", targetHeight: 54, materials: { woodBark: 0x5f9e45, woodInner: 0xc8d67a, _defaultMat: 0x5f9e45 }, motion: still, pitch: 1.08, yaw: -0.52, offset: [0, -6], contactShadow: true },
   ],
   "tide-islands": [
-    { asset: "coralBranch", type: "coral-orange", anchor: 0, height: 54, colors: { leafsGreen: 0xff795f }, motion: { kind: "sway", speed: 0.58, strength: 0.025 } },
-    { asset: "coralBranch", type: "coral-purple", anchor: 1, height: 60, colors: { leafsGreen: 0xb777dc }, motion: { kind: "sway", speed: 0.52, strength: 0.023 }, yaw: 0.35 },
-    { asset: "lilyLarge", type: "water-lily", anchor: 2, height: 47, colors: { leafsGreen: 0x50a77b, leafsDark: 0x30795f, colorRed: 0xff8aa0 }, motion: { kind: "float", speed: 0.34, distanceX: 2, distanceY: 3, spin: 0.018 }, pitch: 1.02, widthScale: 1.2 },
-    { asset: "lilyLarge", type: "water-lily", anchor: 3, height: 50, colors: { leafsGreen: 0x65b68a, leafsDark: 0x357f66, colorRed: 0xffd06a }, motion: { kind: "float", speed: 0.3, distanceX: 2, distanceY: 4, spin: 0.015 }, pitch: 1.02, widthScale: 1.2 },
-    { asset: "coralBranch", type: "coral-red", anchor: 4, height: 52, colors: { leafsGreen: 0xef6171 }, motion: { kind: "sway", speed: 0.62, strength: 0.025 } },
-    { asset: "canoe", type: "shore-canoe", anchor: 5, height: 62, colors: { leafsFall: 0xd58b49, wood: 0x855b3c }, motion: { kind: "float", speed: 0.26, distanceX: 2, distanceY: 4, spin: 0.025 }, yaw: -0.38, pitch: 1.08, widthScale: 1.15 },
+    { asset: "sandbar", type: "shore-sandbar", label: "浅色沙洲", cluster: "left", slot: "back", targetHeight: 78, materials: { woodInner: 0xe4c887, _defaultMat: 0xe4c887 }, motion: floating(0.22, 3), pitch: 1.04, offset: [4, -4], contactShadow: true },
+    { asset: "stylizedCoral", type: "coral-orange", label: "橙色枝状珊瑚", cluster: "left", slot: "main", targetHeight: 122, materials: { NormalTree_Bark: 0xff715d, _defaultMat: 0xff715d }, motion: sway(0.54, 0.018), yaw: -0.24 },
+    { asset: "stylizedCoral", type: "coral-pink", label: "粉色枝状珊瑚", cluster: "left", slot: "accent", targetHeight: 82, materials: { NormalTree_Bark: 0xff8fb3, _defaultMat: 0xff8fb3 }, motion: sway(0.61, 0.02), yaw: 0.38, offset: [-8, 0] },
+    { asset: "lilyLarge", type: "water-lily-small", label: "小睡莲", cluster: "left", slot: "foreground", targetHeight: 45, materials: { leafsGreen: 0x4c9d72, leafsDark: 0x2f715b, colorRed: 0xffb2c1, _defaultMat: 0x4c9d72 }, motion: floating(0.3, 3, 0.014), pitch: 1.02, offset: [2, -4] },
+    { asset: "canoe", type: "wooden-canoe", label: "木制独木舟", cluster: "right", slot: "main", targetHeight: 82, materials: { leafsFall: 0xc98342, wood: 0x875536, _defaultMat: 0x875536 }, motion: floating(0.24, 4, 0.018), pitch: 1.05, yaw: -0.38, contactShadow: true },
+    { asset: "canoePaddle", type: "canoe-paddle", label: "船桨", cluster: "right", slot: "foreground", targetHeight: 42, materials: { wood: 0x9a633c, _defaultMat: 0x9a633c }, motion: floating(0.24, 4, 0.018), pitch: 1.05, yaw: 0.62, offset: [-10, -6] },
+    { asset: "lilyLarge", type: "water-lily-large", label: "大睡莲", cluster: "right", slot: "accent", targetHeight: 54, materials: { leafsGreen: 0x59aa79, leafsDark: 0x34715c, colorRed: 0xffd26d, _defaultMat: 0x59aa79 }, motion: floating(0.28, 4, 0.015), pitch: 1.02, offset: [8, -2] },
+    { asset: "stylizedCoral", type: "coral-purple", label: "紫色枝状珊瑚", cluster: "right", slot: "back", targetHeight: 88, materials: { NormalTree_Bark: 0xbb78dc, _defaultMat: 0xbb78dc }, motion: sway(0.57, 0.018), yaw: 0.32, offset: [-2, 0] },
   ],
   "obsidian-wastes": [
-    ...[0, 1, 4, 5].map((anchor, index): DecorationPlacement => ({
-      asset: index % 2 ? "obsidianRockB" : "obsidianRockA", type: "obsidian-outcrop", anchor, height: 58 + index * 3,
-      colors: { dirt: 0x251e2f, grass: 0xff642e, _defaultMat: 0x17151f }, glowMaterials: ["grass"], motion: { kind: "static" },
-      yaw: index % 2 ? 0.4 : -0.3,
-    })),
-    { asset: "charredStump", type: "charred-stump", anchor: 2, height: 58, colors: { woodBark: 0x3b2928 }, motion: { kind: "sway", speed: 0.28, strength: 0.012 }, yaw: -0.25 },
-    { asset: "charredStump", type: "charred-stump", anchor: 3, height: 64, colors: { woodBark: 0x4a3028 }, motion: { kind: "sway", speed: 0.25, strength: 0.011 }, yaw: 0.34 },
+    { asset: "stylizedRockAngular", type: "lava-boulder-large", label: "大型黑曜岩", cluster: "left", slot: "main", targetHeight: 138, materials: { Rock: 0x795462, _defaultMat: 0x795462 }, glowMaterials: ["Rock"], motion: glow(0.72, 0.14), yaw: -0.3, contactShadow: true },
+    { asset: "stylizedRockRounded", type: "obsidian-shard", label: "裂纹黑曜岩", cluster: "left", slot: "accent", targetHeight: 94, materials: { Rock: 0x8d5661, _defaultMat: 0x8d5661 }, glowMaterials: ["Rock"], motion: glow(0.84, 0.16), yaw: 0.42 },
+    { asset: "charredStump", type: "charred-stump", label: "焦黑树桩", cluster: "left", slot: "foreground", targetHeight: 68, materials: { woodBark: 0x3a2828, woodInner: 0x694135, _defaultMat: 0x3a2828 }, motion: still, yaw: -0.22, contactShadow: true },
+    { asset: "stylizedRockAngular", type: "lava-boulder-large", label: "大型黑曜岩", cluster: "right", slot: "main", targetHeight: 154, materials: { Rock: 0x80505d, _defaultMat: 0x80505d }, glowMaterials: ["Rock"], motion: glow(0.68, 0.16), yaw: 0.34, contactShadow: true },
+    { asset: "stylizedRockRounded", type: "basalt-spire-tall", label: "高玄武岩柱", cluster: "right", slot: "accent", targetHeight: 116, materials: { Rock: 0x625762, _defaultMat: 0x625762 }, motion: still, yaw: -0.22 },
+    { asset: "stylizedRockRounded", type: "basalt-spire-short", label: "矮玄武岩柱", cluster: "right", slot: "foreground", targetHeight: 82, materials: { Rock: 0x765b62, _defaultMat: 0x765b62 }, motion: still, yaw: 0.28, offset: [-8, -2] },
   ],
   "sandstone-plateau": [
-    { asset: "cactusTall", type: "desert-cactus", anchor: 0, height: 82, colors: { leafsGreen: 0x4f8d58 }, motion: { kind: "sway", speed: 0.48, strength: 0.014 } },
-    { asset: "cactusShort", type: "desert-cactus", anchor: 1, height: 63, colors: { leafsGreen: 0x659b5e }, motion: { kind: "sway", speed: 0.53, strength: 0.015 }, yaw: 0.3 },
-    { asset: "cactusShort", type: "desert-cactus", anchor: 4, height: 66, colors: { leafsGreen: 0x578f54 }, motion: { kind: "sway", speed: 0.5, strength: 0.014 }, yaw: -0.28 },
-    { asset: "cactusTall", type: "desert-cactus", anchor: 5, height: 78, colors: { leafsGreen: 0x6a9d5c }, motion: { kind: "sway", speed: 0.44, strength: 0.013 } },
-    { asset: "columnDamaged", type: "sandstone-ruin", anchor: 2, height: 74, colors: { stoneDark: 0xb66e45, stone: 0xe0a15f }, motion: { kind: "static" }, yaw: -0.32 },
-    { asset: "columnDamaged", type: "sandstone-ruin", anchor: 3, height: 80, colors: { stoneDark: 0xa9603e, stone: 0xd99456 }, motion: { kind: "static" }, yaw: 0.38 },
+    { asset: "cactusTall", type: "cactus-tall", label: "高仙人掌", cluster: "left", slot: "main", targetHeight: 150, materials: { leafsGreen: 0x4e8b59, _defaultMat: 0x4e8b59 }, motion: sway(0.46, 0.012), yaw: -0.18, contactShadow: true },
+    { asset: "cactusShort", type: "cactus-short", label: "短仙人掌", cluster: "left", slot: "accent", targetHeight: 92, materials: { leafsGreen: 0x64975e, _defaultMat: 0x64975e }, motion: sway(0.52, 0.014), yaw: 0.31 },
+    { asset: "roundStone", type: "wind-rock", label: "风蚀石", cluster: "left", slot: "foreground", targetHeight: 44, materials: { stone: 0xb87348, _defaultMat: 0xb87348 }, motion: still, pitch: 0.9, offset: [-12, 0] },
+    { asset: "volcanoRockLarge", type: "wind-rock-large", label: "大型风蚀石", cluster: "left", slot: "back", targetHeight: 66, materials: { dirt: 0x9f643f, grass: 0xc48956, _defaultMat: 0x9f643f }, motion: still, pitch: 0.82, yaw: 0.4, offset: [14, 0], contactShadow: true },
+    { asset: "columnDamaged", type: "buried-column", label: "半埋破损石柱", cluster: "right", slot: "main", targetHeight: 142, materials: warmStone, motion: still, yaw: 0.26, contactShadow: true },
+    { asset: "statueHead", type: "sandstone-head", label: "砂岩雕像头", cluster: "right", slot: "accent", targetHeight: 82, materials: warmStone, motion: still, pitch: 0.42, yaw: -0.35, offset: [-4, 0], contactShadow: true },
+    { asset: "cactusShort", type: "cactus-short", label: "短仙人掌", cluster: "right", slot: "foreground", targetHeight: 86, materials: { leafsGreen: 0x5b8d56, _defaultMat: 0x5b8d56 }, motion: sway(0.5, 0.013), yaw: -0.28, offset: [4, 0] },
   ],
   "silver-snow": [
-    { asset: "snowPineRound", type: "snow-pine", anchor: 0, height: 102, colors: { woodBarkDark: 0x6d5c56, leafsDark: 0xdff5f7 }, motion: { kind: "sway", speed: 0.39, strength: 0.016 } },
-    { asset: "snowPineTall", type: "snow-pine", anchor: 1, height: 108, colors: { woodBarkDark: 0x675956, leafsDark: 0x84c6c5 }, motion: { kind: "sway", speed: 0.36, strength: 0.015 } },
-    { asset: "snowPineTall", type: "snow-pine", anchor: 4, height: 98, colors: { woodBarkDark: 0x725e58, leafsDark: 0xe7f9fa }, motion: { kind: "sway", speed: 0.4, strength: 0.016 }, yaw: -0.22 },
-    { asset: "snowPineRound", type: "snow-pine", anchor: 5, height: 105, colors: { woodBarkDark: 0x6c5a56, leafsDark: 0x72b8ba }, motion: { kind: "sway", speed: 0.34, strength: 0.014 }, yaw: 0.26 },
-    { asset: "iceRock", type: "ice-outcrop", anchor: 2, height: 58, colors: { dirt: 0x6ab8cc, grass: 0xcff5f8, _defaultMat: 0x85d8e7 }, glowMaterials: ["grass", "_defaultMat"], motion: { kind: "static" } },
-    { asset: "iceRock", type: "ice-outcrop", anchor: 3, height: 64, colors: { dirt: 0x5ca8c3, grass: 0xe6fbff, _defaultMat: 0x79cee2 }, glowMaterials: ["grass", "_defaultMat"], motion: { kind: "static" }, yaw: 0.45 },
+    { asset: "snowPineRound", type: "snow-pine-round", label: "圆冠雪松", cluster: "left", slot: "main", targetHeight: 184, materials: snowPine, motion: sway(0.36, 0.013), yaw: -0.18, contactShadow: true },
+    { asset: "basaltSpireA", type: "ice-crystal-blue", label: "蓝白冰晶", cluster: "left", slot: "accent", targetHeight: 96, materials: { dirt: 0x71bad2, grass: 0xd7f8ff, _defaultMat: 0x8dd9e8 }, glowMaterials: ["grass", "_defaultMat"], motion: glow(0.34, 0.1), yaw: 0.34 },
+    { asset: "snowRock", type: "snow-covered-rock", label: "覆雪岩石", cluster: "left", slot: "foreground", targetHeight: 50, materials: { stone: 0xdceff0, _defaultMat: 0xdceff0 }, motion: still, pitch: 0.9, offset: [4, 0], contactShadow: true },
+    { asset: "snowPineTall", type: "snow-pine-tall", label: "高雪松", cluster: "right", slot: "main", targetHeight: 184, materials: { woodBarkDark: 0x625653, leafsDark: 0x679b98, _defaultMat: 0x679b98 }, motion: sway(0.39, 0.014), yaw: 0.2, contactShadow: true },
+    { asset: "basaltSpireA", type: "ice-crystal-tall", label: "高冰晶", cluster: "right", slot: "accent", targetHeight: 112, materials: { dirt: 0x68afc9, grass: 0xebfbff, _defaultMat: 0x91deec }, glowMaterials: ["grass", "_defaultMat"], motion: glow(0.31, 0.1), yaw: -0.25 },
+    { asset: "basaltSpireB", type: "ice-crystal-short", label: "矮冰晶", cluster: "right", slot: "foreground", targetHeight: 76, materials: { dirt: 0x5da4bf, grass: 0xc9f2f8, _defaultMat: 0x7ccfdf }, glowMaterials: ["grass", "_defaultMat"], motion: glow(0.38, 0.1), yaw: 0.38, offset: [-8, 0] },
   ],
   "sakura-island": [
-    { asset: "sakuraTree", type: "sakura-tree", anchor: 0, height: 108, colors: { leafsGreen: 0xf38faf, woodBark: 0x78535a }, motion: { kind: "sway", speed: 0.58, strength: 0.02 }, yaw: -0.2 },
-    { asset: "sakuraTree", type: "sakura-tree", anchor: 1, height: 116, colors: { leafsGreen: 0xffabc3, woodBark: 0x82545b }, motion: { kind: "sway", speed: 0.54, strength: 0.019 }, yaw: 0.34 },
-    { asset: "sakuraTree", type: "sakura-tree", anchor: 5, height: 103, colors: { leafsGreen: 0xee86ad, woodBark: 0x724d55 }, motion: { kind: "sway", speed: 0.6, strength: 0.02 } },
-    { asset: "ruinRing", type: "garden-stone-ring", anchor: 2, height: 54, colors: { stone: 0xaab4aa, stoneDark: 0x6f7d77 }, motion: { kind: "static" }, yaw: -0.28 },
-    { asset: "ruinRing", type: "garden-stone-ring", anchor: 3, height: 58, colors: { stone: 0xb8bcae, stoneDark: 0x78817c }, motion: { kind: "static" }, yaw: 0.36 },
-    { asset: "flowerPurple", type: "sakura-ground-flower", anchor: 4, height: 42, colors: { grass: 0x5b9a54, colorPurple: 0xe18bb6 }, motion: { kind: "sway", speed: 0.9, strength: 0.03 } },
+    { asset: "sakuraTree", type: "sakura-tree-medium", label: "中型樱花树", cluster: "left", slot: "main", targetHeight: 188, materials: { leafsGreen: 0xf493b2, woodBark: 0x7d5459, _defaultMat: 0xf493b2 }, motion: sway(0.52, 0.015), yaw: -0.2, contactShadow: true },
+    { asset: "templeColumn", type: "stone-lantern-base", label: "石灯笼柱身", cluster: "left", slot: "accent", targetHeight: 76, materials: { stone: 0xabb4a7, stoneDark: 0x69766f, _defaultMat: 0xd8b66c }, motion: still, yaw: 0.2, contactShadow: true },
+    { asset: "lanternCap", type: "stone-lantern-cap", label: "石灯笼顶", cluster: "left", slot: "accent", targetHeight: 38, materials: { wood: 0x9daaa1, woodBarkDark: 0x667169, _defaultMat: 0x9daaa1 }, motion: glow(0.28, 0.08), pitch: 0.12, offset: [0, -66] },
+    { asset: "flowerRed", type: "sakura-ground-flower", label: "粉白地花", cluster: "left", slot: "foreground", targetHeight: 48, materials: { ...flowerStem, colorRed: 0xffa5bc, _defaultMat: 0xffa5bc }, motion: sway(0.82, 0.024), offset: [-14, 0] },
+    { asset: "flowerPurple", type: "sakura-ground-flower", label: "粉白地花", cluster: "left", slot: "foreground", targetHeight: 44, materials: { ...flowerStem, colorPurple: 0xf4d4de, _defaultMat: 0xf4d4de }, motion: sway(0.88, 0.024), offset: [18, 1] },
+    { asset: "sakuraTree", type: "sakura-tree-small", label: "小型樱花树", cluster: "right", slot: "main", targetHeight: 164, materials: { leafsGreen: 0xffabc4, woodBark: 0x765156, _defaultMat: 0xffabc4 }, motion: sway(0.58, 0.016), yaw: 0.3, contactShadow: true },
+    { asset: "roundStone", type: "garden-stepping-stone", label: "弧形庭园踏步石", cluster: "right", slot: "foreground", targetHeight: 28, materials: { stone: 0xa8b0a5, _defaultMat: 0xa8b0a5 }, motion: still, pitch: 1.04, offset: [-26, 0] },
+    { asset: "roundStone", type: "garden-stepping-stone", label: "弧形庭园踏步石", cluster: "right", slot: "foreground", targetHeight: 24, materials: { stone: 0xb4baad, _defaultMat: 0xb4baad }, motion: still, pitch: 1.04, yaw: 0.35, offset: [8, -8] },
+    { asset: "roundStone", type: "garden-stepping-stone", label: "弧形庭园踏步石", cluster: "right", slot: "accent", targetHeight: 22, materials: { stone: 0x9fa9a2, _defaultMat: 0x9fa9a2 }, motion: still, pitch: 1.04, yaw: -0.25, offset: [-8, 4] },
+    { asset: "broadleafBush", type: "flowering-bush", label: "花灌木", cluster: "right", slot: "accent", targetHeight: 72, materials: { grass: 0x579058, _defaultMat: 0x579058 }, motion: sway(0.76, 0.023), offset: [16, 0], contactShadow: true },
   ],
   "fallen-realm": [
-    { asset: "ruinObelisk", type: "rune-obelisk", anchor: 0, height: 88, colors: stoneViolet, glowMaterials: ["stone"], motion: { kind: "float", speed: 0.2, distanceX: 1, distanceY: 4, spin: 0.008 }, yaw: -0.24 },
-    { asset: "ruinObelisk", type: "rune-obelisk", anchor: 1, height: 96, colors: { stone: 0x9576b5, stoneDark: 0x4b405c }, glowMaterials: ["stone"], motion: { kind: "float", speed: 0.18, distanceX: 1, distanceY: 5, spin: 0.008 }, yaw: 0.3 },
-    { asset: "ruinRing", type: "energy-ring-relic", anchor: 2, height: 61, colors: { stone: 0x78d9d1, stoneDark: 0x514b68 }, glowMaterials: ["stone"], motion: { kind: "float", speed: 0.24, distanceX: 1, distanceY: 3, spin: 0.01 } },
-    { asset: "ruinRing", type: "energy-ring-relic", anchor: 3, height: 66, colors: { stone: 0xb091d1, stoneDark: 0x4f4862 }, glowMaterials: ["stone"], motion: { kind: "float", speed: 0.22, distanceX: 1, distanceY: 4, spin: 0.01 }, yaw: 0.42 },
-    { asset: "columnDamaged", type: "fallen-column", anchor: 4, height: 72, colors: stoneViolet, motion: { kind: "static" }, yaw: -0.4 },
-    { asset: "columnDamaged", type: "fallen-column", anchor: 5, height: 77, colors: { stone: 0x88799a, stoneDark: 0x4a435b }, motion: { kind: "static" }, yaw: 0.34 },
+    { asset: "columnDamaged", type: "broken-arch-column", label: "破损拱门立柱", cluster: "left", slot: "main", targetHeight: 132, materials: violetStone, motion: still, offset: [-38, 0], yaw: -0.12, contactShadow: true },
+    { asset: "columnDamaged", type: "broken-arch-column", label: "破损拱门立柱", cluster: "left", slot: "main", targetHeight: 118, materials: { stone: 0x82718f, stoneDark: 0x51485e, _defaultMat: 0x6b6079 }, motion: still, offset: [38, 0], yaw: 0.16, contactShadow: true },
+    { asset: "ruinCrossbeam", type: "broken-arch-beam", label: "破损拱门横梁", cluster: "left", slot: "main", targetHeight: 34, materials: { stone: 0x806d91, stoneDark: 0x4c4359, _defaultMat: 0x665971 }, motion: still, pitch: 1.0, offset: [0, -108] },
+    { asset: "basaltSpireA", type: "cyan-crystal", label: "青色晶簇", cluster: "left", slot: "accent", targetHeight: 82, materials: { dirt: 0x3f4056, grass: 0x76e0d5, _defaultMat: 0x54bcb9 }, glowMaterials: ["grass", "_defaultMat"], motion: glow(0.45, 0.2), yaw: 0.28 },
+    { asset: "roundStone", type: "broken-foundation", label: "断裂基石", cluster: "left", slot: "foreground", targetHeight: 42, materials: { stone: 0x5f586e, _defaultMat: 0x5f586e }, motion: still, pitch: 0.92, offset: [-18, 0] },
+    { asset: "columnDamaged", type: "fallen-column", label: "倒伏遗迹柱", cluster: "right", slot: "main", targetHeight: 72, materials: violetStone, motion: still, pitch: 1.08, yaw: -0.62, contactShadow: true },
+    { asset: "basaltSpireA", type: "purple-crystal", label: "紫色晶簇", cluster: "right", slot: "accent", targetHeight: 88, materials: { dirt: 0x463b55, grass: 0xc18be3, _defaultMat: 0x9b68bd }, glowMaterials: ["grass", "_defaultMat"], motion: glow(0.5, 0.22), yaw: -0.3 },
+    { asset: "steppingStones", type: "rune-platform", label: "刻纹石台", cluster: "right", slot: "foreground", targetHeight: 46, materials: { stone: 0x756983, stoneDark: 0x4b4358, _defaultMat: 0x655a73 }, motion: glow(0.38, 0.12), pitch: 1.02, offset: [8, 0], contactShadow: true },
   ],
   "sunshine-realm": [
-    { asset: "floatingPlatform", type: "floating-garden", anchor: 0, height: 64, colors: { dirt: 0x8e704e, grass: 0x78bd63 }, motion: { kind: "float", speed: 0.22, distanceX: 2, distanceY: 8, spin: 0.01 }, yaw: -0.24 },
-    { asset: "floatingPlatform", type: "floating-garden", anchor: 1, height: 69, colors: { dirt: 0x9b7851, grass: 0x8ac96b }, motion: { kind: "float", speed: 0.2, distanceX: 2, distanceY: 9, spin: 0.01 }, yaw: 0.3 },
-    { asset: "templeColumn", type: "sun-temple-column", anchor: 2, height: 84, colors: { stone: 0xf4e7bd, stoneDark: 0xc8a968, _defaultMat: 0xe9bb51 }, glowMaterials: ["_defaultMat"], motion: { kind: "float", speed: 0.16, distanceX: 1, distanceY: 4, spin: 0.006 } },
-    { asset: "templeColumn", type: "sun-temple-column", anchor: 3, height: 88, colors: { stone: 0xffefc8, stoneDark: 0xc19d5b, _defaultMat: 0xf2c65c }, glowMaterials: ["_defaultMat"], motion: { kind: "float", speed: 0.15, distanceX: 1, distanceY: 5, spin: 0.006 }, yaw: 0.4 },
-    { asset: "flowerYellow", type: "sun-flower", anchor: 4, height: 43, colors: { grass: 0x74aa58, colorYellow: 0xffcf51, colorWhite: 0xfff4cc }, glowMaterials: ["colorYellow"], motion: { kind: "sway", speed: 0.8, strength: 0.025 } },
-    { asset: "flowerYellow", type: "sun-flower", anchor: 5, height: 46, colors: { grass: 0x82b65f, colorYellow: 0xffda68, colorWhite: 0xfff8dc }, glowMaterials: ["colorYellow"], motion: { kind: "sway", speed: 0.76, strength: 0.024 } },
+    { asset: "floatingPlatform", type: "floating-grass-platform", label: "浮空草台", cluster: "left", slot: "main", targetHeight: 94, materials: { dirt: 0x8f704b, grass: 0x78bd62, _defaultMat: 0x78bd62 }, motion: floating(0.2, 5, 0.008), pitch: 0.88, yaw: -0.24, contactShadow: true },
+    { asset: "templeColumn", type: "sun-temple-column", label: "奶油白神殿柱", cluster: "left", slot: "accent", targetHeight: 128, materials: { stone: 0xf3e6bd, stoneDark: 0xc7a765, _defaultMat: 0xe8ba4f }, glowMaterials: ["_defaultMat"], motion: floating(0.18, 4, 0.006), yaw: 0.18 },
+    { asset: "flowerYellow", type: "golden-flower", label: "金色花", cluster: "left", slot: "foreground", targetHeight: 48, materials: { grass: 0x70a555, colorYellow: 0xffd052, colorWhite: 0xfff0be, _defaultMat: 0xffd052 }, glowMaterials: ["colorYellow"], motion: sway(0.78, 0.022), offset: [-12, 0] },
+    { asset: "flowerRed", type: "golden-flower", label: "金色花", cluster: "left", slot: "foreground", targetHeight: 44, materials: { grass: 0x79ac59, colorRed: 0xffdf72, _defaultMat: 0xffdf72 }, glowMaterials: ["colorRed"], motion: sway(0.84, 0.022), offset: [18, 1] },
+    { asset: "floatingPlatform", type: "floating-grass-platform-small", label: "小型浮空草台", cluster: "right", slot: "main", targetHeight: 84, materials: { dirt: 0x9b7850, grass: 0x8bc967, _defaultMat: 0x8bc967 }, motion: floating(0.23, 6, 0.009), pitch: 0.92, yaw: 0.31, contactShadow: true },
+    { asset: "columnDamaged", type: "golden-arch-column", label: "金色拱门立柱", cluster: "right", slot: "accent", targetHeight: 116, materials: { stone: 0xf8e8b5, stoneDark: 0xc49a52, _defaultMat: 0xe6b64c }, glowMaterials: ["_defaultMat"], motion: floating(0.16, 4, 0.005), offset: [-26, 0] },
+    { asset: "columnDamaged", type: "golden-arch-column", label: "金色拱门立柱", cluster: "right", slot: "accent", targetHeight: 108, materials: { stone: 0xffedbe, stoneDark: 0xcda65d, _defaultMat: 0xefc45d }, glowMaterials: ["_defaultMat"], motion: floating(0.16, 4, 0.005), offset: [26, 0] },
+    { asset: "ruinCrossbeam", type: "golden-arch-beam", label: "金色拱门横梁", cluster: "right", slot: "accent", targetHeight: 28, materials: { stone: 0xffe8a4, stoneDark: 0xc99848, _defaultMat: 0xe8b348 }, glowMaterials: ["stone"], motion: floating(0.16, 4, 0.005), pitch: 1.02, offset: [0, -94] },
+    { asset: "flowerPurple", type: "white-gold-flower", label: "白金花", cluster: "right", slot: "foreground", targetHeight: 48, materials: { grass: 0x78a95a, colorPurple: 0xfff9e7, _defaultMat: 0xfff9e7 }, glowMaterials: ["colorPurple"], motion: sway(0.8, 0.022) },
   ],
   "world-tree": [
-    { asset: "worldTree", type: "world-tree-root", anchor: 0, height: 132, colors: { leafsGreen: 0x4caf69, woodBark: 0x6c4b35, _defaultMat: 0x3c8257 }, motion: { kind: "sway", speed: 0.31, strength: 0.016 }, yaw: -0.34 },
-    { asset: "worldTree", type: "world-tree-root", anchor: 1, height: 140, colors: { leafsGreen: 0x62ba71, woodBark: 0x745039, _defaultMat: 0x438f5e }, motion: { kind: "sway", speed: 0.29, strength: 0.015 }, yaw: 0.38 },
-    { asset: "worldTree", type: "world-tree-root", anchor: 5, height: 126, colors: { leafsGreen: 0x3e9b65, woodBark: 0x65452f, _defaultMat: 0x397c56 }, motion: { kind: "sway", speed: 0.33, strength: 0.016 }, yaw: 0.18 },
-    { asset: "mushroomGroup", type: "glow-mushrooms", anchor: 2, height: 38, colors: { _defaultMat: 0xf2dfc3, colorRed: 0x69d8c3 }, glowMaterials: ["colorRed"], motion: { kind: "sway", speed: 0.55, strength: 0.022 } },
-    { asset: "mushroomGroup", type: "glow-mushrooms", anchor: 3, height: 42, colors: { _defaultMat: 0xefe2ca, colorRed: 0xf184ae }, glowMaterials: ["colorRed"], motion: { kind: "sway", speed: 0.52, strength: 0.021 } },
-    { asset: "mushroomGroup", type: "glow-mushrooms", anchor: 4, height: 36, colors: { _defaultMat: 0xf4e4ca, colorRed: 0x7acbff }, glowMaterials: ["colorRed"], motion: { kind: "sway", speed: 0.58, strength: 0.022 }, offset: [22, 3] },
-    { asset: "hangingMoss", type: "hanging-vine", anchor: 0, height: 64, colors: { grass: 0x54a86d }, motion: { kind: "sway", speed: 0.42, strength: 0.035 }, offset: [28, -10] },
-    { asset: "hangingMoss", type: "hanging-vine", anchor: 1, height: 68, colors: { grass: 0x66b87b }, motion: { kind: "sway", speed: 0.39, strength: 0.034 }, offset: [-28, -8] },
+    { asset: "worldRootWide", type: "world-tree-buttress", label: "世界树板根", cluster: "left", slot: "main", targetHeight: 176, materials: { woodBark: 0x624832, woodInner: 0x94714a, _defaultMat: 0x624832 }, motion: still, yaw: -0.28, contactShadow: true },
+    { asset: "worldLog", type: "mossy-bark", label: "覆苔树皮", cluster: "left", slot: "back", targetHeight: 72, materials: { woodBark: 0x5b432f, woodInner: 0x8b6946, _defaultMat: 0x5b432f }, motion: still, pitch: 1.04, yaw: -0.55, offset: [8, -4], contactShadow: true },
+    { asset: "hangingMoss", type: "root-moss", label: "板根苔藓", cluster: "left", slot: "accent", targetHeight: 76, materials: { grass: 0x4d9b69, _defaultMat: 0x4d9b69 }, motion: sway(0.38, 0.028), offset: [-8, -6] },
+    { asset: "mushroomGroup", type: "glow-mushroom-cyan", label: "青色发光蘑菇", cluster: "left", slot: "foreground", targetHeight: 48, materials: { _defaultMat: 0xf0dfc5, colorRed: 0x64d8c7 }, glowMaterials: ["colorRed"], motion: glow(0.4, 0.18), offset: [-18, 0] },
+    { asset: "mushroomGroup", type: "glow-mushroom-cyan", label: "青色发光蘑菇", cluster: "left", slot: "foreground", targetHeight: 40, materials: { _defaultMat: 0xf0dfc5, colorRed: 0x78e7d0 }, glowMaterials: ["colorRed"], motion: glow(0.46, 0.16), offset: [20, 2] },
+    { asset: "worldStump", type: "ancient-world-stump", label: "古老树桩", cluster: "right", slot: "main", targetHeight: 152, materials: { woodBark: 0x684a31, woodInner: 0x9d7850, _defaultMat: 0x684a31 }, motion: still, yaw: 0.34, contactShadow: true },
+    { asset: "worldLog", type: "world-root-small", label: "小型板根", cluster: "right", slot: "back", targetHeight: 68, materials: { woodBark: 0x563e2d, woodInner: 0x8b6746, _defaultMat: 0x563e2d }, motion: still, pitch: 1.08, yaw: 0.58, offset: [-8, -4], contactShadow: true },
+    { asset: "mushroomGroup", type: "glow-mushroom-pink", label: "粉色发光蘑菇", cluster: "right", slot: "foreground", targetHeight: 48, materials: { _defaultMat: 0xf3e2ca, colorRed: 0xf18aac }, glowMaterials: ["colorRed"], motion: glow(0.42, 0.18), offset: [-18, 0] },
+    { asset: "mushroomGroup", type: "glow-mushroom-blue", label: "蓝色发光蘑菇", cluster: "right", slot: "foreground", targetHeight: 42, materials: { _defaultMat: 0xf3e2ca, colorRed: 0x79cfff }, glowMaterials: ["colorRed"], motion: glow(0.48, 0.16), offset: [20, 2] },
+    { asset: "broadleafBush", type: "world-tree-fern", label: "世界树蕨叶", cluster: "right", slot: "accent", targetHeight: 72, materials: { grass: 0x3f9364, _defaultMat: 0x3f9364 }, motion: sway(0.44, 0.026), offset: [6, 0], contactShadow: true },
   ],
 };
 
 const loader = new GLTFLoader();
 const sourceModels = new Map<SceneDecorationAssetId, Promise<THREE.Group>>();
+
+const slotPoints: Record<SceneDecorationSlot, readonly [number, number]> = {
+  back: [102, 210],
+  main: [140, 180],
+  accent: [194, 168],
+  foreground: [164, 142],
+};
+
+export function sceneDecorationZone(side: SceneDecorationCluster, worldHeight: number): DecorationZone {
+  return side === "left"
+    ? { minX: 60, maxX: 235, minY: worldHeight - 340, maxY: worldHeight - 90 }
+    : { minX: 485, maxX: 660, minY: worldHeight - 340, maxY: worldHeight - 90 };
+}
+
+export function sceneDecorationSlotPoint(side: SceneDecorationCluster, slot: SceneDecorationSlot, worldHeight: number) {
+  const [leftX, bottomInset] = slotPoints[slot];
+  return { x: side === "left" ? leftX : WORLD_WIDTH - leftX, y: worldHeight - bottomInset };
+}
 
 function loadSourceModel(asset: SceneDecorationAssetId) {
   const cached = sourceModels.get(asset);
@@ -168,17 +233,21 @@ function loadSourceModel(asset: SceneDecorationAssetId) {
 }
 
 function materialFor(source: THREE.Material, placement: DecorationPlacement) {
-  const color = placement.colors[source.name] ?? placement.colors._defaultMat ?? 0xffffff;
+  const color = placement.materials[source.name] ?? placement.materials._defaultMat;
+  if (color === undefined) throw new Error(`No color mapping for material "${source.name}" on ${placement.type}`);
   const glows = placement.glowMaterials?.includes(source.name) ?? false;
-  return new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     name: source.name,
     color,
-    roughness: glows ? 0.48 : 0.78,
-    metalness: glows ? 0.08 : 0.02,
+    roughness: glows ? 0.48 : 0.76,
+    metalness: glows ? 0.08 : 0.01,
     flatShading: true,
-    emissive: color,
-    emissiveIntensity: glows ? 0.32 : 0.1,
+    side: THREE.DoubleSide,
+    emissive: glows ? color : 0x000000,
+    emissiveIntensity: glows ? 0.3 : 0,
   });
+  material.userData.baseEmissiveIntensity = material.emissiveIntensity;
+  return material;
 }
 
 function cloneForScene(source: THREE.Group, placement: DecorationPlacement) {
@@ -186,22 +255,85 @@ function cloneForScene(source: THREE.Group, placement: DecorationPlacement) {
   clone.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     object.geometry = object.geometry.clone();
+    object.geometry.computeVertexNormals();
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     const replacements = materials.map((material) => materialFor(material, placement));
     object.material = Array.isArray(object.material) ? replacements : replacements[0];
+    object.castShadow = false;
+    object.receiveShadow = false;
   });
   return clone;
 }
 
-function normalizeModel(model: THREE.Group, targetHeight: number, widthScale = 1) {
-  const box = new THREE.Box3().setFromObject(model);
+function normalizeModel(model: THREE.Group, placement: DecorationPlacement) {
+  model.rotation.set(placement.pitch ?? 0, placement.yaw ?? 0, placement.roll ?? 0);
+  let box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
-  const scale = targetHeight / Math.max(size.y, 0.001);
+  const scale = placement.targetHeight / Math.max(size.y, 0.001);
   model.scale.setScalar(scale);
-  model.scale.x *= widthScale;
-  box.setFromObject(model);
+  box = new THREE.Box3().setFromObject(model);
   const center = box.getCenter(new THREE.Vector3());
   model.position.set(-center.x, -box.min.y, -center.z);
+}
+
+function addContactShadow(root: THREE.Group, model: THREE.Group) {
+  const box = new THREE.Box3().setFromObject(model);
+  const width = Math.max(24, box.getSize(new THREE.Vector3()).x * 0.82);
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 24),
+    new THREE.MeshBasicMaterial({ color: 0x13251a, transparent: true, opacity: 0.14, depthWrite: false }),
+  );
+  shadow.name = "decor:contact-shadow";
+  shadow.scale.set(width / 2, Math.max(5, width * 0.11), 1);
+  shadow.position.set(0, 2, -0.7);
+  root.add(shadow);
+}
+
+function addLavaCracks(root: THREE.Group, model: THREE.Group) {
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const crackHeight = Math.max(18, size.y * 0.34);
+  const crackWidth = Math.max(3, size.x * 0.035);
+  for (const [index, xRatio] of [-0.23, 0.04, 0.27].entries()) {
+    const crack = new THREE.Mesh(
+      new THREE.PlaneGeometry(crackWidth, crackHeight * (index === 1 ? 0.82 : 1)),
+      new THREE.MeshBasicMaterial({ color: 0xff7a38, transparent: true, opacity: 0.92, depthWrite: false }),
+    );
+    crack.name = "decor:lava-crack";
+    crack.position.set(center.x + size.x * xRatio, box.min.y + size.y * (0.47 + index * 0.07), box.max.z + 0.8);
+    crack.rotation.z = [-0.42, 0.25, -0.18][index];
+    root.add(crack);
+  }
+}
+
+export function fitDecorationRootIntoZone(root: THREE.Group, side: SceneDecorationCluster, toScene: ScenePointAdapter, worldHeight: number) {
+  const zone = sceneDecorationZone(side, worldHeight);
+  const leftBottom = toScene(zone.minX, zone.maxY);
+  const rightTop = toScene(zone.maxX, zone.minY);
+  const minX = Math.min(leftBottom.x, rightTop.x);
+  const maxX = Math.max(leftBottom.x, rightTop.x);
+  const minY = Math.min(leftBottom.y, rightTop.y);
+  const maxY = Math.max(leftBottom.y, rightTop.y);
+
+  let box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new THREE.Vector3());
+  const fitScale = Math.min(1, (maxX - minX) / Math.max(size.x, 0.001), (maxY - minY) / Math.max(size.y, 0.001)) * 0.97;
+  if (fitScale < 1) root.scale.multiplyScalar(fitScale);
+  box = new THREE.Box3().setFromObject(root);
+
+  if (box.min.x < minX) root.position.x += minX - box.min.x;
+  if (box.max.x > maxX) root.position.x -= box.max.x - maxX;
+  if (box.min.y < minY) root.position.y += minY - box.min.y;
+  if (box.max.y > maxY) root.position.y -= box.max.y - maxY;
+
+  box = new THREE.Box3().setFromObject(root);
+  root.userData.sceneBounds = {
+    minX: box.min.x,
+    maxX: box.max.x,
+    minY: box.min.y,
+    maxY: box.max.y,
+  };
 }
 
 function disposeDetachedModel(root: THREE.Object3D) {
@@ -213,60 +345,56 @@ function disposeDetachedModel(root: THREE.Object3D) {
   });
 }
 
-function anchors(random: () => number, worldHeight: number) {
-  const jitter = () => (random() - 0.5) * 14;
-  return [
-    { x: 120 + jitter(), y: 258 + jitter(), side: -1 },
-    { x: WORLD_WIDTH - 120 + jitter(), y: 286 + jitter(), side: 1 },
-    { x: 124 + jitter(), y: Math.max(410, worldHeight * 0.53) + jitter(), side: -1 },
-    { x: WORLD_WIDTH - 124 + jitter(), y: Math.max(440, worldHeight * 0.58) + jitter(), side: 1 },
-    { x: 126 + jitter(), y: worldHeight - 108 + jitter(), side: -1 },
-    { x: WORLD_WIDTH - 126 + jitter(), y: worldHeight - 118 + jitter(), side: 1 },
-  ] as const;
-}
-
 export function mountSceneDecorationModels(
   sceneId: string,
   parent: THREE.Group,
   toScene: ScenePointAdapter,
   worldHeight: number,
-  random: () => number,
 ) {
-  const sceneAnchors = anchors(random, worldHeight);
+  const placements = scenePlacements[sceneId] ?? scenePlacements["world-tree"];
+  const clusters = new Map<SceneDecorationCluster, THREE.Group>();
+  for (const side of ["left", "right"] as const) {
+    const cluster = new THREE.Group();
+    cluster.name = `decor:cluster:${side}`;
+    cluster.userData.cluster = side;
+    cluster.userData.zone = sceneDecorationZone(side, worldHeight);
+    parent.add(cluster);
+    clusters.set(side, cluster);
+  }
+
   const mounted: MountedSceneDecoration[] = [];
   const tasks: Promise<void>[] = [];
-
-  for (const placement of scenePlacements[sceneId] ?? scenePlacements["world-tree"]) {
-    const anchor = sceneAnchors[placement.anchor];
+  for (const placement of placements) {
+    const cluster = clusters.get(placement.cluster)!;
+    const point = sceneDecorationSlotPoint(placement.cluster, placement.slot, worldHeight);
     const offset = placement.offset ?? [0, 0];
     const root = new THREE.Group();
     root.name = `decor:model:${placement.type}`;
     root.userData.modelType = placement.type;
+    root.userData.label = placement.label;
+    root.userData.cluster = placement.cluster;
+    root.userData.slot = placement.slot;
     root.userData.assetUrl = sceneDecorationAssetUrls[placement.asset];
     root.userData.assetState = "loading";
-    root.userData.anchorSide = anchor.side;
-    root.position.copy(toScene(anchor.x + offset[0], anchor.y + offset[1]));
-    root.position.z = -2.08;
-    root.rotation.y = placement.yaw ?? anchor.side * 0.18;
-    parent.add(root);
+    root.userData.worldPoint = { x: point.x + offset[0], y: point.y + offset[1] };
+    root.position.copy(toScene(point.x + offset[0], point.y + offset[1]));
+    root.position.z = -2.14;
+    cluster.add(root);
     mounted.push({ root, motion: placement.motion });
 
     if (typeof window === "undefined") continue;
     const task = loadSourceModel(placement.asset).then((source) => {
-      const models = Array.from({ length: placement.copies ?? 1 }, (_, index) => {
-        const model = cloneForScene(source, placement);
-        model.rotation.x = placement.pitch ?? 0;
-        normalizeModel(model, placement.height, placement.widthScale);
-        const center = ((placement.copies ?? 1) - 1) / 2;
-        model.position.x += (index - center) * (placement.spread ?? 0);
-        model.rotation.y = (index - center) * 0.24;
-        return model;
-      });
+      const model = cloneForScene(source, placement);
+      normalizeModel(model, placement);
+      root.add(model);
+      if (placement.type.includes("lava-boulder") || placement.type.includes("obsidian")) addLavaCracks(root, model);
+      if (placement.contactShadow) addContactShadow(root, model);
       if (parent.userData.resourcesDisposed) {
-        models.forEach(disposeDetachedModel);
+        root.removeFromParent();
+        disposeDetachedModel(root);
         return;
       }
-      root.add(...models);
+      fitDecorationRootIntoZone(root, placement.cluster, toScene, worldHeight);
       root.userData.assetState = "ready";
     }).catch((error: unknown) => {
       root.userData.assetState = "error";

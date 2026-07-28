@@ -41,11 +41,19 @@ interface SwimmingShadow {
   speed: number;
 }
 
+interface GlowingObject {
+  object: THREE.Object3D;
+  phase: number;
+  speed: number;
+  strength: number;
+}
+
 interface SceneVisualRuntime {
   swaying: SwayingObject[];
   floating: FloatingObject[];
   pulsing: PulsingObject[];
   swimmers: SwimmingShadow[];
+  glowing: GlowingObject[];
 }
 
 const runtimes = new WeakMap<THREE.Group, SceneVisualRuntime>();
@@ -101,7 +109,7 @@ function addDriftingBambooLeaves(
 ) {
   const geometry = new THREE.CircleGeometry(1, 5);
   const material = basic(0x6eaa48, 0.5);
-  for (let index = 0; index < 8; index += 1) {
+  for (let index = 0; index < 6; index += 1) {
     const leaf = new THREE.Mesh(geometry, material);
     leaf.name = "decor:effect:bamboo-leaf";
     leaf.position.copy(point(toScene, 95 + random() * 530, 185 + random() * Math.max(100, worldHeight - 310), -2.7));
@@ -119,7 +127,7 @@ function addTideEffects(
   worldHeight: number,
   accent: THREE.ColorRepresentation,
 ) {
-  for (let index = 0; index < 5; index += 1) {
+  for (let index = 0; index < 4; index += 1) {
     const material = basic(accent, 0.24);
     const ripple = new THREE.Mesh(new THREE.RingGeometry(10, 13, 36), material);
     ripple.name = "decor:water-ripple";
@@ -222,10 +230,10 @@ function addBiomeEffects(
       addFloatingParticles(group, runtime, toScene, random, worldHeight, { name: "sand-mote", count: 8, color: 0xf4d39b, opacity: 0.3, radius: [2, 4], speed: [0.3, 0.56], travelX: [28, 55], travelY: [3, 8], spin: 0 });
       break;
     case "silver-snow":
-      addFloatingParticles(group, runtime, toScene, random, worldHeight, { name: "snowflake", count: 14, color: 0xf4fdff, opacity: 0.58, radius: [2, 4.5], speed: [0.22, 0.46], travelX: [12, 24], travelY: [18, 34], spin: 0.25 });
+      addFloatingParticles(group, runtime, toScene, random, worldHeight, { name: "snowflake", count: 12, color: 0xf4fdff, opacity: 0.58, radius: [2, 4.5], speed: [0.22, 0.46], travelX: [12, 24], travelY: [18, 34], spin: 0.25 });
       break;
     case "sakura-island":
-      addFloatingParticles(group, runtime, toScene, random, worldHeight, { name: "sakura-petal", count: 14, color: 0xffa8c2, opacity: 0.68, radius: [3, 5.5], speed: [0.34, 0.7], travelX: [20, 42], travelY: [10, 24], spin: 0.9 });
+      addFloatingParticles(group, runtime, toScene, random, worldHeight, { name: "sakura-petal", count: 10, color: 0xffa8c2, opacity: 0.68, radius: [3, 5.5], speed: [0.34, 0.7], travelX: [20, 42], travelY: [10, 24], spin: 0.9 });
       break;
     case "fallen-realm":
       addAncientPulses(group, runtime, toScene, worldHeight, scene.palette.accent);
@@ -250,7 +258,7 @@ export function buildSceneVisuals(
   group.name = `scene-visuals:${scene.id}`;
   group.userData.theme = biomeThemes[scene.id] ?? "world-tree-canopy";
   const random = seededUnit(hashSceneId(scene.id));
-  const runtime: SceneVisualRuntime = { swaying: [], floating: [], pulsing: [], swimmers: [] };
+  const runtime: SceneVisualRuntime = { swaying: [], floating: [], pulsing: [], swimmers: [], glowing: [] };
 
   group.add(new THREE.HemisphereLight(scene.palette.sky, scene.palette.boundary, 2.1));
   const keyLight = new THREE.DirectionalLight(0xfff4d4, 2.35);
@@ -260,13 +268,15 @@ export function buildSceneVisuals(
   rimLight.position.set(250, 80, 120);
   group.add(rimLight);
 
-  const mounted = mountSceneDecorationModels(scene.id, group, toScene, worldHeight, random);
+  const mounted = mountSceneDecorationModels(scene.id, group, toScene, worldHeight);
   for (const [index, decoration] of mounted.entries()) {
     const motion = decoration.motion;
     if (motion.kind === "sway") {
       runtime.swaying.push({ object: decoration.root, baseRotation: decoration.root.rotation.z, phase: random() * Math.PI * 2, speed: motion.speed ?? 0.7, strength: motion.strength ?? 0.025 });
     } else if (motion.kind === "float") {
       runtime.floating.push({ object: decoration.root, origin: decoration.root.position.clone(), phase: random() * 6 + index * 0.23, speed: motion.speed ?? 0.24, distanceX: motion.distanceX ?? 2, distanceY: motion.distanceY ?? 6, spin: motion.spin ?? 0.01 });
+    } else if (motion.kind === "glow") {
+      runtime.glowing.push({ object: decoration.root, phase: random() * Math.PI * 2 + index * 0.21, speed: motion.speed ?? 0.4, strength: motion.strength ?? 0.18 });
     }
   }
   addBiomeEffects(scene, group, runtime, toScene, random, worldHeight);
@@ -301,5 +311,17 @@ export function updateSceneVisuals(group: THREE.Group | null, elapsedSeconds: nu
     swimmer.object.position.x = swimmer.startX + swimmer.distance * progress;
     swimmer.object.position.y = swimmer.baseY + Math.sin(progress * Math.PI * 4) * 14;
     swimmer.object.rotation.z = Math.sin(progress * Math.PI * 4) * 0.08;
+  }
+  for (const item of runtime.glowing) {
+    const brightness = 1 + Math.sin(elapsedSeconds * item.speed * Math.PI * 2 + item.phase) * item.strength;
+    item.object.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (!(material instanceof THREE.MeshStandardMaterial) || material.emissiveIntensity <= 0) continue;
+        const base = Number(material.userData.baseEmissiveIntensity ?? 0.3);
+        material.emissiveIntensity = base * brightness;
+      }
+    });
   }
 }
