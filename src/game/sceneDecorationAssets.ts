@@ -87,6 +87,9 @@ export interface DecorationZone {
   maxY: number;
 }
 
+export const DECORATION_ROOT_Z = -2.4;
+export const DECORATION_MAX_DEPTH = 2;
+
 type ScenePointAdapter = (x: number, y: number) => THREE.Vector3;
 
 const grass = { grass: 0x65b956 };
@@ -276,6 +279,17 @@ function normalizeModel(model: THREE.Group, placement: DecorationPlacement) {
   model.position.set(-center.x, -box.min.y, -center.z);
 }
 
+export function fitDecorationModelDepth(depthContainer: THREE.Object3D) {
+  let box = new THREE.Box3().setFromObject(depthContainer);
+  const originalDepth = box.getSize(new THREE.Vector3()).z;
+  if (originalDepth > DECORATION_MAX_DEPTH) depthContainer.scale.z *= DECORATION_MAX_DEPTH / originalDepth;
+  box = new THREE.Box3().setFromObject(depthContainer);
+  depthContainer.position.z -= box.getCenter(new THREE.Vector3()).z;
+  box = new THREE.Box3().setFromObject(depthContainer);
+  depthContainer.userData.depthBounds = { minZ: box.min.z, maxZ: box.max.z, originalDepth };
+  return box;
+}
+
 function addContactShadow(root: THREE.Group, model: THREE.Group) {
   const box = new THREE.Box3().setFromObject(model);
   const width = Math.max(24, box.getSize(new THREE.Vector3()).x * 0.82);
@@ -285,7 +299,7 @@ function addContactShadow(root: THREE.Group, model: THREE.Group) {
   );
   shadow.name = "decor:contact-shadow";
   shadow.scale.set(width / 2, Math.max(5, width * 0.11), 1);
-  shadow.position.set(0, 2, -0.7);
+  shadow.position.set(0, 2, -DECORATION_MAX_DEPTH / 2 - 0.08);
   root.add(shadow);
 }
 
@@ -301,7 +315,7 @@ function addLavaCracks(root: THREE.Group, model: THREE.Group) {
       new THREE.MeshBasicMaterial({ color: 0xff7a38, transparent: true, opacity: 0.92, depthWrite: false }),
     );
     crack.name = "decor:lava-crack";
-    crack.position.set(center.x + size.x * xRatio, box.min.y + size.y * (0.47 + index * 0.07), box.max.z + 0.8);
+    crack.position.set(center.x + size.x * xRatio, box.min.y + size.y * (0.47 + index * 0.07), box.max.z + 0.04);
     crack.rotation.z = [-0.42, 0.25, -0.18][index];
     root.add(crack);
   }
@@ -378,7 +392,7 @@ export function mountSceneDecorationModels(
     root.userData.assetState = "loading";
     root.userData.worldPoint = { x: point.x + offset[0], y: point.y + offset[1] };
     root.position.copy(toScene(point.x + offset[0], point.y + offset[1]));
-    root.position.z = -2.14;
+    root.position.z = DECORATION_ROOT_Z;
     cluster.add(root);
     mounted.push({ root, motion: placement.motion });
 
@@ -386,9 +400,13 @@ export function mountSceneDecorationModels(
     const task = loadSourceModel(placement.asset).then((source) => {
       const model = cloneForScene(source, placement);
       normalizeModel(model, placement);
-      root.add(model);
-      if (placement.type.includes("lava-boulder") || placement.type.includes("obsidian")) addLavaCracks(root, model);
-      if (placement.contactShadow) addContactShadow(root, model);
+      const depthContainer = new THREE.Group();
+      depthContainer.name = "decor:camera-depth";
+      depthContainer.add(model);
+      fitDecorationModelDepth(depthContainer);
+      root.add(depthContainer);
+      if (placement.type.includes("lava-boulder") || placement.type.includes("obsidian")) addLavaCracks(root, depthContainer);
+      if (placement.contactShadow) addContactShadow(root, depthContainer);
       if (parent.userData.resourcesDisposed) {
         root.removeFromParent();
         disposeDetachedModel(root);

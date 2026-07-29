@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { grasslandScene, mainlineScenes, oceanScene } from "../content/gameContent";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "./constants";
-import { fitDecorationRootIntoZone, sceneDecorationZone } from "./sceneDecorationAssets";
+import {
+  DECORATION_MAX_DEPTH,
+  DECORATION_ROOT_Z,
+  fitDecorationModelDepth,
+  fitDecorationRootIntoZone,
+  sceneDecorationZone,
+} from "./sceneDecorationAssets";
 import { buildSceneVisuals, updateSceneVisuals } from "./sceneVisuals";
 
 function decorationClusters(group: THREE.Group) {
@@ -76,6 +82,23 @@ describe("scene visuals", () => {
       expect(root.scale.x).toBe(root.scale.y);
       expect(root.scale.y).toBe(root.scale.z);
     }
+  });
+
+  it("compresses camera depth so the complete model stays between the ground and gameplay layers", () => {
+    const depthContainer = new THREE.Group();
+    const model = new THREE.Group();
+    model.rotation.set(Math.PI / 3, Math.PI / 5, 0);
+    model.add(new THREE.Mesh(new THREE.BoxGeometry(120, 180, 700), new THREE.MeshBasicMaterial()));
+    depthContainer.add(model);
+    const box = fitDecorationModelDepth(depthContainer);
+
+    expect(box.getSize(new THREE.Vector3()).z).toBeCloseTo(DECORATION_MAX_DEPTH);
+    expect(box.getCenter(new THREE.Vector3()).z).toBeCloseTo(0);
+    expect(DECORATION_ROOT_Z + box.min.z).toBeGreaterThan(-4);
+    expect(DECORATION_ROOT_Z + box.max.z).toBeLessThan(-1);
+    expect(depthContainer.scale.x).toBe(1);
+    expect(depthContainer.scale.y).toBe(1);
+    expect(depthContainer.scale.z).toBeLessThan(1);
   });
 
   it("uses GLB models and gives every biome a distinct concrete identity", () => {

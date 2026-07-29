@@ -58,6 +58,17 @@ describe("scene decoration assets", () => {
     }
   });
 
+  it("uses a different prop composition on the left and right of every map", () => {
+    for (const scene of mainlineScenes) {
+      const placements = sceneDecorationPlacements(scene.id);
+      const signature = (cluster: "left" | "right") => placements
+        .filter((placement) => placement.cluster === cluster)
+        .map((placement) => `${placement.asset}:${placement.type}:${placement.slot}`)
+        .sort();
+      expect(signature("left"), scene.id).not.toEqual(signature("right"));
+    }
+  });
+
   it("keeps every map below the solid geometry and draw-call budgets", () => {
     const metrics = new Map<string, { triangles: number; primitives: number }>();
     for (const url of Object.values(sceneDecorationAssetUrls)) {
