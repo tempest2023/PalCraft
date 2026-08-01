@@ -269,12 +269,16 @@ export function buildSceneVisuals(
   group.add(rimLight);
 
   const mounted = mountSceneDecorationModels(scene.id, group, toScene, worldHeight);
+  const floatingPhases = new Map<string, number>();
   for (const [index, decoration] of mounted.entries()) {
     const motion = decoration.motion;
     if (motion.kind === "sway") {
       runtime.swaying.push({ object: decoration.root, baseRotation: decoration.root.rotation.z, phase: random() * Math.PI * 2, speed: motion.speed ?? 0.7, strength: motion.strength ?? 0.025 });
     } else if (motion.kind === "float") {
-      runtime.floating.push({ object: decoration.root, origin: decoration.root.position.clone(), phase: random() * 6 + index * 0.23, speed: motion.speed ?? 0.24, distanceX: motion.distanceX ?? 2, distanceY: motion.distanceY ?? 6, spin: motion.spin ?? 0.01 });
+      const layoutId = String(decoration.root.userData.layoutId ?? index);
+      const phase = floatingPhases.get(layoutId) ?? random() * 6 + index * 0.23;
+      floatingPhases.set(layoutId, phase);
+      runtime.floating.push({ object: decoration.root, origin: decoration.root.position.clone(), phase, speed: motion.speed ?? 0.24, distanceX: motion.distanceX ?? 2, distanceY: motion.distanceY ?? 6, spin: motion.spin ?? 0.01 });
     } else if (motion.kind === "glow") {
       runtime.glowing.push({ object: decoration.root, phase: random() * Math.PI * 2 + index * 0.21, speed: motion.speed ?? 0.4, strength: motion.strength ?? 0.18 });
     }
@@ -294,6 +298,8 @@ export function updateSceneVisuals(group: THREE.Group | null, elapsedSeconds: nu
     item.object.rotation.z = item.baseRotation + Math.sin(elapsedSeconds * item.speed + item.phase) * item.strength;
   }
   for (const item of runtime.floating) {
+    const layoutOrigin = item.object.userData.layoutOrigin;
+    if (layoutOrigin instanceof THREE.Vector3) item.origin.copy(layoutOrigin);
     const wave = elapsedSeconds * item.speed + item.phase;
     item.object.position.x = item.origin.x + Math.sin(wave) * item.distanceX;
     item.object.position.y = item.origin.y + Math.cos(wave * 0.83) * item.distanceY;

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { grasslandScene, mainlineScenes, oceanScene } from "../content/gameContent";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "./constants";
 import {
+  arrangeDecorationCluster,
   DECORATION_MAX_DEPTH,
   DECORATION_ROOT_Z,
   fitDecorationModelDepth,
@@ -42,7 +43,7 @@ describe("scene visuals", () => {
     expect(first.children.some((child) => child.name.startsWith("decor:model:"))).toBe(false);
   });
 
-  it("keeps every authored solid origin inside a lower corner and the center clear", () => {
+  it("keeps every authored solid origin inside a side safe area with its base anchored to the lower half", () => {
     const toScene = (x: number, y: number) => new THREE.Vector3(x, y, 0);
     for (const worldHeight of [WORLD_HEIGHT, 1_600]) {
       for (const scene of mainlineScenes) {
@@ -56,13 +57,78 @@ describe("scene visuals", () => {
           expect(point.x, `${scene.id}:${model.name}:x`).toBeLessThanOrEqual(zone.maxX);
           expect(point.y, `${scene.id}:${model.name}:y`).toBeGreaterThanOrEqual(zone.minY);
           expect(point.y, `${scene.id}:${model.name}:y`).toBeLessThanOrEqual(zone.maxY);
+          expect(model.userData.bottomRatio, `${scene.id}:${model.name}:bottom-ratio`).toBeGreaterThanOrEqual(0.05);
+          expect(model.userData.bottomRatio, `${scene.id}:${model.name}:bottom-ratio`).toBeLessThanOrEqual(0.5);
           expect(point.x > 235 && point.x < 485, `${scene.id}:${model.name}:center`).toBe(false);
         }
       }
     }
   });
 
-  it("uniformly shrinks and translates a complete Box3 into its assigned bottom zone", () => {
+  it("allows complete decoration bounds to extend above the lower-half anchor limit", () => {
+    const worldHeight = 1_120;
+    const toScene = (x: number, y: number) => new THREE.Vector3(x - WORLD_WIDTH / 2, worldHeight / 2 - y, 0);
+    const cluster = new THREE.Group();
+    const root = new THREE.Group();
+    root.name = "decor:model:tall-tree";
+    root.userData.assetState = "ready";
+    root.userData.layoutId = "tall-tree";
+    root.add(new THREE.Mesh(new THREE.BoxGeometry(72, 600, 2), new THREE.MeshBasicMaterial()));
+    root.children[0].position.y = 300;
+    cluster.add(root);
+
+    const [box] = arrangeDecorationCluster(cluster, "left", "tall-scene", toScene, worldHeight);
+    const zone = sceneDecorationZone("left", worldHeight);
+    const zoneFirst = toScene(zone.minX, zone.maxY);
+    const zoneSecond = toScene(zone.maxX, zone.minY);
+    const visibleTop = Math.max(zoneFirst.y, zoneSecond.y);
+
+    expect(box.max.y).toBeGreaterThan(0);
+    expect(box.max.y).toBeLessThanOrEqual(visibleTop + 0.001);
+    expect(root.position.y).toBeLessThanOrEqual(0);
+  });
+
+  it("separates complete loaded Box3 bounds while keeping deliberate composite props together", () => {
+    const worldHeight = 1_120;
+    const toScene = (x: number, y: number) => new THREE.Vector3(x, y, 0);
+    const cluster = new THREE.Group();
+    const addRoot = (name: string, width: number, height: number, layoutId = name) => {
+      const root = new THREE.Group();
+      root.name = `decor:model:${name}`;
+      root.userData.assetState = "ready";
+      root.userData.layoutId = layoutId;
+      root.position.set(145, 900, 0);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, 2), new THREE.MeshBasicMaterial());
+      mesh.position.y = height / 2;
+      root.add(mesh);
+      cluster.add(root);
+      return root;
+    };
+    addRoot("tree", 112, 176);
+    addRoot("crystal", 78, 96);
+    addRoot("stone", 64, 48);
+    addRoot("arch-left", 32, 118, "arch");
+    const archRight = addRoot("arch-right", 32, 118, "arch");
+    archRight.position.x += 44;
+
+    const boxes = arrangeDecorationCluster(cluster, "left", "test-scene", toScene, worldHeight);
+    expect(boxes).toHaveLength(4);
+    const zone = sceneDecorationZone("left", worldHeight);
+    for (const box of boxes) {
+      expect(box.min.x).toBeGreaterThanOrEqual(zone.minX - 0.001);
+      expect(box.max.x).toBeLessThanOrEqual(zone.maxX + 0.001);
+      expect(box.min.y).toBeGreaterThanOrEqual(zone.minY - 0.001);
+      expect(box.max.y).toBeLessThanOrEqual(zone.maxY + 0.001);
+    }
+    for (let first = 0; first < boxes.length; first += 1) {
+      for (let second = first + 1; second < boxes.length; second += 1) {
+        const expanded = boxes[first].clone().expandByVector(new THREE.Vector3(8.9, 8.9, 0));
+        expect(expanded.intersectsBox(boxes[second]), `${first}:${second}`).toBe(false);
+      }
+    }
+  });
+
+  it("uniformly shrinks and translates a complete Box3 into its assigned visible side zone", () => {
     const worldHeight = 1_600;
     const toScene = (x: number, y: number) => new THREE.Vector3(x - WORLD_WIDTH / 2, worldHeight / 2 - y, 0);
     for (const side of ["left", "right"] as const) {
