@@ -4,7 +4,6 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 export const sceneDecorationAssetUrls = {
   meadowGrass: "/assets/scenes/kenney-nature/models/meadow-grass.glb",
   flowerRed: "/assets/scenes/kenney-nature/models/flower-red.glb",
-  flowerYellow: "/assets/scenes/kenney-nature/models/flower-yellow.glb",
   flowerPurple: "/assets/scenes/kenney-nature/models/flower-purple.glb",
   roundStone: "/assets/scenes/kenney-nature/models/round-stone.glb",
   bambooMature: "/assets/scenes/kenney-nature/models/bamboo-mature.glb",
@@ -107,7 +106,6 @@ const scenePlacements: Record<string, readonly DecorationPlacement[]> = {
   "wind-island": [
     { asset: "meadowGrass", type: "broad-grass", label: "宽叶草丛", cluster: "left", slot: "main", targetHeight: 62, materials: grass, motion: sway(1.2, 0.035), contactShadow: true },
     { asset: "meadowGrass", type: "broad-grass", label: "宽叶草丛", cluster: "left", slot: "accent", targetHeight: 48, materials: { grass: 0x82ca5f }, motion: sway(1.38, 0.04) },
-    { asset: "flowerYellow", type: "wildflower-yellow", label: "黄色野花", cluster: "left", slot: "foreground", targetHeight: 52, materials: { ...flowerStem, colorYellow: 0xffcf4f, colorWhite: 0xfff1ca, _defaultMat: 0xffcf4f }, motion: sway(1.04, 0.032) },
     { asset: "flowerRed", type: "wildflower-red", label: "红色野花", cluster: "left", slot: "accent", targetHeight: 50, materials: { ...flowerStem, colorRed: 0xff6f7e, _defaultMat: 0xff6f7e }, motion: sway(1.12, 0.034) },
     { asset: "roundStone", type: "meadow-stone", label: "浅灰圆石", cluster: "left", slot: "back", targetHeight: 36, materials: { stone: 0xb8c3ac, _defaultMat: 0xb8c3ac }, motion: still, pitch: 0.88, contactShadow: true },
     { asset: "meadowGrass", type: "broad-grass", label: "宽叶草丛", cluster: "right", slot: "main", targetHeight: 58, materials: { grass: 0x68b84e }, motion: sway(1.31, 0.038), contactShadow: true },
@@ -184,7 +182,6 @@ const scenePlacements: Record<string, readonly DecorationPlacement[]> = {
   "sunshine-realm": [
     { asset: "floatingPlatform", type: "floating-grass-platform", label: "浮空草台", cluster: "left", slot: "main", targetHeight: 94, materials: { dirt: 0x8f704b, grass: 0x78bd62, _defaultMat: 0x78bd62 }, motion: floating(0.2, 5, 0.008), pitch: 0.88, yaw: -0.24, contactShadow: true },
     { asset: "templeColumn", type: "sun-temple-column", label: "奶油白神殿柱", cluster: "left", slot: "accent", targetHeight: 128, materials: { stone: 0xf3e6bd, stoneDark: 0xc7a765, _defaultMat: 0xe8ba4f }, glowMaterials: ["_defaultMat"], motion: floating(0.18, 4, 0.006), yaw: 0.18 },
-    { asset: "flowerYellow", type: "golden-flower", label: "金色花", cluster: "left", slot: "foreground", targetHeight: 48, materials: { grass: 0x70a555, colorYellow: 0xffd052, colorWhite: 0xfff0be, _defaultMat: 0xffd052 }, glowMaterials: ["colorYellow"], motion: sway(0.78, 0.022), offset: [-12, 0] },
     { asset: "flowerRed", type: "golden-flower", label: "金色花", cluster: "left", slot: "foreground", targetHeight: 44, materials: { grass: 0x79ac59, colorRed: 0xffdf72, _defaultMat: 0xffdf72 }, glowMaterials: ["colorRed"], motion: sway(0.84, 0.022), offset: [18, 1] },
     { asset: "floatingPlatform", type: "floating-grass-platform-small", label: "小型浮空草台", cluster: "right", slot: "main", targetHeight: 84, materials: { dirt: 0x9b7850, grass: 0x8bc967, _defaultMat: 0x8bc967 }, motion: floating(0.23, 6, 0.009), pitch: 0.92, yaw: 0.31, contactShadow: true },
     { asset: "columnDamaged", type: "golden-arch-column", label: "金色拱门立柱", cluster: "right", slot: "accent", targetHeight: 116, materials: { stone: 0xf8e8b5, stoneDark: 0xc49a52, _defaultMat: 0xe6b64c }, glowMaterials: ["_defaultMat"], motion: floating(0.16, 4, 0.005), offset: [-26, 0], layoutId: "golden-arch" },

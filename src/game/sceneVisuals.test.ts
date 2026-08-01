@@ -39,7 +39,7 @@ describe("scene visuals", () => {
 
     expect(decorationClusters(first).map((cluster) => cluster.name)).toEqual(["decor:cluster:left", "decor:cluster:right"]);
     expect(describe(first)).toEqual(describe(second));
-    expect(concreteModels(first)).toHaveLength(10);
+    expect(concreteModels(first)).toHaveLength(9);
     expect(first.children.some((child) => child.name.startsWith("decor:model:"))).toBe(false);
   });
 
@@ -184,7 +184,7 @@ describe("scene visuals", () => {
     expect(signatures.size).toBe(mainlineScenes.length);
   });
 
-  it("places four real grass tufts, four wildflowers and two stones on Wind Island", () => {
+  it("places four real grass tufts, three wildflowers and two stones on Wind Island", () => {
     const toScene = (x: number, y: number) => new THREE.Vector3(x, y, 0);
     const models = concreteModels(buildSceneVisuals(grasslandScene, toScene));
     const grass = models.filter((model) => model.name === "decor:model:broad-grass");
@@ -192,10 +192,10 @@ describe("scene visuals", () => {
     const stones = models.filter((model) => model.name === "decor:model:meadow-stone");
 
     expect(grass).toHaveLength(4);
-    expect(flowers).toHaveLength(4);
+    expect(flowers).toHaveLength(3);
     expect(stones).toHaveLength(2);
     expect(new Set(models.map((model) => model.userData.cluster))).toEqual(new Set(["left", "right"]));
-    expect(new Set(flowers.map((model) => model.userData.assetUrl as string)).size).toBeGreaterThanOrEqual(3);
+    expect(new Set(flowers.map((model) => model.userData.assetUrl as string)).size).toBe(2);
   });
 
   it("animates water, glow and root motion while respecting reduced motion", () => {

@@ -11,7 +11,7 @@ The original OBJ/MTL models were converted to individual, texture-free binary gl
 Included source models:
 
 - `grass_leafsLarge`, `stone_smallFlatA`
-- `flower_redB`, `flower_yellowC`, `flower_purpleA`
+- `flower_redB`, `flower_purpleA`
 - `crops_bambooStageA`, `crops_bambooStageB`, `plant_bushLarge`, `log`
 - `platform_beach`, `lily_large`, `canoe`, `canoe_paddle`
 - `rock_largeA`, `rock_tallA`, `rock_tallB`, `rock_tallD`, `rock_tallE`, `stump_oldTall`

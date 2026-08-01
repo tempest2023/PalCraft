@@ -174,6 +174,7 @@ describe("scene decoration assets", () => {
   });
 
   it("does not expose the retired ambiguous assets", () => {
+    expect(Object.keys(sceneDecorationAssetUrls)).not.toContain("flowerYellow");
     expect(Object.keys(sceneDecorationAssetUrls)).not.toContain("grassLarge");
     expect(Object.keys(sceneDecorationAssetUrls)).not.toContain("coralBranch");
     expect(Object.keys(sceneDecorationAssetUrls)).not.toContain("ruinRing");
