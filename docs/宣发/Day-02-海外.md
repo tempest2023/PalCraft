@@ -19,7 +19,7 @@
 
 ## Assets
 
-- Source: `promo-video/out/palcraft-promo-5s.mp4`.
+- Source: repository-external `../promo-video/out/archive/palcraft-promo-5s.mp4`.
 - itch.io cover: 630×500, one merge moment, project name, no Pocketpair logo.
 - Screenshots: gameplay, biome choice, Paldeck/collection, and mobile browser view.
 - X video: 10–12 seconds, captions burned in, no unlicensed music.
