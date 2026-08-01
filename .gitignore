@@ -10,7 +10,6 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-.wrangler
 *.local
 
 # Android signing credentials
@@ -29,3 +28,6 @@ src-tauri/gen/android/keystore.properties
 *.njsproj
 *.sln
 *.sw?
+
+# Local marketing video workspace and rendered media
+/promo-video/

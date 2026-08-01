@@ -11,7 +11,7 @@
     "dev:pc": "bun run content:compile && bunx --bun vite --mode tauri-pc",
     "dev:ios": "bun run content:compile && bunx --bun vite --mode tauri-ios",
     "dev:android": "bun run content:compile && bunx --bun vite --mode tauri-android",
-    "build": "bun run content:validate && bunx --bun tsc && bunx --bun vite build && bun scripts/prepare-sites-build.ts",
+    "build": "bun run content:validate && bunx --bun tsc && bunx --bun vite build",
     "test": "bun test",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "verify": "bun run test && bun run test:rust && bun run build",
@@ -45,7 +45,6 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
     "@tauri-apps/cli": "^2",
     "@types/matter-js": "^0.20.2",
     "@types/node": "22.19.19",
@@ -56,7 +55,6 @@
     "image-size": "^2.0.2",
     "typescript": "~5.8.3",
     "vite": "8.0.13",
-    "vitest": "^4.1.10",
-    "wrangler": "4.92.0"
+    "vitest": "^4.1.10"
   }
 }

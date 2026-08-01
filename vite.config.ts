@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { cloudflare } from "@cloudflare/vite-plugin";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -40,7 +39,6 @@ const seoContentByLanguage = JSON.parse(
 ) as Record<Language, BuildSeoContent>;
 
 const host = process.env.TAURI_DEV_HOST;
-const isTauriFrontend = Boolean(process.env.TAURI_ENV_PLATFORM);
 const defaultDevServerPorts = { server: 3003, hmr: 3004 };
 const devServerPortsByMode: Record<string, typeof defaultDevServerPorts> = {
   "tauri-pc": { server: 3003, hmr: 3004 },
@@ -286,26 +284,13 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(async ({ command, mode }) => {
+export default defineConfig(async ({ mode }) => {
   const devServerPorts = devServerPortsByMode[mode] ?? defaultDevServerPorts;
 
   return {
     plugins: [
       react(),
       seoPlugin(resolveSiteUrl()),
-      ...(mode === "test" || (isTauriFrontend && command === "serve") ? [] : [
-        cloudflare({
-          config: {
-            name: "palcraft",
-            main: "./worker/index.ts",
-            compatibility_date: "2026-05-22",
-            assets: {
-              binding: "ASSETS",
-              not_found_handling: "single-page-application",
-            },
-          },
-        }),
-      ]),
     ],
     build: {
       chunkSizeWarningLimit: 550,
