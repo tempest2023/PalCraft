@@ -281,7 +281,10 @@ button:disabled { cursor: not-allowed; }
   view-transition-name: app-screen;
 }
 
-.game-screen { view-transition-name: app-screen; }
+/* Capture the scaled 480px surface on both sides of a desktop transition.
+   Capturing .game-screen instead mixes viewport and zoomed coordinates and
+   stretches the game snapshot while the transition group interpolates. */
+.game-frame { view-transition-name: app-screen; }
 
 ::view-transition-group(app-screen) {
   z-index: 100;
@@ -321,12 +324,12 @@ html[data-page-transition="back"]::view-transition-new(app-screen) {
 }
 
 html[data-page-transition="forward"]:not([data-page-transition-native]) .mobile-page,
-html[data-page-transition="forward"]:not([data-page-transition-native]) .game-screen {
+html[data-page-transition="forward"]:not([data-page-transition-native]) .game-frame {
   animation: fallback-page-forward 340ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 html[data-page-transition="back"]:not([data-page-transition-native]) .mobile-page,
-html[data-page-transition="back"]:not([data-page-transition-native]) .game-screen {
+html[data-page-transition="back"]:not([data-page-transition-native]) .game-frame {
   animation: fallback-page-back 300ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
