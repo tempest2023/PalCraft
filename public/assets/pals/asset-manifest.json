@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-18T10:06:36.000Z",
+  "generatedAt": "2026-08-03T06:31:32.000Z",
   "entries": [
     {
       "speciesId": "astegon",
@@ -88,11 +88,11 @@
     },
     {
       "speciesId": "celaray",
-      "revision": "f1ca8fcaac861515c88b1643a6ed51b121492b3a",
+      "revision": "99aa8db44a7cabf61833827fd2bc1509e09327cd43f15c72598bc6009f70dfd8",
       "texture": {
         "url": "/assets/pals/celaray/portrait.png",
-        "width": 355,
-        "height": 200,
+        "width": 128,
+        "height": 128,
         "anchor": [
           0.5,
           0.5
@@ -104,8 +104,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:celaray:f1ca8fcaac861515c88b1643a6ed51b121492b3a",
-      "contentHash": "bceb79d41dc60660ce939b0dbddd2f3af26281dc6d7bea001ef9fe6b8df08489"
+      "sourceRef": "pal-db:celaray:99aa8db44a7cabf61833827fd2bc1509e09327cd43f15c72598bc6009f70dfd8",
+      "contentHash": "e67bf0cf93c2ba8dde8edff73388a8ff0b51a4fb67e0ca3d0af2c7ac08af8fff"
     },
     {
       "speciesId": "chikipi",
@@ -298,11 +298,11 @@
     },
     {
       "speciesId": "jormuntide",
-      "revision": "495fc9f59753e86265bc99f04b453bc039b3d9b2",
+      "revision": "1b5ad93aeff5160f6cc3ff6bca21dcc39b643f078df72c81cf3816559cf76acb",
       "texture": {
         "url": "/assets/pals/jormuntide/portrait.png",
-        "width": 430,
-        "height": 430,
+        "width": 128,
+        "height": 128,
         "anchor": [
           0.5,
           0.5
@@ -314,8 +314,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:jormuntide:495fc9f59753e86265bc99f04b453bc039b3d9b2",
-      "contentHash": "870902e441a8019e9b72762ca9b89f202b785cfc61b990532056156321602f19"
+      "sourceRef": "pal-db:jormuntide:1b5ad93aeff5160f6cc3ff6bca21dcc39b643f078df72c81cf3816559cf76acb",
+      "contentHash": "3f29402f2d01c784a7cbe37196134d23ac59172bafe973923230b4b54a2b891f"
     },
     {
       "speciesId": "lamball",
@@ -487,11 +487,11 @@
     },
     {
       "speciesId": "surfent",
-      "revision": "b9c195fde847de443e6b99964fe87681d71b6e71",
+      "revision": "a8319693a9033740aa53744b1ae587600e38d58b70a62a976d28209b06b16329",
       "texture": {
         "url": "/assets/pals/surfent/portrait.png",
-        "width": 430,
-        "height": 430,
+        "width": 128,
+        "height": 128,
         "anchor": [
           0.5,
           0.5
@@ -503,8 +503,8 @@
           1
         ]
       },
-      "sourceRef": "pal-wiki:surfent:b9c195fde847de443e6b99964fe87681d71b6e71",
-      "contentHash": "31fe04a2a275647401e3281c69c350a0f30c9e9975268e5d97859b5a07649aab"
+      "sourceRef": "pal-db:surfent:a8319693a9033740aa53744b1ae587600e38d58b70a62a976d28209b06b16329",
+      "contentHash": "71a61a16275648f5f4a330567110051a1e8453015300bf5512a37f2550b6e50d"
     },
     {
       "speciesId": "teafant",
@@ -621,11 +621,11 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:celaray:f1ca8fcaac861515c88b1643a6ed51b121492b3a",
-      "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Surfent.png",
-      "upstreamVersion": "f1ca8fcaac861515c88b1643a6ed51b121492b3a",
-      "importedAt": "2026-07-18T07:07:31.288Z"
+      "id": "pal-db:celaray:99aa8db44a7cabf61833827fd2bc1509e09327cd43f15c72598bc6009f70dfd8",
+      "type": "pal-db",
+      "upstreamPath": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlyingManta_icon_normal.webp",
+      "upstreamVersion": "99aa8db44a7cabf61833827fd2bc1509e09327cd43f15c72598bc6009f70dfd8",
+      "importedAt": "2026-08-03T06:31:32.000Z"
     },
     {
       "id": "pal-wiki:chikipi:c8a1397aa932a5977069a7b7f7d75ebc445d9fa0",
@@ -691,11 +691,11 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:jormuntide:495fc9f59753e86265bc99f04b453bc039b3d9b2",
-      "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Broncherry_Aqua.png",
-      "upstreamVersion": "495fc9f59753e86265bc99f04b453bc039b3d9b2",
-      "importedAt": "2026-07-18T07:07:31.288Z"
+      "id": "pal-db:jormuntide:1b5ad93aeff5160f6cc3ff6bca21dcc39b643f078df72c81cf3816559cf76acb",
+      "type": "pal-db",
+      "upstreamPath": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Umihebi_icon_normal.webp",
+      "upstreamVersion": "1b5ad93aeff5160f6cc3ff6bca21dcc39b643f078df72c81cf3816559cf76acb",
+      "importedAt": "2026-08-03T06:31:32.000Z"
     },
     {
       "id": "pal-wiki:lamball:15ea3037b217ffaa8d5470c98695c946b8325b62",
@@ -754,11 +754,11 @@
       "importedAt": "2026-07-18T07:07:31.288Z"
     },
     {
-      "id": "pal-wiki:surfent:b9c195fde847de443e6b99964fe87681d71b6e71",
-      "type": "pal-wiki",
-      "upstreamPath": "https://palworld.wiki.gg/wiki/File:Jormuntide.png",
-      "upstreamVersion": "b9c195fde847de443e6b99964fe87681d71b6e71",
-      "importedAt": "2026-07-18T07:07:31.288Z"
+      "id": "pal-db:surfent:a8319693a9033740aa53744b1ae587600e38d58b70a62a976d28209b06b16329",
+      "type": "pal-db",
+      "upstreamPath": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Serpent_icon_normal.webp",
+      "upstreamVersion": "a8319693a9033740aa53744b1ae587600e38d58b70a62a976d28209b06b16329",
+      "importedAt": "2026-08-03T06:31:32.000Z"
     },
     {
       "id": "derived:teafant:edb23120f0f2288939b8c2146335f9348d9e2a2af8377cfc5f57f21a19d59730",
