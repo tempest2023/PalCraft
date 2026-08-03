@@ -41,6 +41,7 @@ import {
   aimGuideLengthForArena,
   launchPowerScaleForLauncher,
   launcherVisualDiameterForDock,
+  launcherWorldX,
   launcherWorldY,
   responsiveArenaMetrics,
   type ResponsiveArenaMetrics,
@@ -57,7 +58,8 @@ import { disposeSceneGraphResources, disposeTextureResources } from "./renderRes
 import { RunPhaseState } from "./runPhase";
 import { updraftPulseSpecs } from "./skillEffects";
 import { SceneSensorTracker } from "./sceneSensors";
-import { buildSceneVisuals } from "./sceneVisuals";
+import { buildDeliveryTerminalVisual, type DeliveryTerminalVisual } from "./deliveryTerminalVisual";
+import { buildSceneVisuals, updateSceneVisuals } from "./sceneVisuals";
 
 type EntityState = "active" | "merging" | "delivering" | "destroyed";
 
@@ -263,6 +265,8 @@ export class GameSession {
   private ground!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private lane!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private sceneVisuals: THREE.Group | null = null;
+  private deliveryTerminal: DeliveryTerminalVisual | null = null;
+  private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   private leftWall: Body | null = null;
   private rightWall: Body | null = null;
   private bottomWall: Body | null = null;
@@ -343,7 +347,7 @@ export class GameSession {
     const initialLauncherAnchor = this.measureLauncherDockAnchor();
     this.arenaHeight = initialArena.worldHeight;
     this.launcherPoint.set(
-      this.layout.launcher.x,
+      launcherWorldX(initialArena, this.host.clientWidth, initialLauncherAnchor?.centerX, this.layout.launcher.x),
       launcherWorldY(initialArena, initialLauncherAnchor?.centerY),
     );
     this.aimPoint.set(
@@ -679,14 +683,12 @@ export class GameSession {
     dangerLine.position.z = -1;
     this.scene.add(dangerLine);
 
-    const terminal = new THREE.Mesh(
-      this.createThreeGeometry(this.deliveryZone.geometry),
-      new THREE.MeshBasicMaterial({ color: this.sceneDefinition.palette.accent, transparent: true, opacity: 0.86 }),
+    this.deliveryTerminal = buildDeliveryTerminalVisual(
+      this.deliveryZone,
+      this.sceneDefinition.palette,
+      (x, y) => this.toScene(x, y),
     );
-    terminal.position.copy(this.toScene(this.deliveryZone.geometry.x, this.deliveryZone.geometry.y));
-    terminal.rotation.z = this.deliveryZone.geometry.shape === "rectangle" ? -this.deliveryZone.geometry.angle : 0;
-    terminal.position.z = -1;
-    this.scene.add(terminal);
+    this.scene.add(this.deliveryTerminal.group);
 
     const labelCanvas = document.createElement("canvas");
     labelCanvas.width = 512;
@@ -1029,6 +1031,8 @@ export class GameSession {
     this.syncViews();
     this.updateBursts(delta);
     this.updateDeliveryZoneLabel(now);
+    updateSceneVisuals(this.sceneVisuals, now / 1000, this.reducedMotion);
+    this.deliveryTerminal?.update(now / 1000, this.reducedMotion);
     this.renderer.render(this.scene, this.camera);
     this.drawCalls = this.renderer.info.render.calls;
     this.triangles = this.renderer.info.render.triangles;
@@ -1379,6 +1383,7 @@ export class GameSession {
     }, "delivered");
     this.options.onProfile(updatedProfile);
     this.createBurst(x, y, this.sceneDefinition.palette.accent);
+    this.deliveryTerminal?.trigger();
     const timeline = deliveryTimeline(this.tick, manual ? 0 : undefined);
     this.beginDeliveryAnimation(entity, timeline);
     this.pendingCoinReward = {
@@ -2150,6 +2155,11 @@ export class GameSession {
     const launcherRect = launcherCore.getBoundingClientRect();
     if (hostRect.width <= 0 || hostRect.height <= 0 || launcherRect.height <= 0) return undefined;
     return {
+      centerX: (
+        launcherRect.left
+        + launcherRect.width / 2
+        - hostRect.left
+      ) * (this.host.clientWidth / hostRect.width),
       centerY: (
         launcherRect.top
         + launcherRect.height / 2
@@ -2175,12 +2185,20 @@ export class GameSession {
     // is used only to align the DOM launcher through the desktop shell's zoom.
     const metrics = this.measureArena();
     const launcherAnchor = this.measureLauncherDockAnchor();
+    const nextLauncherX = launcherWorldX(
+      metrics,
+      this.host.clientWidth,
+      launcherAnchor?.centerX,
+      this.layout.launcher.x,
+    );
     const nextLauncherY = launcherWorldY(metrics, launcherAnchor?.centerY);
     const heightChanged = Math.abs(metrics.worldHeight - this.arenaHeight) > 0.5;
+    const launcherDeltaX = nextLauncherX - this.launcherPoint.x;
     const launcherDeltaY = nextLauncherY - this.launcherPoint.y;
 
     this.arenaHeight = metrics.worldHeight;
-    this.launcherPoint.set(this.layout.launcher.x, nextLauncherY);
+    this.launcherPoint.set(nextLauncherX, nextLauncherY);
+    this.aimPoint.x += launcherDeltaX;
     this.aimPoint.y += launcherDeltaY;
     this.camera.bottom = WORLD_HEIGHT / 2 - this.arenaHeight;
     this.camera.updateProjectionMatrix();

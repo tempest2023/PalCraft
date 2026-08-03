@@ -16,14 +16,15 @@ const wikiFilesBySpeciesId: Record<string, [icon: string, fallback: string]> = {
   galeclaw: ["Galeclaw.png", "Galeclaw icon.png"],
   nitewing: ["Nitewing.png", "Nitewing icon.png"],
   beakon: ["Beakon.png", "Beakon icon.png"],
+  relaxaurus: ["Relaxaurus.png", "Relaxaurus icon.png"],
   ragnahawk: ["Ragnahawk.png", "Ragnahawk icon.png"],
   frostallion: ["Frostallion.png", "Frostallion icon.png"],
   fuack: ["Fuack.png", "Fuack icon.png"],
   teafant: ["Teafant.png", "Teafant icon.png"],
-  celaray: ["Surfent.png", "Surfent icon.png"],
-  surfent: ["Jormuntide.png", "Jormuntide icon.png"],
+  celaray: ["Celaray.png", "Celaray icon.png"],
+  surfent: ["Surfent.png", "Surfent icon.png"],
   azurobe: ["Azurobe.png", "Azurobe icon.png"],
-  jormuntide: ["Broncherry Aqua.png", "Broncherry Aqua icon.png"],
+  jormuntide: ["Jormuntide.png", "Jormuntide icon.png"],
   lifmunk: ["Lifmunk.png", "Lifmunk icon.png"],
   vixy: ["Vixy.png", "Vixy icon.png"],
   gumoss: ["Gumoss.png", "Gumoss icon.png"],
@@ -33,7 +34,7 @@ const wikiFilesBySpeciesId: Record<string, [icon: string, fallback: string]> = {
   mammorest: ["Mammorest.png", "Mammorest icon.png"],
   moonqueen: ["Selyne.png", "Selyne icon.png"],
   // Do not fall back to the head-only icon: the game requires a complete-body portrait.
-  xenolord: ["Astralym.png", "Astralym render.png"],
+  astralym: ["Astralym.png", "Astralym render.png"],
 };
 
 interface WikiImageInfo {

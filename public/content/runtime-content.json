@@ -1083,7 +1083,7 @@
     {
       "id": "world-tree-route",
       "displayName": "终星树冠",
-      "description": "登上世界树冠层，在群星阴影中挑战隐藏的最终首领杰诺多兰。",
+      "description": "登上世界树冠层，在群星阴影中挑战隐藏的最终首领枯星龙。",
       "sceneTags": [
         "dark",
         "dragon",
@@ -1096,11 +1096,11 @@
       "tiers": [
         {
           "tier": 1,
-          "palId": "lifmunk",
-          "displayName": "翠叶鼠",
-          "epithet": "遗迹拾荒者",
-          "color": "#8ecb68",
-          "accent": "#426e42",
+          "palId": "cattiva",
+          "displayName": "捣蛋猫",
+          "epithet": "粉爪游侠",
+          "color": "#ef9da8",
+          "accent": "#873f59",
           "renderDiameter": 64,
           "collisionRadius": 28,
           "density": 0.002016,
@@ -1111,11 +1111,11 @@
         },
         {
           "tier": 2,
-          "palId": "daedream",
-          "displayName": "寐魔",
-          "epithet": "幽光梦行",
-          "color": "#8d78ad",
-          "accent": "#43395d",
+          "palId": "chillette",
+          "displayName": "疾旋鼬",
+          "epithet": "冰风长尾",
+          "color": "#8fe0dc",
+          "accent": "#3c7fa1",
           "renderDiameter": 76,
           "collisionRadius": 33,
           "density": 0.0024192000000000003,
@@ -1126,33 +1126,33 @@
         },
         {
           "tier": 3,
-          "palId": "tombat",
-          "displayName": "猫蝠怪",
-          "epithet": "暗夜巡游",
-          "color": "#5c6d92",
-          "accent": "#353655",
+          "palId": "relaxaurus",
+          "displayName": "佩克龙",
+          "epithet": "慵懒暴食龙",
+          "color": "#55b8d0",
+          "accent": "#2f6377",
           "renderDiameter": 90,
           "collisionRadius": 39,
           "density": 0.0028224000000000005,
           "frictionAir": 0.030000000000000002,
           "restitution": 0.35,
           "spawnWeight": 10,
-          "rarity": 3
+          "rarity": 4
         },
         {
           "tier": 4,
-          "palId": "menasting",
-          "displayName": "冥铠蝎",
-          "epithet": "黑甲遗民",
-          "color": "#4d5962",
-          "accent": "#b85e64",
+          "palId": "moonqueen",
+          "displayName": "辉月伊",
+          "epithet": "悬于夜空的明月",
+          "color": "#697091",
+          "accent": "#d7c7eb",
           "renderDiameter": 216,
           "collisionRadius": 93,
           "density": 0.0032256,
           "frictionAir": 0.028000000000000004,
           "restitution": 0.30499999999999994,
           "spawnWeight": 0,
-          "rarity": 4
+          "rarity": 5
         },
         {
           "tier": 5,
@@ -1186,11 +1186,11 @@
         },
         {
           "tier": 7,
-          "palId": "xenolord",
-          "displayName": "杰诺多兰",
-          "epithet": "终星的灾厄",
+          "palId": "astralym",
+          "displayName": "枯星龙",
+          "epithet": "枯星遗骸",
           "color": "#77748d",
-          "accent": "#d367b5",
+          "accent": "#55d6c5",
           "renderDiameter": 376,
           "collisionRadius": 162,
           "density": 0.0044352,
@@ -3094,8 +3094,8 @@
         "targetOrders": 18,
         "firstCompletionCoins": 600,
         "repeatCompletionCoins": 180,
-        "story": "树冠深处没有庆典，只有来自群星之外的杰诺多兰。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
-        "victoryStory": "杰诺多兰的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
+        "story": "树冠深处没有庆典，只有来自群星之外的枯星龙。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
+        "victoryStory": "枯星龙的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
         "available": true
       },
       "palette": {
@@ -4089,5 +4089,5 @@
       }
     }
   ],
-  "contentHash": "bb4d30cf43423bc4b7a06e0c9fcf6d45eafa4fc3deda9c31475117eb91f4b3df"
+  "contentHash": "0bb72a225fc635807c7e7445ac1868017a69f56e65dd547ac9abfcda14e4ba0e"
 }

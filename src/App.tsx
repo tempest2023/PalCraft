@@ -20,7 +20,6 @@ import {
   upgradeCost,
   upgradeEffectDescription,
   upgradeUnlockDescription,
-  unlockSceneName,
   skillsUnlockedByScene,
   upgrades,
 } from "./content/progression";
@@ -114,6 +113,8 @@ function PalPortrait({ tier, revision, size = "medium", unknown = false, unknown
 }
 
 const UI_ASSET_ROOT = "/assets/ui/generated";
+const ACHIEVEMENT_TOAST_DURATION_MS = 3600;
+const REDUCED_MOTION_ACHIEVEMENT_TOAST_DURATION_MS = 2000;
 
 function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
   return <img className="ui-icon" src={`${UI_ASSET_ROOT}/${name}.png`} alt={alt} />;
@@ -476,7 +477,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       dismissAchievement();
       return;
     }
-    const timer = window.setTimeout(dismissAchievement, profile.settings.reducedMotion ? 2600 : 4600);
+    const timer = window.setTimeout(
+      dismissAchievement,
+      profile.settings.reducedMotion
+        ? REDUCED_MOTION_ACHIEVEMENT_TOAST_DURATION_MS
+        : ACHIEVEMENT_TOAST_DURATION_MS,
+    );
     return () => window.clearTimeout(timer);
   }, [activeAchievementId, activeAchievement, dismissAchievement, profile.settings.reducedMotion]);
 
@@ -1333,7 +1339,16 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 } as CSSProperties}
                 aria-hidden="true"
               >
+                <i className="delivery-flight__trail" />
+                <i className="delivery-flight__ring" />
                 <img src={versionedAssetUrl(`/assets/pals/${deliveryFlight.pal.palId}/portrait.png`, assetRevision)} alt="" />
+                {[0, 1, 2, 3].map((spark) => (
+                  <i
+                    className="delivery-flight__spark"
+                    key={spark}
+                    style={{ "--delivery-spark-angle": `${spark * 90 + 24}deg` } as CSSProperties}
+                  />
+                ))}
               </span>
             )}
             {coinFlight && (
@@ -1382,16 +1397,17 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             )}
 
             <div className="launcher-dock" aria-label={t("发射台与技能")}>
-              <button
-                className="skill-button"
-                onClick={() => sessionRef.current?.useMagnet()}
-                disabled={!magnetUnlocked || phase !== "playing" || magnetCooldown > 0}
-                aria-label={!magnetUnlocked ? t("通关 {scene} 后解锁", { scene: unlockSceneName("bamboo-valley", language) }) : magnetCooldown > 0 ? t("同类磁吸冷却剩余 {seconds} 秒", { seconds: magnetCooldown }) : t("使用同类磁吸")}
-              >
-                <span className="skill-icon"><UiIcon name="skill-magnet" /></span>
-                {!magnetUnlocked && <em className="skill-lock-mark">{t("未解锁")}</em>}
-                <i className="cooldown-shade" style={{ transform: `scaleY(${magnetCooldown / magnetCooldownTotal})` }} />
-              </button>
+              {magnetUnlocked && (
+                <button
+                  className="skill-button"
+                  onClick={() => sessionRef.current?.useMagnet()}
+                  disabled={phase !== "playing" || magnetCooldown > 0}
+                  aria-label={magnetCooldown > 0 ? t("同类磁吸冷却剩余 {seconds} 秒", { seconds: magnetCooldown }) : t("使用同类磁吸")}
+                >
+                  <span className="skill-icon"><UiIcon name="skill-magnet" /></span>
+                  <i className="cooldown-shade" style={{ transform: `scaleY(${magnetCooldown / magnetCooldownTotal})` }} />
+                </button>
+              )}
 
               <button
                 className="launcher-core"
@@ -1405,17 +1421,18 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                 <small className="launcher-cost" aria-hidden="true"><UiIcon name="coin" />{rerollCost(profile)}</small>
               </button>
 
-              <button
-                className="skill-button skill-button--updraft"
-                onClick={() => sessionRef.current?.useUpdraft()}
-                disabled={!updraftUnlocked || phase !== "playing" || updraftCooldown > 0}
-                aria-label={!updraftUnlocked ? t("通关 {scene} 后解锁", { scene: unlockSceneName("wind-island", language) }) : updraftCooldown > 0 ? t("升空气流冷却剩余 {seconds} 秒", { seconds: updraftCooldown }) : t("使用升空气流")}
-              >
-                <span className="skill-icon"><UiIcon name="skill-shockwave" /></span>
-                <strong className="updraft-glyph" aria-hidden="true">↑</strong>
-                {!updraftUnlocked && <em className="skill-lock-mark">{t("未解锁")}</em>}
-                <i className="cooldown-shade" style={{ transform: `scaleY(${updraftCooldown / updraftCooldownTotal})` }} />
-              </button>
+              {updraftUnlocked && (
+                <button
+                  className="skill-button skill-button--updraft"
+                  onClick={() => sessionRef.current?.useUpdraft()}
+                  disabled={phase !== "playing" || updraftCooldown > 0}
+                  aria-label={updraftCooldown > 0 ? t("升空气流冷却剩余 {seconds} 秒", { seconds: updraftCooldown }) : t("使用升空气流")}
+                >
+                  <span className="skill-icon"><UiIcon name="skill-shockwave" /></span>
+                  <strong className="updraft-glyph" aria-hidden="true">↑</strong>
+                  <i className="cooldown-shade" style={{ transform: `scaleY(${updraftCooldown / updraftCooldownTotal})` }} />
+                </button>
+              )}
             </div>
 
             {phase === "playing" && !tutorialComplete(profile) && !profile.tutorial.dismissed && (

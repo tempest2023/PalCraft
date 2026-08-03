@@ -63,7 +63,9 @@ describe("PalCraft content", () => {
       expect(route.tiers.map((tier) => tier.tier)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     }
     expect(routes[8].tiers[routes[8].tiers.length - 1]?.displayName).toBe("空涡龙");
-    expect(routes[9].tiers[routes[9].tiers.length - 1]?.displayName).toBe("杰诺多兰");
+    expect(routes[9].tiers.map((tier) => tier.displayName)).toEqual([
+      "捣蛋猫", "疾旋鼬", "佩克龙", "辉月伊", "魔渊龙", "空涡龙", "枯星龙",
+    ]);
     expect(routes[6].tiers[routes[6].tiers.length - 1]?.displayName).toBe("辉月伊");
   });
 

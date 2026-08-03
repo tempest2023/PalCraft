@@ -43,6 +43,18 @@ export function launcherWorldY(
   return clamp(measuredY, DANGER_Y + 240, metrics.worldHeight - MIN_LAUNCHER_CLEARANCE);
 }
 
+export function launcherWorldX(
+  metrics: ResponsiveArenaMetrics,
+  hostWidth: number,
+  launcherCenterX?: number,
+  fallbackX = LAUNCHER.x,
+) {
+  if (launcherCenterX === undefined) return clamp(fallbackX, MIN_LAUNCHER_CLEARANCE, WORLD_WIDTH - MIN_LAUNCHER_CLEARANCE);
+  const canvasLeft = (Math.max(1, hostWidth) - metrics.canvasWidth) / 2;
+  const measuredX = (launcherCenterX - canvasLeft) / metrics.scale;
+  return clamp(measuredX, MIN_LAUNCHER_CLEARANCE, WORLD_WIDTH - MIN_LAUNCHER_CLEARANCE);
+}
+
 export function launchPowerScaleForLauncher(launcherY: number) {
   const baseTravel = LAUNCHER.y - DANGER_Y;
   const currentTravel = Math.max(baseTravel, launcherY - DANGER_Y);
