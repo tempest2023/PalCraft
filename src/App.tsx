@@ -113,6 +113,8 @@ function PalPortrait({ tier, revision, size = "medium", unknown = false, unknown
 }
 
 const UI_ASSET_ROOT = "/assets/ui/generated";
+const ACHIEVEMENT_TOAST_DURATION_MS = 3600;
+const REDUCED_MOTION_ACHIEVEMENT_TOAST_DURATION_MS = 2000;
 
 function UiIcon({ name, alt = "" }: { name: string; alt?: string }) {
   return <img className="ui-icon" src={`${UI_ASSET_ROOT}/${name}.png`} alt={alt} />;
@@ -475,7 +477,12 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
       dismissAchievement();
       return;
     }
-    const timer = window.setTimeout(dismissAchievement, profile.settings.reducedMotion ? 2600 : 4600);
+    const timer = window.setTimeout(
+      dismissAchievement,
+      profile.settings.reducedMotion
+        ? REDUCED_MOTION_ACHIEVEMENT_TOAST_DURATION_MS
+        : ACHIEVEMENT_TOAST_DURATION_MS,
+    );
     return () => window.clearTimeout(timer);
   }, [activeAchievementId, activeAchievement, dismissAchievement, profile.settings.reducedMotion]);
 

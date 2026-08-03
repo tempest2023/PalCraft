@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "contentVersion": "content-0.8.0",
-  "generatedAt": "2026-08-03T06:37:11.960Z",
+  "generatedAt": "2026-08-03T07:35:53.707Z",
   "economy": {
     "orderCoinsByTier": [
       2,
@@ -546,15 +546,15 @@
         "endgame"
       ],
       "tierCount": 7,
-      "terminalPalId": "xenolord",
+      "terminalPalId": "astralym",
       "palIds": [
-        "lifmunk",
-        "daedream",
-        "tombat",
-        "menasting",
+        "cattiva",
+        "chillette",
+        "relaxaurus",
+        "moonqueen",
         "astegon",
         "jetragon",
-        "xenolord"
+        "astralym"
       ],
       "renderDiameters": [
         64,

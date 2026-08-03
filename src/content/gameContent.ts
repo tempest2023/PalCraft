@@ -78,9 +78,9 @@ export const sunshineRoute = fixedRoute(
   ["chikipi", "galeclaw", "nitewing", "beakon", "ragnahawk", "frostallion", "jetragon"],
 );
 export const worldTreeRoute = fixedRoute(
-  "world-tree-route", "终星树冠", "登上世界树冠层，在群星阴影中挑战隐藏的最终首领杰诺多兰。",
+  "world-tree-route", "终星树冠", "登上世界树冠层，在群星阴影中挑战隐藏的最终首领枯星龙。",
   ["dark", "dragon", "legendary", "endgame"], "hard",
-  ["lifmunk", "daedream", "tombat", "menasting", "astegon", "jetragon", "xenolord"],
+  ["cattiva", "chillette", "relaxaurus", "moonqueen", "astegon", "jetragon", "astralym"],
 );
 
 export const routes: MergeRoute[] = [
@@ -229,8 +229,8 @@ export const sunshineScene = makeScene({
 export const worldTreeScene = makeScene({
   id: "world-tree", displayName: "世界树", subtitle: "树冠禁域 · 主线 10", description: "最终调查区汇集了最危险的环境变化。",
   route: worldTreeRoute, order: 10, targetOrders: 18, sphereAsset: "ancient-2", layoutKey: "world-tree-crown",
-  story: "树冠深处没有庆典，只有来自群星之外的杰诺多兰。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
-  victoryStory: "杰诺多兰的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
+  story: "树冠深处没有庆典，只有来自群星之外的枯星龙。你与一路结识的帕鲁伙伴将在这里完成最后一次远征。",
+  victoryStory: "枯星龙的星尘散入树冠，帕洛斯群岛重新亮起航灯。捣蛋猫跳上你的肩膀——这次冒险结束了，但新的海域仍在等待。",
   modifier: { type: "reward-zone", zoneId: "canopy-blessing", label: "树冠祝福", strength: 1.2 },
   palette: { sky: "#d9e8ca", ground: "#5f8a62", boundary: "#23483b", accent: "#e6d486" },
 });

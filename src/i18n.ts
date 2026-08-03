@@ -379,7 +379,7 @@ export function translate(language: Language, source: string, variables: Variabl
 }
 
 // Stable local IDs mapped to the current names and Paldeck numbers published by
-// paldb.cc/{cn,ja,en}/Pals (verified 2026-07-20). Keep gameplay IDs independent
+// paldb.cc/{cn,ja,en}/Pals (verified 2026-08-02). Keep gameplay IDs independent
 // from display names so language changes never invalidate runs or profiles.
 export const palNames = {
   lamball: { "zh-CN": "棉悠悠", "ja-JP": "モコロン", "en-US": "Lamball", dex: "001" },
@@ -402,12 +402,13 @@ export const palNames = {
   mammorest: { "zh-CN": "森猛犸", "ja-JP": "グランモス", "en-US": "Mammorest", dex: "087" },
   beakon: { "zh-CN": "迅雷鸟", "ja-JP": "ライバード", "en-US": "Beakon", dex: "096" },
   menasting: { "zh-CN": "冥铠蝎", "ja-JP": "デスティング", "en-US": "Menasting", dex: "099" },
+  relaxaurus: { "zh-CN": "佩克龙", "ja-JP": "ペコドン", "en-US": "Relaxaurus", dex: "094" },
   chillette: { "zh-CN": "疾旋鼬", "ja-JP": "オコチョ", "en-US": "Chillet", dex: "103" },
   ragnahawk: { "zh-CN": "燧火鸟", "ja-JP": "イグニクス", "en-US": "Ragnahawk", dex: "104" },
   jormuntide: { "zh-CN": "覆海龙", "ja-JP": "レヴィドラ", "en-US": "Jormuntide", dex: "121" },
   astegon: { "zh-CN": "魔渊龙", "ja-JP": "ジオラーヴァ", "en-US": "Astegon", dex: "158" },
   moonqueen: { "zh-CN": "辉月伊", "ja-JP": "セレムーン", "en-US": "Selyne", dex: "190" },
-  xenolord: { "zh-CN": "杰诺多兰", "ja-JP": "ゼノドラン", "en-US": "Xenolord", dex: "196" },
+  astralym: { "zh-CN": "枯星龙", "ja-JP": "ゼロヴァース", "en-US": "Astralym", dex: "204" },
   frostallion: { "zh-CN": "唤冬兽", "ja-JP": "グレイシャル", "en-US": "Frostallion", dex: "200" },
   jetragon: { "zh-CN": "空涡龙", "ja-JP": "ジェッドラン", "en-US": "Jetragon", dex: "202" },
 } as const;
@@ -441,7 +442,7 @@ const sceneText: Readonly<Record<Exclude<Language, "zh-CN">, Readonly<Record<str
     "sakura-island": { name: "Sakurajima", subtitle: "Blossom Archipelago · Main 07", description: "Sunlit zones increase order rewards.", story: "The island's bloom is trapped in a single day by unnatural moonlight. Follow the petals with Cattiva and find Selyne and the beacon to the sky rift.", victory: "Selyne lights the beacon in moonlight. A broken continent appears above the clouds—the Fallen Realm.", modifier: "Blossom blessing" },
     "fallen-realm": { name: "Fallen Realm", subtitle: "Crystal Fault · Main 08", description: "Ancient energy sweeps the field on a fixed rhythm.", story: "Ancient machinery still runs across the floating continent, pushing Pals toward the edge. Every clue points higher, to the Sunshine Realm.", victory: "Astegon shatters the unstable pulse core. A golden lift rises from the ruins and carries you upward.", modifier: "Ancient pulse", activation: "An ancient energy pulse sweeps the field" },
     "sunshine-realm": { name: "Sunshine Realm", subtitle: "Sky Sanctuary · Main 09", description: "Intense sunlight empowers the order zone.", story: "The Sunshine Realm floats at the edge of the cloud sea. Jetragon guards the final sky gate to the World Tree.", victory: "Jetragon recognizes you as a trainer and carries you through the storm. The World Tree crown is finally within reach.", modifier: "Solar blessing" },
-    "world-tree": { name: "World Tree", subtitle: "Forbidden Crown · Main 10", description: "The final investigation combines the most dangerous conditions.", story: "There is no celebration in the crown—only Xenolord from beyond the stars. You and every Pal you met face one final expedition.", victory: "Xenolord's stardust scatters through the canopy and the islands shine again. Cattiva leaps onto your shoulder—the voyage is over, but new seas still wait.", modifier: "Canopy blessing" },
+    "world-tree": { name: "World Tree", subtitle: "Forbidden Crown · Main 10", description: "The final investigation combines the most dangerous conditions.", story: "There is no celebration in the crown—only Astralym from beyond the stars. You and every Pal you met face one final expedition.", victory: "Astralym's stardust scatters through the canopy and the islands shine again. Cattiva leaps onto your shoulder—the voyage is over, but new seas still wait.", modifier: "Canopy blessing" },
     "wildlife-sanctuary-1": { name: "Wildlife Sanctuary No. 1", subtitle: "DLC Expedition · Coming Soon", description: "Investigation permit not yet available.", story: "This expedition archive is still encrypted.", victory: "This area will open in a future expedition expansion.", modifier: "Unavailable area" },
     "wildlife-sanctuary-2": { name: "Wildlife Sanctuary No. 2", subtitle: "DLC Expedition · Coming Soon", description: "High-risk ecosystem investigation.", story: "This expedition archive is still encrypted.", victory: "This area will open in a future expedition expansion.", modifier: "Unavailable area" },
     "wildlife-sanctuary-3": { name: "Wildlife Sanctuary No. 3", subtitle: "DLC Expedition · Coming Soon", description: "Legendary Pal conservation area.", story: "This expedition archive is still encrypted.", victory: "This area will open in a future expedition expansion.", modifier: "Unavailable area" },
@@ -457,7 +458,7 @@ const sceneText: Readonly<Record<Exclude<Language, "zh-CN">, Readonly<Record<str
     "sakura-island": { name: "桜島", subtitle: "花霞諸島 · メイン 07", description: "日照エリアが依頼報酬を高める。", story: "異常な月光が島の花期を同じ一日に閉じ込めた。ツッパニャンと花びらを追い、セレムーンと空の裂け目への標識を探そう。", victory: "セレムーンが月光で航路標識を灯した。雲の上に砕けた大陸、天墜の地が現れる。", modifier: "桜光の祝福" },
     "fallen-realm": { name: "天墜の地", subtitle: "結晶断層 · メイン 08", description: "古代エネルギーが一定のリズムで場を横切る。", story: "浮遊大陸の古代装置は今も動き、パルを崖へ押し流している。手掛かりはさらに高い太陽の郷を指している。", victory: "ジオラーヴァが暴走するパルス核を砕いた。遺跡から金色の昇降機が現れ、上空へ進む。", modifier: "古代パルス", activation: "古代エネルギーのパルスがフィールドを横切る" },
     "sunshine-realm": { name: "太陽の郷", subtitle: "天空聖域 · メイン 09", description: "強い日差しが依頼エリアを強化する。", story: "太陽の郷は雲海の果てに浮かび、ジェッドランが世界樹への最後の空門を守っている。", victory: "ジェッドランはあなたをトレーナーと認め、嵐の向こうへ運んでくれる。世界樹の樹冠はもう目前だ。", modifier: "太陽の祝福" },
-    "world-tree": { name: "世界樹", subtitle: "禁断の樹冠 · メイン 10", description: "最終調査区には危険な環境変化が集まる。", story: "樹冠の奥に祝宴はなく、星の彼方から来たゼノドランが待つ。旅で出会ったパルたちと最後の遠征に挑もう。", victory: "ゼノドランの星屑が樹冠に散り、島々の航路灯が再び輝く。ツッパニャンが肩に飛び乗る——冒険は終わっても、新しい海が待っている。", modifier: "樹冠の祝福" },
+    "world-tree": { name: "世界樹", subtitle: "禁断の樹冠 · メイン 10", description: "最終調査区には危険な環境変化が集まる。", story: "樹冠の奥に祝宴はなく、星の彼方から来たゼロヴァースが待つ。旅で出会ったパルたちと最後の遠征に挑もう。", victory: "ゼロヴァースの星屑が樹冠に散り、島々の航路灯が再び輝く。ツッパニャンが肩に飛び乗る——冒険は終わっても、新しい海が待っている。", modifier: "樹冠の祝福" },
     "wildlife-sanctuary-1": { name: "第1禁猟区", subtitle: "DLC遠征 · 近日公開", description: "調査許可はまだ発行されていない。", story: "この遠征記録はまだ暗号化されている。", victory: "今後の遠征拡張で解放されます。", modifier: "未解放エリア" },
     "wildlife-sanctuary-2": { name: "第2禁猟区", subtitle: "DLC遠征 · 近日公開", description: "高危険度の生態調査。", story: "この遠征記録はまだ暗号化されている。", victory: "今後の遠征拡張で解放されます。", modifier: "未解放エリア" },
     "wildlife-sanctuary-3": { name: "第3禁猟区", subtitle: "DLC遠征 · 近日公開", description: "伝説パルの保護区域。", story: "この遠征記録はまだ暗号化されている。", victory: "今後の遠征拡張で解放されます。", modifier: "未解放エリア" },
@@ -476,7 +477,7 @@ const routeText: Readonly<Record<Exclude<Language, "zh-CN">, Readonly<Record<str
     "sakura-island-route": { name: "Moonlit Blossom", description: "Follow petals across the islands and meet Selyne beneath the moon." },
     "fallen-realm-route": { name: "Echoes of the Fall", description: "Investigate ancient pulses in the shattered crystals and confront Astegon." },
     "sunshine-route": { name: "Sunward Ascent", description: "Cross the radiant skyway and finally stand beside Jetragon." },
-    "world-tree-route": { name: "Crown of the Last Star", description: "Climb the World Tree and face the hidden final boss, Xenolord." },
+    "world-tree-route": { name: "Crown of the Last Star", description: "Climb the World Tree and face the hidden final boss, Astralym." },
   },
   "ja-JP": {
     "wind-island-route": { name: "風の島の森語り", description: "草原の仲間から成長し、はじまりの丘を守るグランモスを目覚めさせよう。" },
@@ -488,7 +489,7 @@ const routeText: Readonly<Record<Exclude<Language, "zh-CN">, Readonly<Record<str
     "sakura-island-route": { name: "月桜巡礼", description: "花びらを追って島を渡り、月明かりの下でセレムーンと出会おう。" },
     "fallen-realm-route": { name: "天墜の残響", description: "砕けた結晶の古代パルスを調べ、ジオラーヴァと向き合おう。" },
     "sunshine-route": { name: "太陽への飛翔", description: "天空聖域の光の道を進み、伝説のジェッドランと並び立とう。" },
-    "world-tree-route": { name: "終星の樹冠", description: "世界樹の樹冠へ登り、隠された最終ボス・ゼノドランに挑もう。" },
+    "world-tree-route": { name: "終星の樹冠", description: "世界樹の樹冠へ登り、隠された最終ボス・ゼロヴァースに挑もう。" },
   },
 };
 

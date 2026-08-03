@@ -16,13 +16,16 @@ describe("localization", () => {
     expect(getPalName("surfent", "zh-CN")).toBe("滑水蛇");
     expect(getPalName("jormuntide", "ja-JP")).toBe("レヴィドラ");
     expect(getPalName("moonqueen", "en-US")).toBe("Selyne");
-    expect(getPalName("xenolord", "zh-CN")).toBe("杰诺多兰");
-    expect(getPalDexNumber("xenolord")).toBe("196");
+    expect(getPalName("relaxaurus", "zh-CN")).toBe("佩克龙");
+    expect(getPalDexNumber("relaxaurus")).toBe("094");
+    expect(getPalName("astralym", "zh-CN")).toBe("枯星龙");
+    expect(getPalName("astralym", "ja-JP")).toBe("ゼロヴァース");
+    expect(getPalDexNumber("astralym")).toBe("204");
     for (const pal of gameContent.routes.flatMap((route) => route.tiers)) {
       expect(getPalName(pal.palId, "zh-CN", "")).not.toBe("");
       expect(getPalName(pal.palId, "ja-JP", "")).not.toBe("");
       expect(getPalName(pal.palId, "en-US", "")).not.toBe("");
-      expect(getPalDexNumber(pal.palId)).toMatch(/^\d{3}$/);
+      expect(getPalDexNumber(pal.palId)).toMatch(/^\d{3}B?$/);
     }
   });
 
@@ -31,10 +34,13 @@ describe("localization", () => {
     const route = localized.routes.find((entry) => entry.id === "world-tree-route");
     const scene = localized.scenes.find((entry) => entry.id === "world-tree");
 
-    expect(route?.tiers[route.tiers.length - 1]?.displayName).toBe("Xenolord");
+    expect(route?.tiers.map((tier) => tier.palId)).toEqual([
+      "cattiva", "chillette", "relaxaurus", "moonqueen", "astegon", "jetragon", "astralym",
+    ]);
+    expect(route?.tiers[route.tiers.length - 1]?.displayName).toBe("Astralym");
     expect(route?.displayName).toBe("Crown of the Last Star");
     expect(scene?.displayName).toBe("World Tree");
-    expect(scene?.campaign.story).toContain("Xenolord");
+    expect(scene?.campaign.story).toContain("Astralym");
     expect(scene?.modifier.label).toBe("Canopy blessing");
     expect(scene?.id).toBe("world-tree");
   });

@@ -274,7 +274,7 @@ if (mainlineScenes[8]?.recommendedRouteId) {
 }
 if (mainlineScenes[9]?.recommendedRouteId) {
   const route = gameContent.routes.find((candidate) => candidate.id === mainlineScenes[9].recommendedRouteId);
-  if (route?.tiers[route.tiers.length - 1]?.palId !== "xenolord") errors.push("The tenth mainline route must end with Xenolord");
+  if (route?.tiers[route.tiers.length - 1]?.palId !== "astralym") errors.push("The tenth mainline route must end with Astralym");
 }
 
 if (errors.length) {
