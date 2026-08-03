@@ -31,3 +31,6 @@ src-tauri/gen/android/keystore.properties
 
 # Local marketing video workspace and rendered media
 /promo-video/
+
+# Local marketing documents
+/docs/宣发/
