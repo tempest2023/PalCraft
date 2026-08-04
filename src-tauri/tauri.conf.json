@@ -29,7 +29,7 @@
     "targets": "all",
     "publisher": "PalCraft Team",
     "homepage": "https://github.com/tempest2023/PalCraft",
-    "category": "CasualGame",
+    "category": "Game",
     "shortDescription": "一款轻量的物理合成与收集游戏。",
     "longDescription": "投掷、合成并收集帕鲁伙伴，在不同生态场地中完成订单与远征。",
     "android": {
