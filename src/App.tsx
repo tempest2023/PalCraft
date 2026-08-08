@@ -1549,7 +1549,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             <img src="/assets/pals/cattiva/portrait.png" alt={getPalName("cattiva", language)} />
             <span>{t("可选的匿名统计")}</span>
             <h2 id="analytics-consent-title">{t("是否分享匿名使用数据？")}</h2>
-            <p>{t("开启后会向 GameAnalytics 发送随机匿名标识、粗略国家或地区、浏览器与设备基础信息，以及会话、首次统计启动、游戏开始、版本、语言和来源渠道。不会发送存档、完整网址、搜索词或广告标识符。")}</p>
+            <p>{t("开启后会向 GameAnalytics 发送随机匿名标识、粗略国家或地区、浏览器与设备基础信息，以及会话、首次统计启动、游戏开始、版本、语言和来源渠道。这些数据只用于制作聚合看板，了解用户规模、地区分布、渠道效果并规划后续宣发；不会用于个人广告定向，也不会发送存档、完整网址、搜索词或广告标识符。")}</p>
             <button className="primary-action" onClick={() => updateAnalyticsConsent(true)}>{t("同意并开启")}</button>
             <button className="audio-quiet-action" onClick={() => updateAnalyticsConsent(false)}>{t("暂不开启")}</button>
             <a className="analytics-privacy-link" href={language === "zh-CN" ? "/privacy/" : `/${language === "en-US" ? "en" : "ja"}/privacy/`} target="_blank" rel="noreferrer">{t("查看隐私政策")}</a>
