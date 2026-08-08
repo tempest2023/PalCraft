@@ -34,3 +34,4 @@ src-tauri/gen/android/keystore.properties
 
 # Local marketing documents
 /docs/宣发/
+.vercel
