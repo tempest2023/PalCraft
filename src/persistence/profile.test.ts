@@ -4,6 +4,8 @@ import { createDefaultProfile, defaultProfile, migrateProfile, recordEarnedCoins
 describe("profile migration", () => {
   it("starts a new player with no coins", () => {
     expect(defaultProfile.coins).toBe(0);
+    expect(defaultProfile.settings.analyticsEnabled).toBe(false);
+    expect(defaultProfile.settings.analyticsConsentAsked).toBe(false);
   });
 
   it("creates a new profile with the detected system language", () => {
@@ -31,6 +33,19 @@ describe("profile migration", () => {
     const savedProfile = { ...profile, settings: legacySettings };
 
     expect(migrateProfile(savedProfile).settings.musicVolume).toBe(1);
+  });
+
+  it("keeps analytics disabled when loading a profile saved before consent existed", () => {
+    const profile = structuredClone(defaultProfile);
+    const {
+      analyticsEnabled: _analyticsEnabled,
+      analyticsConsentAsked: _analyticsConsentAsked,
+      ...previousSettings
+    } = profile.settings;
+    const savedProfile = { ...profile, settings: previousSettings };
+
+    expect(migrateProfile(savedProfile).settings.analyticsEnabled).toBe(false);
+    expect(migrateProfile(savedProfile).settings.analyticsConsentAsked).toBe(false);
   });
 
   it("uses a fresh language setting when the stored profile is incomplete", () => {
