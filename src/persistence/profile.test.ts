@@ -48,6 +48,17 @@ describe("profile migration", () => {
     expect(migrateProfile(savedProfile).settings.analyticsConsentAsked).toBe(false);
   });
 
+  it("preserves granted analytics consent across later game launches", () => {
+    const savedProfile = structuredClone(defaultProfile);
+    savedProfile.settings.analyticsEnabled = true;
+    savedProfile.settings.analyticsConsentAsked = true;
+
+    const reloadedProfile = migrateProfile(savedProfile);
+
+    expect(reloadedProfile.settings.analyticsEnabled).toBe(true);
+    expect(reloadedProfile.settings.analyticsConsentAsked).toBe(true);
+  });
+
   it("uses a fresh language setting when the stored profile is incomplete", () => {
     const profile = structuredClone(defaultProfile);
     const { language: _language, ...legacySettings } = profile.settings;
