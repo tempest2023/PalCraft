@@ -36,18 +36,22 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
   "zh-CN": {
     backLabel: "返回设置",
     navLabel: "法律页面",
-    effectiveDate: "生效及最近更新日期：2026 年 7 月 23 日",
+    effectiveDate: "生效及最近更新日期：2026 年 8 月 8 日",
     footnote: "非官方、非商业的《Palworld》同人教育示范项目。",
     pages: {
       privacy: {
         title: "隐私政策",
         kicker: "PRIVACY POLICY",
         counter: "PRIV",
-        summary: "《合成空涡龙》的应用代码不收集、上传、出售或共享任何个人信息。",
+        summary: "匿名使用统计默认关闭；只有在你主动开启后，应用才会发送最小化的游戏启动与渠道数据。",
         sections: [
           {
-            title: "应用本身不收集什么",
-            paragraphs: ["本应用不要求注册账号，不接入广告、用户画像、跨站追踪或第三方统计分析，也不请求姓名、邮箱、电话号码、通讯录、照片、精确位置、支付信息或设备广告标识符。"],
+            title: "选择性匿名统计",
+            paragraphs: ["本应用不要求注册账号，也不请求姓名、邮箱、电话号码、通讯录、照片、精确位置、支付信息或设备广告标识符。「匿名使用数据」默认关闭，只有在你主动开启后才会连接 GameAnalytics。"],
+          },
+          {
+            title: "统计数据的内容与用途",
+            paragraphs: ["开启后，应用会发送随机生成的匿名设备标识、会话开始与时长、首次统计启动、游戏开始、应用版本、语言、来源渠道分类，以及浏览器、操作系统、设备类别和连接类型等基础技术信息。GameAnalytics 会通过请求 IP 推断粗略国家或地区。上述数据仅通过 GameAnalytics 制作聚合分析看板，用于了解经同意的用户规模、粗略区域分布、活跃情况、渠道效果，并规划游戏后续宣发；不用于针对个人的广告投放或用户画像。不主动请求或上传姓名、联系方式、精确位置、支付资料等敏感信息，也不上传游戏存档、完整 URL、搜索关键词或广告标识符。数据由 GameAnalytics ApS 及其关联公司 GameAnalytics Limited 作为服务提供商处理，可能发生跨境传输。"],
           },
           {
             title: "仅保存在设备上的游戏数据",
@@ -61,8 +65,8 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
             paragraphs: ["网页版本只从当前站点加载游戏代码、图片、字体和音频，不会在后台向 Google Fonts 请求字体。托管服务商或内容分发网络可能为保障安全与可用性而处理基础访问日志；这不是本应用代码用于识别、跟踪或建立用户画像的数据收集。"],
           },
           {
-            title: "外部链接与政策更新",
-            paragraphs: ["版权页中的外部来源链接仅在你主动打开后才会访问第三方网站。如果未来增加账号、云存档、统计分析或其他会处理个人信息的功能，本政策会在功能启用前更新。"],
+            title: "撤回同意与外部链接",
+            paragraphs: ["你可随时在设置中关闭「匿名使用数据」，关闭后不再发送新的统计事件。版权页中的外部来源链接仅在你主动打开后才会访问第三方网站。"],
           },
         ],
       },
@@ -74,7 +78,10 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
         sections: [
           {
             title: "接受条款",
-            paragraphs: ["访问、运行或下载《合成空涡龙》即表示你同意遵守本条款。如果你不同意，请停止使用本游戏。"],
+            paragraphs: [
+              "访问、运行或下载《合成空涡龙》即表示你同意遵守本条款。如果你不同意，请停止使用本游戏。",
+              "接受本服务条款或继续游玩不代表同意匿名统计。只有在首启提示中主动点击「同意并开启」后，应用才会通过 GameAnalytics 制作用于用户规模、粗略区域分布、渠道效果和后续宣发规划的聚合看板。",
+            ],
           },
           {
             title: "允许的用途",
@@ -129,18 +136,22 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
   "en-US": {
     backLabel: "Back to settings",
     navLabel: "Legal pages",
-    effectiveDate: "Effective and last updated: July 23, 2026",
+    effectiveDate: "Effective and last updated: August 8, 2026",
     footnote: "An unofficial, noncommercial Palworld fan project created for educational demonstration.",
     pages: {
       privacy: {
         title: "Privacy Policy",
         kicker: "PRIVACY POLICY",
         counter: "PRIV",
-        summary: "The PalCraft application code does not collect, upload, sell, or share any personal information.",
+        summary: "Anonymous usage analytics is off by default. The app sends minimal game-start and acquisition data only after you actively enable it.",
         sections: [
           {
-            title: "Information the app does not collect",
-            paragraphs: ["The app does not require an account and does not include advertising, user profiling, cross-site tracking, or third-party analytics. It does not request your name, email address, phone number, contacts, photos, precise location, payment information, or advertising identifier."],
+            title: "Optional anonymous analytics",
+            paragraphs: ["The app does not require an account or request your name, email address, phone number, contacts, photos, precise location, payment information, or advertising identifier. Anonymous usage data is off by default and the app connects to GameAnalytics only after you actively enable it."],
+          },
+          {
+            title: "Analytics data and purpose",
+            paragraphs: ["When enabled, the app sends a randomly generated anonymous device identifier, session start and duration, first analytics open, game start, app version, language, categorized acquisition channel, and basic browser, operating-system, device-category, and connection information. GameAnalytics derives an approximate country or region from the request IP address. The data is used only through GameAnalytics to create aggregate dashboards covering the consented audience size, approximate regional distribution, activity, channel performance, and future game-promotion planning; it is not used for personalized advertising or individual profiling. We do not intentionally request or upload sensitive information such as names, contact details, precise location, or payment data, and game saves, complete URLs, search terms, and advertising identifiers are not uploaded. GameAnalytics ApS and its affiliate GameAnalytics Limited process this data as our service providers, which may involve international transfer."],
           },
           {
             title: "Game data stored only on your device",
@@ -154,8 +165,8 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
             paragraphs: ["The web version loads game code, images, fonts, and audio only from the current site and does not request fonts from Google Fonts. A hosting provider or content delivery network may process basic access logs for security and availability. This is not collection by the application code for identification, tracking, or user profiling."],
           },
           {
-            title: "External links and policy updates",
-            paragraphs: ["Third-party source links on the copyright page are contacted only when you choose to open them. If accounts, cloud saves, analytics, or another feature that processes personal information is added in the future, this policy will be updated before that feature is enabled."],
+            title: "Withdrawal and external links",
+            paragraphs: ["You can turn off Anonymous usage data in Settings at any time. No new analytics events are sent after it is disabled. Third-party source links on the copyright page are contacted only when you choose to open them."],
           },
         ],
       },
@@ -167,7 +178,10 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
         sections: [
           {
             title: "Acceptance of these terms",
-            paragraphs: ["By accessing, running, or downloading PalCraft, you agree to these terms. If you do not agree, please stop using the game."],
+            paragraphs: [
+              "By accessing, running, or downloading PalCraft, you agree to these terms. If you do not agree, please stop using the game.",
+              "Accepting these Terms or continuing to play does not constitute consent to anonymous analytics. The app uses GameAnalytics to create aggregate dashboards for audience size, approximate regional distribution, channel performance, and future promotion planning only after you actively select Allow and enable in the first-run prompt.",
+            ],
           },
           {
             title: "Permitted uses",
@@ -222,18 +236,22 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
   "ja-JP": {
     backLabel: "設定に戻る",
     navLabel: "法的情報ページ",
-    effectiveDate: "発効日・最終更新日：2026年7月23日",
+    effectiveDate: "発効日・最終更新日：2026年8月8日",
     footnote: "非公式・非営利の『Palworld』ファンメイド教育デモプロジェクトです。",
     pages: {
       privacy: {
         title: "プライバシーポリシー",
         kicker: "PRIVACY POLICY",
         counter: "PRIV",
-        summary: "『PalCraft』のアプリケーションコードは、個人情報を収集、アップロード、販売、または共有しません。",
+        summary: "匿名の利用統計は初期状態でオフです。利用者が明示的に有効化した場合のみ、最小限の起動・流入データを送信します。",
         sections: [
           {
-            title: "アプリが収集しない情報",
-            paragraphs: ["本アプリはアカウント登録を必要とせず、広告、ユーザープロファイリング、サイトをまたぐトラッキング、第三者によるアクセス解析を組み込んでいません。氏名、メールアドレス、電話番号、連絡先、写真、正確な位置情報、支払情報、広告識別子も要求しません。"],
+            title: "任意の匿名利用統計",
+            paragraphs: ["本アプリはアカウント登録を必要とせず、氏名、メールアドレス、電話番号、連絡先、写真、正確な位置情報、支払情報、広告識別子を要求しません。「匿名の利用データ」は初期状態でオフで、有効化後のみ GameAnalytics に接続します。"],
+          },
+          {
+            title: "統計データと利用目的",
+            paragraphs: ["有効化すると、ランダムに生成された匿名端末 ID、セッション開始と継続時間、分析上の初回起動、ゲーム開始、アプリのバージョン、言語、分類済み流入元、ブラウザ・OS・端末カテゴリ・接続種別などの基本技術情報を送信します。GameAnalytics はリクエスト元 IP からおおよその国・地域を推定します。これらのデータは、同意した利用者の規模、おおよその地域分布、利用状況、チャネル効果、今後のゲーム宣伝計画を把握する集計ダッシュボードの作成にのみ GameAnalytics を通じて使用し、個人向け広告や個別プロファイリングには使用しません。氏名、連絡先、正確な位置情報、支払情報などの機微な情報を意図的に要求・送信せず、ゲームセーブ、完全な URL、検索語、広告識別子も送信しません。GameAnalytics ApS および関連会社 GameAnalytics Limited がサービス提供者として処理し、国際移転が発生する場合があります。"],
           },
           {
             title: "端末内にのみ保存されるゲームデータ",
@@ -247,8 +265,8 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
             paragraphs: ["ウェブ版はゲームのコード、画像、フォント、音声を現在のサイトからのみ読み込み、Google Fonts へフォントを要求しません。セキュリティと可用性のため、ホスティング事業者やコンテンツ配信ネットワークが基本的なアクセスログを処理する場合があります。これは、個人の識別、追跡、またはプロファイリングを目的とした本アプリのコードによる収集ではありません。"],
           },
           {
-            title: "外部リンクとポリシーの更新",
-            paragraphs: ["著作権ページの外部リンクは、利用者が自ら開いた場合にのみ第三者サイトへ接続します。将来、アカウント、クラウドセーブ、アクセス解析など個人情報を処理する機能を追加する場合は、その機能を有効にする前に本ポリシーを更新します。"],
+            title: "同意の取り消しと外部リンク",
+            paragraphs: ["設定から「匿名の利用データ」をいつでもオフにできます。オフ後は新しい統計イベントを送信しません。著作権ページの外部リンクは、利用者が自ら開いた場合にのみ第三者サイトへ接続します。"],
           },
         ],
       },
@@ -260,7 +278,10 @@ const legalCopy: Readonly<Record<Language, LegalLocaleCopy>> = {
         sections: [
           {
             title: "規約への同意",
-            paragraphs: ["『PalCraft』へアクセスし、実行し、またはダウンロードすることで、本規約に同意したものとみなされます。同意できない場合は、本ゲームの利用を中止してください。"],
+            paragraphs: [
+              "『PalCraft』へアクセスし、実行し、またはダウンロードすることで、本規約に同意したものとみなされます。同意できない場合は、本ゲームの利用を中止してください。",
+              "本規約への同意またはプレイの継続は、匿名分析への同意を意味しません。初回起動時の案内で「同意して有効化」を明示的に選択した場合に限り、GameAnalytics を通じて利用規模、おおよその地域分布、チャネル効果、今後の宣伝計画のための集計ダッシュボードを作成します。",
+            ],
           },
           {
             title: "許可される利用",

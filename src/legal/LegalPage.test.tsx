@@ -22,4 +22,17 @@ describe("legal pages", () => {
     expect(markup).not.toContain('href="/terms/"');
     expect(markup).not.toContain('href="/copyright/"');
   });
+
+  it("keeps analytics consent separate from accepting the terms", () => {
+    const terms = renderToStaticMarkup(
+      <LegalPage page="terms" language="en-US" onBack={() => undefined} onNavigate={() => undefined} />,
+    );
+    const privacy = renderToStaticMarkup(
+      <LegalPage page="privacy" language="en-US" onBack={() => undefined} onNavigate={() => undefined} />,
+    );
+
+    expect(terms).toContain("continuing to play does not constitute consent");
+    expect(privacy).toContain("future game-promotion planning");
+    expect(privacy).toContain("not used for personalized advertising");
+  });
 });

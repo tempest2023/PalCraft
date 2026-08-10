@@ -730,6 +730,17 @@ html[data-page-transition="back"]:not([data-page-transition-native]) .game-frame
 .audio-consent-overlay > div { border-color: rgb(255 212 90 / 72%); }
 .audio-consent-overlay h2 { font-size: 27px; }
 .audio-consent-error { display: block; margin: -7px 0 9px; color: #ffd979; font-size: 10px; font-weight: 800; line-height: 1.5; }
+.analytics-consent-overlay { position: fixed; }
+.analytics-consent-overlay > div { border-color: rgb(108 215 167 / 72%); }
+.analytics-consent-overlay h2 { font-size: 26px; }
+.analytics-privacy-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: rgb(255 246 216 / 78%);
+  font-size: 13px;
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
 .audio-quiet-action {
   width: 100%;
   min-height: 44px;

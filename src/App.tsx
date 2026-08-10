@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { flushSync } from "react-dom";
+import { syncAnonymousAnalytics, trackGameStarted } from "./analytics/gameAnalytics";
 import { indexRouteNamesByPalId, isTierDiscovered } from "./content/archive";
 import { versionedAssetUrl } from "./content/assetCatalog";
 import { AchievementPage, AchievementToast } from "./achievements/AchievementPage";
@@ -297,10 +298,18 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
   const [routePanelOpen, setRoutePanelOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(() => !useGameStore.getState().profile.homeStorySeen);
   const [audioPromptOpen, setAudioPromptOpen] = useState(
-    () => useGameStore.getState().profile.settings.soundEnabled && !isAudioUnlocked(),
+    () => {
+      const initialSettings = useGameStore.getState().profile.settings;
+      return initialSettings.analyticsConsentAsked
+        && initialSettings.soundEnabled
+        && !isAudioUnlocked();
+    },
   );
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [audioUnlockFailed, setAudioUnlockFailed] = useState(false);
+  const [analyticsConsentOpen, setAnalyticsConsentOpen] = useState(
+    () => !useGameStore.getState().profile.settings.analyticsConsentAsked,
+  );
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [doubleOrderControlVisible, setDoubleOrderControlVisible] = useState(false);
   const [doubleOrderOverride, setDoubleOrderOverride] = useState(false);
@@ -469,6 +478,13 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     setBackgroundMusic(screen === "game" ? "game" : "menu", profile.settings);
   }, [profile.settings.musicVolume, profile.settings.soundEnabled, screen]);
 
+  useEffect(() => {
+    syncAnonymousAnalytics(
+      profile.settings.analyticsConsentAsked && profile.settings.analyticsEnabled,
+      language,
+    );
+  }, [language, profile.settings.analyticsConsentAsked, profile.settings.analyticsEnabled]);
+
   useEffect(() => () => stopBackgroundMusic(), []);
 
   useEffect(() => {
@@ -512,6 +528,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
     completedScenesAtStart.current = new Set(profile.completedSceneIds);
     const nextProfile = recordRecentRoute(profile, currentRoute.id);
     if (nextProfile.recentRouteIds.join(":") !== profile.recentRouteIds.join(":")) applyProfile(nextProfile);
+    trackGameStarted(currentScene.id);
     startRequested.current = true;
     setRoutePanelOpen(false);
     setPhase("intro");
@@ -659,6 +676,19 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
 
   const updateSetting = <K extends keyof PlayerSettings,>(setting: K, value: PlayerSettings[K]) => {
     applyProfile({ ...profile, settings: { ...profile.settings, [setting]: value } });
+  };
+
+  const updateAnalyticsConsent = (enabled: boolean) => {
+    applyProfile({
+      ...profile,
+      settings: {
+        ...profile.settings,
+        analyticsEnabled: enabled,
+        analyticsConsentAsked: true,
+      },
+    });
+    setAnalyticsConsentOpen(false);
+    if (profile.settings.soundEnabled && !isAudioUnlocked()) setAudioPromptOpen(true);
   };
 
   const updateLanguage = (nextLanguage: Language) => {
@@ -1124,6 +1154,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               ["hapticsEnabled", t("触觉反馈"), t("支持设备上的短促震动反馈")],
               ["reducedMotion", t("减少动态效果"), t("关闭非必要的循环动画")],
               ["highContrast", t("高对比模式"), t("强化文字和交互控件对比度")],
+              ["analyticsEnabled", t("匿名使用数据"), t("帮助我们了解新增设备、来源渠道与游戏启动")],
               ["developerHud", t("开发诊断 HUD"), t("显示性能与物理诊断数据")],
             ] as const).map(([key, label, description]) => (
               <label className="setting-row" key={key}>
@@ -1132,7 +1163,8 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
                   type="checkbox"
                   checked={profile.settings[key]}
                   onChange={(event) => {
-                    updateSetting(key, event.target.checked);
+                    if (key === "analyticsEnabled") updateAnalyticsConsent(event.target.checked);
+                    else updateSetting(key, event.target.checked);
                     if (key === "soundEnabled" && event.target.checked) void unlockAudio();
                   }}
                 />
@@ -1147,7 +1179,7 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
               <h2>{t("关于与法律")}</h2>
             </div>
             <button type="button" onClick={() => navigateTo("privacy")}>
-              <span><strong>{t("隐私政策")}</strong><small>{t("应用不收集任何个人信息")}</small></span>
+              <span><strong>{t("隐私政策")}</strong><small>{t("匿名统计默认关闭，可随时撤回")}</small></span>
               <b aria-hidden="true">›</b>
             </button>
             <button type="button" onClick={() => navigateTo("terms")}>
@@ -1508,6 +1540,20 @@ function App({ runtimeContent }: { runtimeContent: RuntimeContent }) {
             language={language}
             onDismiss={dismissAchievement}
           />
+        </div>
+      )}
+
+      {analyticsConsentOpen && (
+        <div className="story-overlay analytics-consent-overlay" role="dialog" aria-modal="true" aria-labelledby="analytics-consent-title">
+          <div>
+            <img src="/assets/pals/cattiva/portrait.png" alt={getPalName("cattiva", language)} />
+            <span>{t("可选的匿名统计")}</span>
+            <h2 id="analytics-consent-title">{t("是否分享匿名使用数据？")}</h2>
+            <p>{t("开启后会向 GameAnalytics 发送随机匿名标识、粗略国家或地区、浏览器与设备基础信息，以及会话、首次统计启动、游戏开始、版本、语言和来源渠道。这些数据只用于制作聚合看板，了解用户规模、地区分布、渠道效果并规划后续宣发；不会用于个人广告定向，也不会发送存档、完整网址、搜索词或广告标识符。")}</p>
+            <button className="primary-action" onClick={() => updateAnalyticsConsent(true)}>{t("同意并开启")}</button>
+            <button className="audio-quiet-action" onClick={() => updateAnalyticsConsent(false)}>{t("暂不开启")}</button>
+            <a className="analytics-privacy-link" href={language === "zh-CN" ? "/privacy/" : `/${language === "en-US" ? "en" : "ja"}/privacy/`} target="_blank" rel="noreferrer">{t("查看隐私政策")}</a>
+          </div>
         </div>
       )}
     </main>
