@@ -33,6 +33,7 @@ describe("loading screen", () => {
     );
 
     expect(markup).toContain('aria-label="MERGE TO JETRAGON"');
+    expect(markup).toMatch(/<main class="loading-screen[^"]*" data-language="en-US"/);
     expect(markup).toContain('class="loading-title-word loading-title-to"');
     expect(markup).toContain('class="loading-title-word loading-title-name"');
     expect(markup).toContain("A few supplies did not make it");

@@ -130,6 +130,7 @@ export function LoadingScreen({
   return (
     <main
       className={`loading-screen${percentage >= 100 ? " is-complete" : ""}${readyToEnter ? " is-ready" : ""}${entering ? " is-entering" : ""}${error ? " has-error" : ""}`}
+      data-language={language}
       data-reduced-motion={reducedMotion || undefined}
       aria-busy={!error && !readyToEnter}
     >
